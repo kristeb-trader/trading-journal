@@ -555,6 +555,79 @@ const Disciplina = (() => {
     }
 
     const tonoPct = v => v == null ? '' : v >= 80 ? 'pos' : v < 55 ? 'neg' : 'ama'
+    // ── Opción A (01/12/2026, Kris): dos subpantallas, «Dentro» y «Fuera de las reglas», con un interruptor; y en cada
+    // una, «Ver las N gráficas» abre el visor recorriendo SOLO esos días (◀ ▶ entre los 5 que incumpliste).
+    const cuentan = x => x.j.estado === 'cuenta' || x.j.estado === 'anulado'
+    const dentro = p.dias.filter(x => cuentan(x) && x.j.ops.length && x.j.ops.every(op => op.juicio.cumple))
+    const fuera = p.dias.filter(x => cuentan(x) && x.j.ops.some(op => !op.juicio.cumple))
+    const ultimos = p.dias.filter(cuentan).flatMap(x => x.j.ops).slice(-10)
+    const okUlt = ultimos.filter(op => op.juicio.cumple).length
+    let lado = null
+    try { lado = localStorage.getItem('disciplina.lado') } catch (_) {}
+    if (!['dentro', 'fuera'].includes(lado)) lado = fuera.length ? 'fuera' : 'dentro'
+    if (lado === 'fuera' && !fuera.length && dentro.length) lado = 'dentro'
+    if (lado === 'dentro' && !dentro.length && fuera.length) lado = 'fuera'
+    const R0 = 64, CIRC = 2 * Math.PI * R0
+    const anillo = `
+      <div class="dc-ring" role="img" aria-label="${p.pct ?? 0}% dentro de las reglas">
+        <svg viewBox="0 0 160 160"><circle class="dc-ring-ko" cx="80" cy="80" r="${R0}"/>
+          <circle class="dc-ring-ok" cx="80" cy="80" r="${R0}" stroke-dasharray="${CIRC.toFixed(1)}" stroke-dashoffset="${CIRC.toFixed(1)}"
+            data-fin="${(CIRC * (1 - (p.pct || 0) / 100)).toFixed(1)}"/></svg>
+        <div class="dc-ring-c"><b class="dc-pct">${p.total ? p.pct + '%' : '—'}</b><small>${p.total ? `${p.ok} de ${p.total} · ${esc(mes)}` : 'nada juzgado aún'}</small></div>
+      </div>`
+    const barras = Array.from({ length: Math.min(p.racha, 10) }, () => '<i></i>').join('')
+    const hero = `
+      <div class="dc-hero">
+        ${anillo}
+        <div class="dc-kpis">
+          <div class="dc-kpi"><span>Racha</span><b>${p.racha}</b><div class="dc-bars">${barras}</div></div>
+          <div class="dc-kpi"><span>En discusión</span><b class="${p.enDiscusion.length ? 'blu' : ''}">${p.enDiscusion.length}</b></div>
+          <div class="dc-kpi ancha"><span>Tus últimos ${ultimos.length}</span><b class="${tonoPct(ultimos.length ? Math.round(okUlt / ultimos.length * 100) : null)}">${okUlt} de ${ultimos.length}</b></div>
+        </div>
+      </div>`
+    const seg = `
+      <div class="dc-seg" data-lado="${lado}" role="tablist">
+        <button type="button" role="tab" data-lado-btn="dentro" aria-selected="${lado === 'dentro'}">✓ Dentro de las reglas <b>${dentro.length}</b></button>
+        <button type="button" role="tab" data-lado-btn="fuera" aria-selected="${lado === 'fuera'}">✗ Fuera de las reglas <b>${fuera.length}</b></button>
+      </div>`
+    const DIAS_SEM = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+    const tarjeta = x => {
+      const c = cuadro(x)
+      const op = x.j.ops.find(o => !o.juicio.cumple) || x.j.ops[0] || {}
+      const que = op.sinTrade ? 'Sin operar' : [x.s.setup, op.hora].filter(Boolean).join(' · ')
+      const dia = new Date(x.fecha + 'T12:00:00')
+      return `
+        <div class="dc-card ${c.tono}" data-dia-sub="${x.fecha}" tabindex="0" role="button" aria-label="Ver el ${fechaCorta(x.fecha)}">
+          <div class="dc-card-d"><b>${diaCorto(x.fecha)}</b>${DIAS_SEM[dia.getDay()]} · ${MESES[dia.getMonth()].slice(0, 3).toLowerCase()}${x.j.estado === 'anulado' ? '<span class="dc-afavor">a tu favor</span>' : ''}</div>
+          <div class="dc-card-e">${esc(c.corto)}</div>
+          <div class="dc-card-t">${esc((c.tit || '').charAt(0).toUpperCase() + (c.tit || '').slice(1))}</div>
+          <div class="dc-card-f"><span>${esc(que)}</span><span class="dc-ver">Ver el día →</span></div>
+        </div>`
+    }
+    const grupo = (titulo, xs) => xs.length ? `<div class="dc-grp">${titulo} · ${xs.length}</div><div class="dc-cards">${xs.map(tarjeta).join('')}</div>` : ''
+    const vacio = t => `<div class="dc-vacio">${t}</div>`
+    const subFuera = fuera.length
+      ? `${fuga}<div class="dc-cards">${fuera.map(tarjeta).join('')}</div>`
+      : vacio('Ningún día fuera de las reglas en ' + esc(mes) + '.')
+    const nadaValido = dentro.filter(x => x.j.ops[0]?.sinTrade)
+    const subDentro = dentro.length
+      ? grupo('Ok', dentro.filter(x => !x.j.ops[0]?.sinTrade)) + grupo('Nada válido', nadaValido)
+      : vacio('Todavía ningún día dentro de las reglas en ' + esc(mes) + '.')
+    const lista = lado === 'fuera' ? fuera : dentro
+    const sub = `
+      <div class="dc-sub ${lado}" role="tabpanel">
+        <div class="dc-sub-h">
+          <span>${lado === 'fuera' ? 'Fuera de las reglas' : 'Dentro de las reglas'}</span>
+          ${lista.length ? `<button type="button" class="dc-play" data-recorrer="${lado}">▶ Ver ${lista.length === 1 ? 'la gráfica' : `las ${lista.length} gráficas`}</button>` : ''}
+        </div>
+        ${lado === 'fuera' ? subFuera : subDentro}
+      </div>`
+    const enLado = new Set(lista.map(x => x.fecha))
+    const tira = `
+      <div class="dc-tira"><span>El mes</span>${p.dias.map(x => {
+        const c = cuadro(x)
+        return `<i class="${c.tono}${enLado.has(x.fecha) ? ' sel' : ''}" data-dia="${x.fecha}" title="${esc(fechaCorta(x.fecha))} · ${esc(c.corto)}">${diaCorto(x.fecha)}</i>`
+      }).join('')}</div>`
     const stats = [
       { label: 'Dentro de las reglas', value: p.total ? `${p.ok} de ${p.total}` : '—', cls: tonoPct(p.pct),
         sub: p.total ? `${p.pct}% de tus trades y días sin operar` : 'nada juzgado aún' },
@@ -597,19 +670,48 @@ const Disciplina = (() => {
           </div>`
       }).join('')}</div>` : ''
 
+    void strip; void cuadros; void leyenda     // la pantalla de antes (cifras y cuadritos), sustituida el 01/12
     cont.innerHTML = `
-      ${fuga}
-      <div class="dd-strip dd-strip-reglas">${strip}</div>
-
-      <div class="dd-sec-head"><span class="dd-sec-num">01</span><span class="dd-sec-title">Cada día</span><div class="dd-sec-line"></div></div>
-      <div class="dd-dias">${cuadros}</div>
-      ${leyenda}
+      ${hero}
+      ${seg}
+      ${sub}
+      ${tira}
       ${discusion}
       ${erroresHtml(d, p.enDiscusion.length ? '03' : '02')}`
 
     lastData = d
     wireErrores(cont)
     cont.querySelectorAll('[data-dia]').forEach(el => el.addEventListener('click', () => abrirDia(el.dataset.dia)))
+    // Las tarjetas y «Ver las N gráficas»: el visor recorre SOLO los días de la subpantalla abierta.
+    const recorrer = (fecha) => abrirDia(fecha || lista[0]?.fecha, lista.map(x => x.fecha), lado === 'fuera' ? 'Fuera de las reglas' : 'Dentro de las reglas')
+    cont.querySelectorAll('[data-dia-sub]').forEach(el => {
+      el.addEventListener('click', () => recorrer(el.dataset.diaSub))
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); recorrer(el.dataset.diaSub) } })
+    })
+    cont.querySelector('[data-recorrer]')?.addEventListener('click', () => recorrer())
+    const cambiar = nuevo => {
+      if (nuevo === lado) return
+      try { localStorage.setItem('disciplina.lado', nuevo) } catch (_) {}
+      renderPlan(cont, d)
+    }
+    cont.querySelectorAll('[data-lado-btn]').forEach(b => b.addEventListener('click', () => cambiar(b.dataset.ladoBtn)))
+    // En el celular, deslizar el dedo cambia de subpantalla (hacia la izquierda: «Fuera»; a la derecha: «Dentro»).
+    const area = cont.querySelector('.dc-sub')
+    let x0 = null, y0 = null
+    area?.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: true })
+    area?.addEventListener('touchend', e => {
+      if (x0 == null) return
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0
+      x0 = null
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) cambiar(dx < 0 ? 'fuera' : 'dentro')
+    })
+    // El anillo se llena al abrir (una vez por pintado). Con «reducir movimiento», ya lleno.
+    const ok = cont.querySelector('.dc-ring-ok')
+    if (ok) {
+      const fin = ok.dataset.fin
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) ok.style.strokeDashoffset = fin
+      else requestAnimationFrame(() => requestAnimationFrame(() => { ok.style.strokeDashoffset = fin }))
+    }
     cont.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', async () => {
       b.disabled = true
       try { await DB.cerrarDiscusion(b.dataset.cerrar, b.dataset.estado); document.dispatchEvent(new CustomEvent('discusiones:cambio')); await load() }
@@ -618,9 +720,13 @@ const Disciplina = (() => {
   }
 
   // El visor del día, recorriendo los días que enseña esta pantalla.
-  function abrirDia(fecha) {
-    const fechas = [...new Set([...document.querySelectorAll('#section-disciplina [data-dia]')].map(el => el.dataset.dia))].sort()
-    Visor.abrir({ items: fechas.map(f => ({ fecha: f, fuente: 'mio' })), actual: { fecha, fuente: 'mio' }, titulo: 'Disciplina' })
+  // Con `lista` (01/12): recorre solo esos días —los de una subpantalla—; sin ella, todos los de la pantalla.
+  function abrirDia(fecha, lista, titulo) {
+    const fechas = lista && lista.length ? lista.slice().sort()
+      : [...new Set([...document.querySelectorAll('#section-disciplina [data-dia]')].map(el => el.dataset.dia))].sort()
+    if (!fecha) return
+    Visor.abrir({ items: fechas.map(f => ({ fecha: f, fuente: 'mio' })), actual: { fecha, fuente: 'mio' },
+                  titulo: titulo ? `Disciplina · ${titulo}` : 'Disciplina' })
   }
 
   // Agrupa los ítems de una fase por familia de setup. Devuelve un solo grupo sin

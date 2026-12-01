@@ -149,7 +149,8 @@ js/calendar.js    Calendario mensual (Mío, en P&L) · js/metrics.js  KPIs + cur
 js/calendarios.js El Comparador (Otros): los 4 calendarios (Mío · Chaumer · Bot · manual) y la vista de los 3 últimos;
                   comparte con calendar.js el mes y el filtro de cuentas
                   · TresGraficas (app.js): las 3 gráficas del día a pantalla completa
-js/charts.js      Sección Análisis · js/disciplina.js  Dashboard de Disciplina
+js/charts.js      Sección Análisis · js/disciplina.js  Disciplina: el anillo y dos subpantallas (Dentro / Fuera de las
+                  reglas); «Ver las N gráficas» abre el visor recorriendo solo esos días
 js/apex.js        Apex Tracker · js/experimentos.js  Laboratorio
 js/estrategia.js  El plan de Chaumer y la etapa anterior, de solo lectura · js/fechas.js  Fechas Especiales
 js/chaumer.js     Comparador Chaumer vs yo (pestañas Diferencias y Registrar)

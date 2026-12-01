@@ -14,9 +14,10 @@ const Movimiento = (() => {
     '.metric-card', '.an-kpi', '.an-card', '.card', '.otros-card', '.annual-table-card', '.form-card',
     '.catalog-card', '.bt-card', '.bt-kpi', '.ch-card', '.ch-kpi', '.expd-card', '.expd-kpi', '.hub-card',
     '.hub-curva-card', '.ax-plan-card', '.ax-plan-kpi', '.axm-card', '.ajustes-card', '.phase-card', '.dd-panel',
+    '.dc-card', '.dc-kpi',
   ].join(',')
   const CASILLAS = '.cal-cell'
-  const CIFRAS = '.metric-value, .an-kpi-value, .otros-card-n'
+  const CIFRAS = '.metric-value, .an-kpi-value, .otros-card-n, .dc-pct'
   const INCLINAN = '.metric-card, .an-kpi, .otros-card, .hub-card, .ch-kpi, .bt-kpi'
 
   // ── Entrada ──

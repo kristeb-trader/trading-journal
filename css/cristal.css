@@ -586,3 +586,107 @@ select option { background: var(--capa); color: var(--text); font-weight: 500; }
    las 3 gráficas van con Días. */
 .vs.con-placas .ld-arriba { display: none; }
 .vs.con-placas .vs-banner { display: none; }
+
+/* ── Disciplina, opción A (01/12/2026): el anillo, el interruptor y las dos subpantallas ─────────────────── */
+.dc-hero {
+  display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; padding: 20px 22px; margin-bottom: 16px;
+  border-radius: 22px; border: 1px solid var(--glass-edge); background: var(--glass-float);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+}
+.dc-ring { position: relative; width: 168px; height: 168px; }
+.dc-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.dc-ring circle { fill: none; stroke-width: 13; stroke-linecap: round; }
+.dc-ring-ko { stroke: var(--red); opacity: 0.75; }
+.dc-ring-ok { stroke: var(--accent-txt); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent-txt) 55%, transparent));
+  transition: stroke-dashoffset 1100ms cubic-bezier(0.16, 1, 0.3, 1); }
+.dc-ring-c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.dc-ring-c b { font-size: 2.3rem; font-weight: 800; line-height: 1; }
+.dc-ring-c small { display: block; margin-top: 4px; font-size: 0.72rem; color: var(--text2); }
+.dc-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dc-kpi { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--glass-edge); background: var(--card); }
+.dc-kpi.ancha { grid-column: 1 / -1; }
+.dc-kpi span { display: block; font-size: 0.68rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); }
+.dc-kpi b { display: block; font-size: 1.6rem; font-weight: 700; margin-top: 2px; }
+.dc-kpi b.pos { color: var(--accent-txt); } .dc-kpi b.neg { color: var(--red-txt); } .dc-kpi b.ama { color: var(--warning-txt); }
+.dc-kpi b.blu { color: var(--blue-txt); }
+.dc-bars { display: flex; gap: 4px; margin-top: 6px; min-height: 18px; }
+.dc-bars i { width: 12px; height: 18px; border-radius: 4px; background: var(--accent-txt);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent-txt) 55%, transparent); }
+
+.dc-seg {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 6px; margin-bottom: 16px;
+  border-radius: 18px; border: 1px solid var(--glass-edge); background: var(--glass-float);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+/* El brillo que se desliza de un lado al otro */
+.dc-seg::before {
+  content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc(50% - 6px); border-radius: 13px;
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1), background 250ms, box-shadow 250ms, border-color 250ms;
+  background: var(--accent-dim); border: 1px solid var(--accent); box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.dc-seg[data-lado="fuera"]::before { transform: translateX(100%); background: var(--red-dim); border-color: var(--red);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--red) 45%, transparent); }
+.dc-seg button { position: relative; z-index: 1; padding: 14px 10px; border-radius: 13px; font-size: 0.95rem; color: var(--text2);
+  transition: color 150ms; }
+.dc-seg button b { font-size: 1.3rem; margin-left: 8px; }
+.dc-seg button[aria-selected="true"] { color: var(--text); }
+.dc-seg button:focus-visible { outline: 2px solid var(--accent-txt); outline-offset: 2px; }
+
+.dc-sub { margin-bottom: 14px; }
+.dc-sub-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 2px 12px; }
+.dc-sub-h > span { font-size: 0.72rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text3); }
+.dc-play {
+  padding: 8px 14px; border-radius: 22px; font-size: 0.85rem; font-weight: 600; color: var(--text);
+  border: 1px solid var(--glass-edge); background: var(--card); transition: background 150ms, border-color 150ms, transform 150ms;
+}
+.dc-sub.fuera .dc-play { border-color: color-mix(in srgb, var(--red) 70%, transparent); background: var(--red-dim); }
+.dc-sub.dentro .dc-play { border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: var(--accent-dim); }
+.dc-play:hover { transform: translateY(-1px); }
+.dc-sub .dd-fuga { margin-bottom: 12px; }
+.dc-grp { font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); margin: 4px 2px 8px; }
+.dc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.dc-card {
+  position: relative; overflow: hidden; cursor: pointer; padding: 14px 16px 12px 18px; border-radius: 18px;
+  border: 1px solid var(--glass-edge); background: var(--card);
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms, box-shadow 150ms;
+}
+.dc-card::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; }
+.dc-card.r { background: linear-gradient(160deg, var(--red-dim), var(--card) 60%); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
+.dc-card.r::before { background: var(--red-txt); box-shadow: 0 0 12px var(--red-txt); }
+.dc-card.g { background: linear-gradient(160deg, var(--accent-dim), var(--card) 60%); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.dc-card.g::before { background: var(--accent-txt); box-shadow: 0 0 12px var(--accent-txt); }
+.dc-card:hover, .dc-card:focus-visible { transform: translateY(-2px); outline: none;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--bg) 70%, transparent); }
+.dc-card-d { font-size: 0.74rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text2); display: flex; align-items: baseline; gap: 6px; }
+.dc-card-d b { font-size: 1.35rem; color: var(--text); letter-spacing: 0; }
+.dc-afavor { margin-left: auto; font-size: 0.66rem; letter-spacing: 0.5px; padding: 2px 8px; border-radius: 20px;
+  border: 1px solid var(--blue); color: var(--blue-txt); text-transform: none; }
+.dc-card-e { font-size: 1.15rem; font-weight: 700; margin: 6px 0 4px; }
+.dc-card.r .dc-card-e { color: var(--red-txt); } .dc-card.g .dc-card-e { color: var(--accent-txt); }
+.dc-card-t { font-size: 0.8rem; color: var(--text2); line-height: 1.45; }
+.dc-card-f { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.75rem; color: var(--text3); }
+.dc-ver { color: var(--text); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--glass-edge); white-space: nowrap; }
+.dc-vacio { padding: 28px; text-align: center; color: var(--text3); border: 1px dashed var(--glass-edge); border-radius: 18px; }
+
+.dc-tira { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 14px; margin-bottom: 18px;
+  border-radius: 16px; border: 1px solid var(--glass-edge); background: var(--glass-float); }
+.dc-tira > span { font-size: 0.7rem; color: var(--text3); margin-right: 6px; }
+.dc-tira i { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; cursor: pointer;
+  font-size: 0.68rem; font-style: normal; font-weight: 700; color: var(--bg); opacity: 0.35; transition: opacity 150ms, transform 150ms; }
+.dc-tira i.g { background: var(--accent-txt); } .dc-tira i.r { background: var(--red-txt); }
+.dc-tira i.b { background: var(--blue-txt); } .dc-tira i.n { background: var(--text3); }
+.dc-tira i.sel { opacity: 1; box-shadow: 0 0 10px currentColor; }
+.dc-tira i.sel.r { box-shadow: 0 0 10px var(--red-txt); } .dc-tira i.sel.g { box-shadow: 0 0 10px var(--accent-txt); }
+.dc-tira i:hover { opacity: 1; transform: translateY(-1px); }
+
+@media (max-width: 720px) {
+  .dc-hero { grid-template-columns: 1fr; justify-items: center; padding: 16px; }
+  .dc-kpis { width: 100%; }
+  .dc-seg button { font-size: 0.82rem; padding: 12px 6px; }
+  .dc-seg button b { font-size: 1.1rem; margin-left: 4px; }
+  .dc-cards { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-ring-ok, .dc-seg::before, .dc-card, .dc-tira i, .dc-play { transition: none; }
+}
+
