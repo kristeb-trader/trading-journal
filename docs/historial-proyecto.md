@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-11-30
+**Última actualización:** 2026-12-01
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-01 | La foto del día, más panorámica: una sola placa, abajo, con la fecha y la entrada |
 | 2026-11-30f | La foto del día, versión 2: placas redondeadas, separadas del gráfico, con el borde 3D del banner del Journal |
 | 2026-11-30e | Portal: en Operativa diaria, la curva de un periodo empieza en 0 y acaba en el P&L de su tarjeta |
 | 2026-11-30d | Portal: la curva escribe el valor final (en su pastilla) y los dos picos, el más alto y el más bajo |
@@ -112,6 +113,24 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-01 — La foto del día, más panorámica: una sola placa
+
+**Lo que pidió Kris.** En el Journal (computador y celular en horizontal) y en el portal las fotos se veían casi
+cuadradas (2309 × 1654) y dejaban franjas negras a los lados. Se compararon tres formatos en un celular horizontal y un
+monitor 16:9 (bocetos en el chat): A, como estaba (65 % / 79 % de la pantalla); B, una sola placa (70 % / 85 %); C, una
+sola placa y la ventana de NinjaTrader más baja (83 % / 99 %). Eligió la **C**: es la única que ayuda también al portal,
+que publica la captura limpia, sin placas.
+
+**Lo que se hizo** (`scripts/foto/componer.mjs`, `DISENO = 4`): sin placa arriba; la de abajo empieza por la fecha (el día
+de la semana como etiqueta, «25 DE NOVIEMBRE, 2026» como valor) y la entrada («Sin entrada» en gris si no la hubo), con
+el tamaño de las cifras. Las propiedades «Fecha» y «Entry» de FotoChaumer ya no se usan. La foto: gráfico + 136 px. La
+ventana más baja la ajusta Kris en NinjaTrader, con `GraficoAncho/GraficoAlto` a su medida nueva (propiedades: sin
+recompilar).
+
+**Verificado.** Compuestas en local con el estilo de NinjaTrader: 25/11 (target) y 30/11 (sin operación), 2309 × 1528.
 
 ---
 

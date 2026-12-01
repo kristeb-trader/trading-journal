@@ -2,14 +2,15 @@
 //
 //   node scripts/foto/componer.mjs --fecha 2026-11-25 --grafico <png del gráfico> --salida <png final>
 //   node scripts/foto/componer.mjs --fecha 2026-11-25 --firma      (solo los datos: ¿registrado? y su huella)
-//   … --estilo "fuente=Manrope;fecha=36;entry=42;cifras=40;etiquetas=17;esquinas=0"   (las propiedades de FotoChaumer)
+//   … --estilo "fuente=Manrope;fecha=36;entry=42;cifras=40;etiquetas=17;esquinas=0"   (las propiedades de FotoChaumer;
+//     «fecha» y «entry» no se usan desde la versión 4: la fecha y la entrada van en la placa, con el tamaño de las cifras)
 //
-// Arriba, la placa con el día («MIÉRCOLES, 25 DE NOVIEMBRE, 2026») y la entrada en su recuadro; en el medio, el gráfico
-// de 1 minuto TAL CUAL, píxel a píxel; abajo, la placa con Resultado · Puntos · Contratos · P&L · Setup
-// (o Resultado · Motivo, sin operación). El color del resultado: target verde, stop rojo, lo demás gris. Diseño
+// Arriba, el gráfico de 1 minuto TAL CUAL, píxel a píxel; debajo, una sola placa con Fecha · Entry · Resultado · Puntos ·
+// Contratos · P&L · Setup (o Fecha · Entry · Resultado · Motivo, sin operación). El color del resultado: target verde, stop rojo, lo demás gris. Diseño
 // aprobado por Kris el 25/11/2026; el 30/11, la versión 2: placas redondeadas y separadas del gráfico por una franja
 // negra, con el borde 3D del banner del visor del Journal (el de antes del 25/11), y la de arriba de un solo tono
-// (los bocetos, en el chat; sin documento de diseño). Los datos salen del Journal y se
+// (los bocetos, en el chat; sin documento de diseño). El 01/12, la versión 4: una sola placa, abajo, para que la foto
+// sea más panorámica (con la ventana de NinjaTrader más baja, ~2,0 la limpia y ~1,8 la de la placa). Los datos salen del Journal y se
 // calculan como el banner del visor (`Modal.bannerDia` de js/app.js): si allí cambian, aquí también.
 //
 // Imprime una línea JSON: { ok, registrada, firma, salida? , error? }. La clave de Supabase, la del PC de NinjaTrader.
@@ -24,7 +25,7 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SUPABASE = 'https://jothoslozctflfrnysrx.supabase.co/rest/v1/';
 // Las placas van de borde a borde, redondeadas y separadas del gráfico por una franja negra (30/11/2026); debajo, el
 // sitio del resplandor de la de abajo.
-const PLACA_ARRIBA = 112, PLACA_ABAJO = 100, HUECO = 14, PIE = 22;
+const PLACA_ABAJO = 100, HUECO = 14, PIE = 22;   // desde la versión 4 no hay placa arriba
 
 // El estilo, desde las propiedades de FotoChaumer (30/11/2026): «--estilo "fuente=Manrope;fecha=36;…"». Lo que no venga,
 // por defecto. La letra puede ser de Google Fonts o una instalada en Windows.
@@ -102,7 +103,7 @@ if (trades.length) {
   D.motivo = s.setup_valido_no_tomado ? 'Setup válido no tomado' : ((s.motivo_no_opero || '').trim() || '—');
 }
 const E = estiloDe(arg('estilo'));
-const DISENO = 3;   // sube al cambiar el diseño: la foto de hoy se rehace sola (las de días ya hechos, no)
+const DISENO = 4;   // sube al cambiar el diseño: la foto de hoy se rehace sola (las de días ya hechos, no)
 // La huella lleva también el estilo: cambiar la letra en NinjaTrader vuelve a armar la foto del día.
 const firma = crypto.createHash('sha1').update(JSON.stringify({ D, E, v: DISENO })).digest('hex').slice(0, 16);
 const registrada = !!s.registrada_at;
@@ -117,7 +118,7 @@ const puppeteer = require('puppeteer');
 
 const png = fs.readFileSync(grafico);
 const W = png.readUInt32BE(16), H = png.readUInt32BE(20);   // el tamaño del PNG, de su cabecera
-const ALTO = PLACA_ARRIBA + HUECO + H + HUECO + PLACA_ABAJO + PIE;
+const ALTO = H + HUECO + PLACA_ABAJO + PIE;
 const R = E.esquinas > 0 ? E.esquinas : 24, RG = 17;   // «Esquinas» en 0 (lo que guarda NinjaTrader) = las del diseño
 
 // Los colores del banner del visor del Journal (styles.css: --accent / --accent-txt, --red / --red-txt, .mh-box.tone-o).
@@ -128,14 +129,18 @@ const TONO = {
 }[D.tono];
 const esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tonoPts = D.tono === 'nada' ? '' : 'tono';
-const abajo = trades.length
+// «MIÉRCOLES, 25 DE NOVIEMBRE, 2026» → la etiqueta, el día de la semana; el valor, la fecha.
+const [diaSemana, ...restoFecha] = D.dia.split(', ');
+const inicio = `<div class="c fecha"><div class="lbl">${esc(diaSemana)}</div><div class="val dia">${esc(restoFecha.join(', '))}</div></div>
+     <div class="c"><div class="lbl">Entry</div>${D.entry ? `<div class="val">${esc(D.entry)}</div>` : '<div class="val chica gris">Sin entrada</div>'}</div>`;
+const abajo = inicio + (trades.length
   ? `<div class="c"><div class="lbl">Resultado</div><div class="pill">${esc(D.res)}</div></div>
      <div class="c"><div class="lbl">Puntos</div><div class="val ${tonoPts}">${esc(D.pts)}</div></div>
      <div class="c"><div class="lbl">Contratos</div><div class="val">${esc(D.ct)}</div></div>
      <div class="c"><div class="lbl">P&amp;L</div><div class="val ${tonoPts}">${esc(D.pnl)}</div></div>
      <div class="c setup"><div class="lbl">Setup</div><div class="val chica">${esc(D.setup)}</div></div>`
   : `<div class="c"><div class="lbl">Resultado</div><div class="pill">${esc(D.res)}</div></div>
-     <div class="c ancho"><div class="lbl">Motivo</div><div class="val chica">${esc(D.motivo)}</div></div>`;
+     <div class="c ancho"><div class="lbl">Motivo</div><div class="val chica">${esc(D.motivo)}</div></div>`);
 
 const html = `<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(E.fuente).replace(/%20/g, '+')}:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -150,30 +155,23 @@ const html = `<!doctype html><meta charset="utf-8">
            border: 2.5px solid rgba(${TONO.rgb},${TONO.borde});
            box-shadow: inset 0 1.7px 0 rgba(${TONO.luz},${TONO.luzA}), inset 0 -3.4px 0 rgba(0,0,0,.4), 0 6.8px 0 -1.7px rgba(0,0,0,.85),
                        0 0 0 1.7px rgba(${TONO.rgb},.18), 0 27px 58px -31px rgba(${TONO.rgb},.55); }
-  .arriba { top: 0; height: ${PLACA_ARRIBA}px; background: #111413; }          /* un solo tono */
-  .arriba h1 { flex: 1; display: flex; align-items: center; justify-content: center; padding-left: 300px;
-               font-size: ${E.fecha}px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
-  .entry { width: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-           border-left: 1.7px solid rgba(255,255,255,.07); }
   .lbl { font-size: ${E.etiquetas}px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #8A9C95; }
-  .entry .v { font-size: ${E.entry}px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 3.4px 0 rgba(0,0,0,.5); }
-  .entry .v.no { font-size: ${Math.round(E.entry * .62)}px; color: #8A9C95; letter-spacing: .1em; text-shadow: none; }
-  .graf { position: absolute; left: 0; top: ${PLACA_ARRIBA + HUECO}px; width: ${W}px; height: ${H}px; border-radius: ${RG}px; }
+  .graf { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; border-radius: ${RG}px; }
   /* abajo: el .mh-box del Journal, de lo claro a la sombra */
-  .abajo { top: ${PLACA_ARRIBA + HUECO + H + HUECO}px; height: ${PLACA_ABAJO}px; padding: 19px 13px;
+  .abajo { top: ${H + HUECO}px; height: ${PLACA_ABAJO}px; padding: 19px 13px;
            background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(0,0,0,.16) 100%), #0E1110; }
   .abajo .c { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6.5px; min-width: 0; line-height: 1.1; }
   .abajo .c + .c { border-left: 1.7px solid rgba(255,255,255,.07); }
-  .abajo .c.setup { flex: 1.7 1 0; } .abajo .c.ancho { flex: 5.7 1 0; }
+  .abajo .c.setup { flex: 1.7 1 0; } .abajo .c.ancho { flex: 4.5 1 0; } .abajo .c.fecha { flex: 2.6 1 0; }
   .val { font-size: ${E.cifras}px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 3.4px 0 rgba(0,0,0,.5); }
   .val.chica { font-size: ${Math.round(E.cifras * .77)}px; font-weight: 600; }
+  .val.dia { font-size: ${Math.round(E.cifras * .77)}px; font-weight: 800; letter-spacing: .05em; }
+  .gris { color: #8A9C95; }
   .tono { color: ${TONO.txt}; }
   .pill { padding: 6.5px 19.5px; border-radius: 10px; font-size: ${Math.round(E.cifras * .63)}px; font-weight: 700; white-space: nowrap;
           background: rgba(${TONO.rgb},${D.tono === 'nada' ? .07 : .15}); color: ${TONO.txt}; }
 </style>
 <body>
-  <div class="placa arriba"><h1>${esc(D.dia)}</h1>
-    <div class="entry"><div class="lbl">Entry</div>${D.entry ? `<div class="v">${esc(D.entry)}</div>` : '<div class="v no">SIN ENTRADA</div>'}</div></div>
   <img class="graf" src="data:image/png;base64,${png.toString('base64')}">
   <div class="placa abajo">${abajo}</div>
 </body>`;
