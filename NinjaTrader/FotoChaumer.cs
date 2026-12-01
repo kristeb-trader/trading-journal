@@ -288,12 +288,12 @@ namespace NinjaTrader.NinjaScript.Indicators
             {
                 BitmapSource crudo = ventana.GetScreenshot(ShareScreenshotType.Window, null);
                 // Tal cual si mide lo de siempre: cada letra en su píxel. Si no, encajada en esa medida (y se avisa).
-                if (crudo.PixelWidth == GraficoAncho && crudo.PixelHeight == GraficoAlto) png = Png(crudo);
+                if (crudo.PixelWidth == GraficoAncho && crudo.PixelHeight == GraficoAlto) png = Png(SinMarco(crudo));
                 else
                 {
                     Print("[FotoChaumer] la ventana mide " + crudo.PixelWidth + " × " + crudo.PixelHeight + ", no " + GraficoAncho + " × "
                           + GraficoAlto + ": se encaja (pierde nitidez). Vuelve a dejarla de " + GraficoAncho + " × " + GraficoAlto + ".");
-                    png = Png(Encajar(crudo, GraficoAncho, GraficoAlto));
+                    png = Png(SinMarco(Encajar(crudo, GraficoAncho, GraficoAlto)));
                 }
                 Directory.CreateDirectory(DIR);
                 File.WriteAllBytes(Ruta(dia, "-grafico.png"), png);
@@ -315,6 +315,33 @@ namespace NinjaTrader.NinjaScript.Indicators
             // La automática va también a Telegram (25/11/2026): con ella llega la pregunta del setup.
             if (!aMano && !finde) Task.Run(() => AvisarTelegram(dia, png));
             return true;
+        }
+
+        /// <summary>Sin las franjas de negro puro de los lados (30/11/2026): el borde invisible de la ventana, que Windows deja
+        /// para agarrarla y NinjaTrader pinta de negro al fotografiarla (15 px a cada lado en la de Kris). Como mucho 40 px por
+        /// lado, y solo si toda la columna es negra (o casi: hasta 10 de 255).</summary>
+        private static BitmapSource SinMarco(BitmapSource src)
+        {
+            var bgra = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+            int w = bgra.PixelWidth, h = bgra.PixelHeight, paso = w * 4;
+            var px = new byte[paso * h];
+            bgra.CopyPixels(px, paso, 0);
+            Func<int, bool> negra = x =>
+            {
+                for (int y = 0; y < h; y += 7)
+                {
+                    int i = y * paso + x * 4;
+                    if (px[i] > 10 || px[i + 1] > 10 || px[i + 2] > 10) return false;   // negro o casi (el último, 8,8,8)
+                }
+                return true;
+            };
+            int izq = 0, der = 0;
+            while (izq < 40 && izq < w / 4 && negra(izq)) izq++;
+            while (der < 40 && der < w / 4 && negra(w - 1 - der)) der++;
+            if (izq == 0 && der == 0) return src;
+            var recorte = new CroppedBitmap(bgra, new Int32Rect(izq, 0, w - izq - der, h));
+            recorte.Freeze();
+            return recorte;
         }
 
         private static BitmapSource Encajar(BitmapSource src, int w, int h)

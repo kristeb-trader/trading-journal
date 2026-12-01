@@ -127,7 +127,14 @@ en el chat; y que las placas tengan los mismos bordes que la imagen: el gráfico
 **Verificado.** El 30/11 compuesto con el estilo nuevo: placas a ras del gráfico y fecha más pequeña. La huella cambia con
 el estilo y no sin él (por defecto, igual). `FotoChaumer.cs` compila.
 
-**Pendiente.** Kris: copiar `FotoChaumer.cs` y F5; la foto del 30/11 se vuelve a armar sola con el estilo nuevo.
+Y las **franjas negras de los lados** que Kris vio: 15 px de negro puro a cada lado de la captura, el borde invisible de la
+ventana (el que Windows deja para agarrarla y cambiarle el tamaño), que `Chart.GetScreenshot(Window)` pinta de negro.
+`SinMarco` las recorta (solo columnas enteras negras o casi, hasta 40 px por lado): la captura queda en 2309 × 1392 y la
+foto en **2309 × 1624**, con el marco de la ventana a ras de las placas. El 30/11 se corrigió a mano: su captura recortada
+en `fotos-chaumer` y la limpia del portal, vuelta a subir. Probado con la captura real (2339 → 2309).
+
+**Pendiente.** Kris: copiar `FotoChaumer.cs` y F5; la foto del 30/11 se vuelve a armar sola con el estilo nuevo y sin las
+franjas.
 
 ---
 
