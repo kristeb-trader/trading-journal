@@ -353,8 +353,9 @@ const Modal = {
       this._bloque('Notas adicionales', sesion?.resumen_ia, 'gry'),
     ].join('')
 
+    // Con el Coach apagado un día sin texto no está «pendiente»: simplemente no tiene notas.
     const vacio = !cuerpo
-      ? `<p class="modal-empty-sub">Este día aún no tiene análisis ni diagnóstico.</p>` : ''
+      ? `<p class="modal-empty-sub">${COACH_ACTIVO ? 'Este día aún no tiene análisis ni diagnóstico.' : 'Este día no tiene notas.'}</p>` : ''
 
     // Los errores registrados (con su tipo, origen y recomendación) siguen
     // saliendo con el mismo bloque de siempre: es el detalle accionable.
@@ -416,14 +417,28 @@ const SesionOperativa = {
   tab: 'diario',
   coachIniciado: false,
 
+  // Con el Coach apagado (COACH_ACTIVO, config.js) solo queda el Diario: se ocultan
+  // Coach IA y Días anteriores y, con una sola pestaña, la barra entera.
+  PESTANAS_COACH: ['coach', 'dias'],
+
   init() {
-    document.getElementById('soTabs')?.addEventListener('click', e => {
+    const tabs = document.getElementById('soTabs')
+    if (!COACH_ACTIVO && tabs) {
+      tabs.querySelectorAll('.so-tab').forEach(b => {
+        if (this.PESTANAS_COACH.includes(b.dataset.tab)) b.classList.add('hidden')
+      })
+      tabs.classList.add('hidden')
+    }
+    tabs?.addEventListener('click', e => {
       const btn = e.target.closest('.so-tab')
       if (btn) this.showTab(btn.dataset.tab)
     })
   },
 
   async showTab(tab) {
+    // Cualquier camino viejo a esas pestañas (alias coach/historial, el paso a paso)
+    // cae en el Diario mientras el Coach esté apagado.
+    if (!COACH_ACTIVO && this.PESTANAS_COACH.includes(tab)) tab = 'diario'
     this.tab = tab
     document.querySelectorAll('#soTabs .so-tab').forEach(b =>
       b.classList.toggle('active', b.dataset.tab === tab))
@@ -899,6 +914,18 @@ async function boot() {
   // Settings modal. Lo dispara ahora la fila "Claves y objetivos" de Otros ›
   // Ajustes, en vez de la tuerca de la barra superior. El modal en sí no cambia.
   const openSettings = document.getElementById('ajustesClaves')
+  // Coach apagado (COACH_ACTIVO): fuera el campo de la API Key y su separador. La
+  // clave que hubiera en el localStorage se conserva: el campo oculto la reescribe
+  // tal cual al guardar.
+  if (!COACH_ACTIVO) {
+    const grupo = document.getElementById('grupoClaudeKey')
+    if (grupo) {
+      grupo.classList.add('hidden')
+      if (grupo.nextElementSibling?.classList.contains('settings-divider')) grupo.nextElementSibling.classList.add('hidden')
+    }
+    const sub = document.getElementById('ajustesClavesSub')
+    if (sub) sub.textContent = 'Objetivos del día'
+  }
   const settingsModal = document.getElementById('settingsModal')
   const closeSettings = document.getElementById('closeSettings')
   const inputClaudeKey = document.getElementById('inputClaudeKey')

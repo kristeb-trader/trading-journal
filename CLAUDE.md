@@ -26,7 +26,10 @@ Lo que no se toca sin aprobación explícita. Una línea cada una; el porqué, e
 - **Toda respuesta del Worker lleva `Access-Control-Allow-Origin`, también las de error.** Sin esa
   cabecera el navegador descarta la respuesta y `fetch` miente con `Failed to fetch`: el código real
   nunca llega al JS. Checkpoint 12/10.
-- **Coach IA** — caché por prefijo, la gráfica no se persiste, historial cortado a la fecha; en la
+- **Coach IA — ⏸ APAGADO desde el 01/12/2026** con un interruptor, `COACH_ACTIVO = false` en `js/config.js`:
+  sin las pestañas Coach IA y Días anteriores, sin la casilla «Coach» del paso a paso, sin la API Key en Ajustes.
+  **No se borra nada** (código, markup, datos): Kris lo quiere poder encender otra vez. Nada nuevo debe depender
+  del Coach. Si se enciende: caché por prefijo, la gráfica no se persiste, historial cortado a la fecha; en la
   etapa 2 el plan de Chaumer va **primero** en el system. `.claude/rules/coach.md`.
 - **Sesión Operativa** — nada interactivo dentro de `#sessionFieldset` en modo lectura; los trades
   del día no se filtran por cuenta principal. `.claude/rules/sesion.md`.
@@ -118,7 +121,7 @@ sobre la implementación.** Ya pasó que se implementara otra cosa y hubo que re
 | Frontend | HTML + JS vanilla — GitHub Pages, se publica solo al hacer push (`.claude/rules/publicacion.md`) |
 | BD | Supabase (PostgreSQL) |
 | Proxy IA | Cloudflare Worker `broad-hall-c53f.kristerock.workers.dev` — **NO se despliega con push**: se pega a mano en el panel (`workers/proxy-ia/README.md`) |
-| Análisis IA | Claude API `claude-sonnet-5-5` (`js/coach.js`) — adaptive thinking, effort medium, plan ligero + foco por veredicto, caché de 5 min con toque, guardado automático; consumo en `coach_uso` (D-033, D-049, D-050) |
+| Análisis IA | ⏸ **Apagado** (01/12, `COACH_ACTIVO`) · Claude API `claude-sonnet-5-5` (`js/coach.js`) — adaptive thinking, effort medium, plan ligero + foco por veredicto, caché de 5 min con toque, guardado automático; consumo en `coach_uso` (D-033, D-049, D-050) |
 | Imágenes | Cloudinary (`dq4n7bjta` / preset `trading-journal`) |
 | Bot | Telegram → Cloudflare Worker #2 + KV. **Se despliega solo** al hacer push que toque `TelegramBot/**` |
 | NT8 | Indicadores C# en `NinjaTrader/` |
@@ -144,7 +147,7 @@ js/marco.js       El marco «Cristal»: barra lateral por grupos, barra del celu
 js/portada.js     La portada del Calendario: saludo, meta del mes (disciplina), Lo que destaca, Esta semana
 js/pasos.js       El día paso a paso en Sesión · js/movimiento.js  entradas, cifras que cuentan, luz al cursor
 css/cristal.css   La capa visual «Cristal», después de styles.css: lo que se vea, se toca aquí
-js/coach.js       Pestaña "Coach IA" (3 etapas) + renderHistorial = "Días anteriores"
+js/coach.js       ⏸ Apagado (COACH_ACTIVO): pestaña "Coach IA" (3 etapas) + renderHistorial = "Días anteriores"
 js/calendar.js    Calendario mensual (Mío, en P&L) · js/metrics.js  KPIs + curva (pintarEquity)
 js/calendarios.js El Comparador (Otros): los 4 calendarios (Mío · Chaumer · Bot · manual) y la vista de los 3 últimos;
                   comparte con calendar.js el mes y el filtro de cuentas

@@ -6,6 +6,9 @@ paths:
 
 # Coach IA — invariantes
 
+> ⏸ **APAGADO desde el 01/12/2026** (`COACH_ACTIVO = false` en `js/config.js`). Kris se quedó sin créditos y
+> analiza sus días en los chats de Claude. No se borró nada; lo de abajo vale para cuando se vuelva a encender.
+
 > **Romperlas no da error, da silencio.**
 
 ## El flujo

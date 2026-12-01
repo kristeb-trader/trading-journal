@@ -83,6 +83,9 @@ Analyzer y el Market Replay sobre el pasado. **Todo cambio de regla aprobado lle
 
 ## Coach + motor: «el motor mide, el Coach juzga» (D-034)
 
+> ⏸ **En pausa: el Coach está apagado desde el 01/12/2026** (`COACH_ACTIVO`, `js/config.js`). Lo de abajo
+> espera a que se vuelva a encender.
+
 Ruta acordada con Kris el 02/10: **B → A → C**, E cuando se quiera, D descartada. Hechos B (noticias y velas al
 Coach) y A (`scripts/cadena/medir.py`: la operación de Kris medida con el motor, en `ficha.tu_operacion`).
 

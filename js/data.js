@@ -312,7 +312,7 @@ const DataManager = (() => {
     // La cuenta principal actual debe estar en la lista aunque aún no tenga trades
     if (actual && !cuentas.includes(actual)) cuentas.unshift(actual)
     sel.innerHTML = cuentas.map(c => `<option value="${esc(c)}"${c === actual ? ' selected' : ''}>${esc(c)}</option>`).join('')
-    const setHint = c => { if (hint) hint.textContent = `La de P&L, Análisis y Coach; la lee NinjaTrader` }
+    const setHint = c => { if (hint) hint.textContent = `La de P&L y Análisis; la lee NinjaTrader` }
     setHint(actual)
     sel.addEventListener('change', async () => {
       const nueva = sel.value

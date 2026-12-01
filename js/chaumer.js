@@ -193,7 +193,7 @@ const Chaumer = (() => {
         <div class="btn-group ch-motivos">
           ${MOTIVOS.map(m => `<button type="button" class="btn-option" data-motivo="${esc(m)}">${esc(m)}</button>`).join('')}
         </div>
-        <p class="ch-fuga-nota">Se guarda en tu sesión del día, en el mismo campo que el Diario — el Coach y Disciplina lo verán.</p>
+        <p class="ch-fuga-nota">Se guarda en tu sesión del día, en el mismo campo que el Diario — Disciplina lo verá.</p>
       </div>`
   }
 

@@ -33,12 +33,17 @@ const Pasos = (() => {
     montar()
     const el = $('pasos'); if (!el || !fecha) return
     const yo = ++pedido
-    el.innerHTML = Array.from({ length: 5 }, () => '<div class="paso cargando-brillo" style="height:96px"></div>').join('')
+    // 5 casillas, o 4 sin la del Coach (COACH_ACTIVO): la rejilla se ajusta con --n.
+    const n = COACH_ACTIVO ? 5 : 4
+    el.style.setProperty('--n', n)
+    el.classList.toggle('par', n % 2 === 0)
+    el.innerHTML = Array.from({ length: n }, () => '<div class="paso cargando-brillo" style="height:96px"></div>').join('')
     const [ses, noticias, trades, diag] = await Promise.all([
       DB.getSesionByDate(fecha).catch(() => null),
       DB.getNoticiasByDate(fecha).catch(() => null),
       DB.getTradesByDate(fecha).catch(() => []),
-      DB.getDiagnosticoByDate(fecha).catch(() => null),
+      // Con el Coach apagado (COACH_ACTIVO) su casilla no existe: ni se pide.
+      COACH_ACTIVO ? DB.getDiagnosticoByDate(fecha).catch(() => null) : null,
     ])
     if (yo !== pedido) return
     const hora = iso => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' }) }
@@ -50,7 +55,7 @@ const Pasos = (() => {
       { id: 'operacion', ic: 'ti-target-arrow', l: 'Operación', ok: (trades || []).length > 0 || noOpero, v: (trades || []).length ? fmtDinero(pnl) : noOpero ? 'No operé' : 'Sin trades', s: (trades || []).length ? `${trades.length} trade${trades.length > 1 ? 's' : ''}${ses?.setup ? ' · ' + ses.setup : ''}` : noOpero ? (ses?.motivo_no_opero || '') : 'aún no hay operaciones', c: pnl > 0 ? 'pos' : pnl < 0 ? 'neg' : '' },
       { id: 'diario', ic: 'ti-notebook', l: 'Diario', ok: !!ses?.registrada_at, v: ses?.registrada_at ? 'Registrado' : 'Pendiente', s: ses?.registrada_at ? `a las ${hora(ses.registrada_at)}` : 'guarda tu día' },
       { id: 'coach', ic: 'ti-sparkles', l: 'Coach', ok: !!diag, v: diag ? 'Revisado' : 'Pendiente', s: diag ? 'el día ya tiene su análisis' : 'revisa el día con el Coach' },
-    ]
+    ].filter(p => COACH_ACTIVO || p.id !== 'coach')
     const primero = pasos.findIndex(p => !p.ok && !p.neutro)
     el.innerHTML = pasos.map((p, i) => {
       const est = p.ok ? '' : i === primero ? 'pend' : 'nada'

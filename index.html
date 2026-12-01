@@ -904,7 +904,7 @@
           <div class="catalog-card">
             <div class="catalog-header">
               <h3><i class="ti ti-mood-smile"></i> Emociones</h3>
-              <span class="catalog-sub">Estados emocionales del Coach IA</span>
+              <span class="catalog-sub">Estados emocionales</span>
             </div>
             <div class="catalog-add">
               <input type="text" id="newEmocionEmoji" placeholder="😐" maxlength="4" class="catalog-emoji-input">
@@ -1316,7 +1316,7 @@
             <i class="ti ti-key"></i>
             <span class="ajustes-row-txt">
               <span class="ajustes-row-name">Claves y objetivos</span>
-              <span class="ajustes-row-sub">API de Claude y objetivos del día</span>
+              <span class="ajustes-row-sub" id="ajustesClavesSub">API de Claude y objetivos del día</span>
             </span>
             <i class="ti ti-chevron-right ajustes-row-go"></i>
           </button>
@@ -1590,7 +1590,9 @@
         <button class="btn-icon" id="closeSettings"><i class="ti ti-x"></i></button>
       </div>
       <div class="modal-content">
-        <div class="form-group">
+        <!-- Solo con el Coach activo (COACH_ACTIVO, config.js): app.js oculta este
+             grupo y su separador si está apagado. -->
+        <div class="form-group" id="grupoClaudeKey">
           <label for="inputClaudeKey">API Key de Claude</label>
           <div style="display:flex; gap:8px;">
             <input type="password" id="inputClaudeKey" placeholder="sk-ant-api03-..." style="flex:1">
