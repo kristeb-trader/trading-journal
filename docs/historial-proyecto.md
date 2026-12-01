@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-11-30f | La foto del día, versión 2: placas redondeadas, separadas del gráfico, con el borde 3D del banner del Journal |
 | 2026-11-30e | Portal: en Operativa diaria, la curva de un periodo empieza en 0 y acaba en el P&L de su tarjeta |
 | 2026-11-30d | Portal: la curva escribe el valor final (en su pastilla) y los dos picos, el más alto y el más bajo |
 | 2026-11-30c | Portal: la curva de capital, verde por encima y roja por debajo, suave e interactiva; el setup, sin el punto |
@@ -111,6 +112,26 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-11-30f — La foto del día, versión 2: el borde 3D del banner del Journal
+
+**Lo que pidió Kris.** Las placas redondeadas y separadas del gráfico por una franja negra; la de abajo, «tal cual» el
+banner del visor del Journal antes del 25/11 (el borde 3D del color del resultado, sutil, y los puntos y el P&L en
+verde o rojo suaves); la de arriba, de un solo tono con el mismo borde. Se probaron antes 5 diseños 3D en verde y 5 con
+la paleta del portal: los descartó por este (bocetos en el chat).
+
+**Lo que se hizo** (`scripts/foto/componer.mjs`, `DISENO = 2`): el relieve de `.vs-banner.tone-t/-s` y el fondo de
+`.mh-box` de `css/styles.css`, con sus colores (`--accent-txt`, `--red-txt`, la píldora del resultado) y las medidas
+×1,7; gris (`tone-o`) sin operación o en B.E. Placas de 112 px, hueco negro de 14 px, 22 px debajo para el resplandor:
+la foto mide 2309 × 1666. Radio 24 px; la propiedad «Esquinas» en 0 —lo que guarda NinjaTrader— significa «las del
+diseño». La versión del diseño entra en la huella: la foto de hoy se rehace sola en el minuto siguiente; las de días
+que ya tienen `.placas` (25/11–30/11 hasta hoy) no se tocan. NinjaTrader no se recompila: FotoChaumer llama al script del
+repositorio.
+
+**Verificado.** Compuesta en local con el estilo que manda NinjaTrader (36/42/40/17/0): 30/11 (sin operación, gris) y
+25/11 (target, verde), 2309/2339 × 1666, iguales a los bocetos aprobados.
 
 ---
 
