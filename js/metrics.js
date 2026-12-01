@@ -812,13 +812,24 @@ const Metrics = (() => {
         c.save()
         c.font = FUENTE_TAG
         const w = c.measureText(txt).width + TAG_PAD * 2
-        const der = a.right - w, izq = a.left + TAG_BORDE
+        const der = a.right - w
         const arriba = a.top + TAG_BORDE, abajo = a.bottom - TAG_H - TAG_BORDE
-        const sitios = [
-          [der, pt.y - TAG_GAP - TAG_H], [der, pt.y + TAG_GAP],   // junto al punto
-          [der, arriba], [der, abajo], [izq, arriba], [izq, abajo],   // las esquinas
-        ].filter(([, sy]) => sy >= a.top && sy + TAG_H <= a.bottom)
-        const [x, y] = sitios.find(([sx, sy]) => !pisaLinea(pts, sx, sy, w)) || sitios[0] || [der, arriba]
+        // El hueco libre MÁS CERCANO al último punto (1 dic, Kris): con solo dos sitios
+        // junto al punto y luego las esquinas, una curva que zigzaguea al final mandaba
+        // la etiqueta a la esquina de arriba, lejos de la línea. Ahora se prueban
+        // alturas a ±100 px y algo a la izquierda, y gana la más cercana. Si no hay
+        // ninguno, se queda pegada debajo del punto aunque pise la línea (fondo sólido).
+        const dentro = (sx, sy) => sy >= a.top && sy + TAG_H <= a.bottom && sx >= a.left
+        const sitios = []
+        for (let dx = 0; dx <= 90; dx += 30) {
+          for (let dy = 0; dy <= 100; dy += 4) {
+            sitios.push([der - dx, pt.y - TAG_GAP - TAG_H - dy], [der - dx, pt.y + TAG_GAP + dy])
+          }
+        }
+        const lejos = ([sx, sy]) => Math.hypot(sx + w / 2 - pt.x, sy + TAG_H / 2 - pt.y)
+        const libre = sitios.filter(([sx, sy]) => dentro(sx, sy) && !pisaLinea(pts, sx, sy, w)).sort((p, q) => lejos(p) - lejos(q))[0]
+        const pegada = [der, Math.min(Math.max(pt.y + TAG_GAP, arriba), abajo)]
+        const [x, y] = libre || pegada
         // Pestaña sólida con el texto en el color del fondo: máximo contraste.
         c.beginPath()
         if (c.roundRect) c.roundRect(x, y, w, TAG_H, 5); else c.rect(x, y, w, TAG_H)

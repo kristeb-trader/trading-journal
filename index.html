@@ -999,8 +999,6 @@
              período— viven en la barra superior (Nav.HERRAMIENTAS). Exportar baja al
              final: se usa DESPUÉS de mirar el informe, no antes. -->
 
-        <!-- Etiquetas que filtran TODA la pantalla (rediseño «Cristal»): fuera del área exportable -->
-        <div class="an-chips" id="anChips"></div>
         <!-- Contenido exportable -->
         <div id="analysisExportArea">
 
@@ -1076,9 +1074,11 @@
         </div>
         </div><!-- /analysisExportArea -->
 
-        <!-- Exportar: fuera del área capturada (si no, los botones saldrían en el
-             PDF) y al final, que es cuando se usa. -->
-        <div class="analysis-footer">
+        <!-- El panel del final (1 dic, Kris): las etiquetas que filtran TODA la
+             pantalla y Exportar, juntos. Fuera del área capturada: si no, saldrían
+             en el PDF. -->
+        <div class="analysis-footer an-panel">
+          <div class="an-chips" id="anChips"></div>
           <button class="btn-secondary btn-sm" id="analysisExportPdf" title="Exportar a PDF"><i class="ti ti-file-type-pdf"></i> PDF</button>
           <button class="btn-secondary btn-sm" id="analysisExportImg" title="Exportar como imagen"><i class="ti ti-photo-down"></i> Imagen</button>
         </div>

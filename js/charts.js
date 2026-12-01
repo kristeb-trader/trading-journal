@@ -459,7 +459,10 @@ const Charts = (() => {
         // Una fila por sub-período sin actividad. Se probó agruparlas en una sola
         // para ganar alto (19 ago) y quedaba demasiado apretado: el calendario del
         // año se lee mejor con sus doce meses a la vista, aunque estén vacíos.
-        return `<tr class="an-t-vacia"><td class="an-t-name">${sp.nombre || sp.label}</td><td colspan="7">— sin actividad —</td></tr>`
+        // Sin actividad y con vacaciones registradas dentro (Fechas Especiales): lo dice.
+        const vac = allFechasEsp.find(f => f.tipo === 'vacaciones' && f.activa !== false && f.fecha >= sp.from && f.fecha <= sp.to)
+        const texto = vac ? `${vac.emoji || '🏖️'} En vacaciones` : '— sin actividad —'
+        return `<tr class="an-t-vacia${vac ? ' an-t-vac' : ''}"><td class="an-t-name">${sp.nombre || sp.label}</td><td colspan="7">${texto}</td></tr>`
       }
       const rent = capital > 0 ? `${(st.pnl / capital * 100).toFixed(2)}%` : '—'
       const efec = st.efec != null ? `${st.efec.toFixed(1)}%` : '—'

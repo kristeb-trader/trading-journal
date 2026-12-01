@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-01h | Análisis: los filtros bajan al panel del final junto a PDF e Imagen, «En vacaciones» en el Resumen y el valor final de la curva junto al último punto |
 | 2026-12-01g | Disciplina en dos subpantallas, Dentro y Fuera de las reglas, y el visor que recorre solo las gráficas de una |
 | 2026-12-01f | Una discusión cerrada a tu favor cuenta como ✓, en vez de borrar el día (D-059) |
 | 2026-12-01e | El visor en el celular se amplía con los dedos (pellizco o dos toques) y ampliado llena la pantalla; el computador, igual |
@@ -119,6 +120,26 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-01h — Análisis: el panel del final, las vacaciones y la etiqueta de la curva
+
+**Lo que pasó.** Kris pidió tres cosas en Análisis: las etiquetas de filtro (Todas, Continuación, Reingreso, Largos,
+Cortos) al final, con PDF e Imagen, «como un panel»; que enero 2026 dijera que estaba de vacaciones; y que el valor final
+de la Curva de Equity saliera junto a la línea, no «allá arriba».
+
+**Lo que se hizo:**
+- **El panel** (`index.html`, `.an-panel` en `cristal.css`): `#anChips` entra en `.analysis-footer`; filtros a la
+  izquierda, PDF e Imagen a la derecha, en una tarjeta. Siguen fuera del área exportable.
+- **«🏖️ En vacaciones»** (`renderTabla` de `charts.js`): una fila sin actividad con un día de `vacaciones` en Fechas
+  Especiales dentro de su rango lo dice, en vez de «— sin actividad —». Hoy solo está registrado el 01/01/2026.
+- **La etiqueta del final** (`etiquetaFinal` de `metrics.js`, vale para todas las curvas): con solo dos sitios junto al
+  punto y luego las esquinas, una curva que zigzaguea al final la mandaba arriba. Ahora prueba alturas a ±100 px y hasta
+  90 px a la izquierda y se queda con el hueco libre más cercano; si no hay, pegada bajo el punto.
+
+**Verificado en el preview** con la curva real del año (SQL): −$2.428 sale justo encima del último punto (antes, en la
+esquina de arriba). Enero con unas vacaciones inyectadas → «🏖️ En vacaciones» (la copia local no las trae). Consola limpia.
 
 ---
 
