@@ -611,7 +611,7 @@ const Disciplina = (() => {
     cont.querySelectorAll('[data-dia]').forEach(el => el.addEventListener('click', () => abrirDia(el.dataset.dia)))
     cont.querySelectorAll('[data-cerrar]').forEach(b => b.addEventListener('click', async () => {
       b.disabled = true
-      try { await DB.cerrarDiscusion(b.dataset.cerrar, b.dataset.estado); await load() }
+      try { await DB.cerrarDiscusion(b.dataset.cerrar, b.dataset.estado); document.dispatchEvent(new CustomEvent('discusiones:cambio')); await load() }
       catch (e) { b.disabled = false; Toast.show('No se pudo cerrar la discusión: ' + e.message, 'error') }
     }))
   }

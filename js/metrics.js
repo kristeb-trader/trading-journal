@@ -977,6 +977,14 @@ const Metrics = (() => {
     render('month')
   }
 
+  // Abrir o cerrar una discusión cambia la disciplina del mes: sin esto, la portada y los KPIs seguían con las de
+  // cuando se abrió la página (Kris, 01/12: «1 fuera» tras cerrar a su favor la del día).
+  document.addEventListener('discusiones:cambio', async () => {
+    if (!allTrades.length) return
+    allDiscusiones = await DB.getDiscusiones().catch(() => allDiscusiones)
+    rerender()
+  })
+
   function setObjetivos(obj) {
     allObjetivos = obj
     rerender()

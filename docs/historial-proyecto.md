@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-01d | Una discusión cerrada o abierta se ve al momento en el Calendario y en Análisis; la del 1/12, cerrada a favor de Kris |
 | 2026-12-01c | El Calendario sin el saludo: empieza con la curva y la meta del mes |
 | 2026-12-01b | El visor del día: sin el panel de arriba, el gráfico arriba y el análisis debajo |
 | 2026-12-01 | La foto del día, más panorámica: la ventana de NinjaTrader más ancha (la fecha sigue arriba) |
@@ -115,6 +116,24 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-01d — Las discusiones se ven al momento
+
+**La discusión del 1/12.** Kris no tomó el corto de las 9:35 (Continuación bajista, entrada 27.169,75, stop 27.257,50;
+acabó en STOP) y el motor lo marcaba ✗ «setup válido no tomado». Revisado juntos: el motor aplicó bien las reglas (corrida
+de 89,50 desde el máximo de la 9:31, retroceso de 81,00, no se pasa). Kris no entró por **contextualización**, no por una
+regla: el retroceso casi igual a la corrida y el premercado lateral (`CONTEXTUALIZACION.md`). La cerró a su favor
+(`plan`): el día queda anulado. Nada que tocar en el motor. Si las discusiones por contexto se repiten, conviene su
+propia marca («no tomado por contexto») en vez de anular el día.
+
+**El arreglo.** Tras cerrarla, la portada seguía con «1 fuera»: `metrics.js` y `charts.js` cargan las discusiones una
+vez, al abrir la página. Ahora el visor (al abrir una) y Disciplina (al cerrarla) avisan con el evento
+`discusiones:cambio`, y los dos las vuelven a pedir y se repintan. Lo de Telegram, en el servidor, se ve al recargar.
+
+**Verificado** en la copia local, consola limpia: abrir una discusión en un día de noviembre pasa la meta de «6 de 10» a
+«5 de 9» sin recargar, y cerrarla a favor la deja fuera; la BD real, intacta (la copia local no escribe en ella).
 
 ---
 

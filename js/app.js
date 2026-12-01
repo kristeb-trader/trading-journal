@@ -318,6 +318,7 @@ const Modal = {
       b.disabled = true
       try {
         await DB.abrirDiscusion(fecha, nota)
+        document.dispatchEvent(new CustomEvent('discusiones:cambio'))
         const form = el.querySelector('.dv-disc-form')
         if (form) form.outerHTML = `<p class="dv-disc-ok">En discusión: este día no cuenta hasta cerrarlo en Disciplina.</p>`
       } catch (err) {

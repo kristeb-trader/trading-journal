@@ -704,5 +704,12 @@ const Charts = (() => {
     render()
   }
 
+  // Abrir o cerrar una discusión cambia la disciplina: Análisis la vuelve a pedir.
+  document.addEventListener('discusiones:cambio', async () => {
+    if (!allTrades.length) return
+    allDiscusiones = await DB.getDiscusiones().catch(() => allDiscusiones)
+    render()
+  })
+
   return { init, refresh }
 })()
