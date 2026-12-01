@@ -11,7 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
-| 2026-12-01 | La foto del día, más panorámica: una sola placa, abajo, con la fecha y la entrada |
+| 2026-12-01 | La foto del día, más panorámica: la ventana de NinjaTrader más ancha (la fecha sigue arriba) |
 | 2026-11-30f | La foto del día, versión 2: placas redondeadas, separadas del gráfico, con el borde 3D del banner del Journal |
 | 2026-11-30e | Portal: en Operativa diaria, la curva de un periodo empieza en 0 y acaba en el P&L de su tarjeta |
 | 2026-11-30d | Portal: la curva escribe el valor final (en su pastilla) y los dos picos, el más alto y el más bajo |
@@ -136,6 +136,12 @@ recompilar).
 celular 65 → 75 % y en monitor 79 → 92 % (la C daba 83 y 99). `GraficoAncho` = 2487 en las propiedades. Con el botón
 de la cámara, el 01/12 a las 10:52: `-grafico.png` de 2455 × 1392 (los 16 px por lado del borde invisible, fuera), sin
 franjas ni deformación; subida a `imagen_url` y, por primera vez, también a `imagen_limpia_url` (lo del 30/11, ya en uso). Luego Kris la dejó en 2503 × 1392 (medida con `GetWindowRect`), y `GraficoAncho` = 2503.
+
+**Y la fecha vuelve arriba (versión 5, el mismo día).** La placa única fue un error de lectura: Kris había aprobado la
+fecha arriba, y la C se eligió por la ventana. Se volvió al diseño de la versión 3 (placa arriba con la fecha y la
+entrada, borde del color del resultado; abajo, solo la operación), con el fondo de arriba negro (`#0A0B0B`). La anchura la
+da la ventana: con 2503 × 1392, la foto mide 2471 × 1654 (1,49; antes 1,40) y la limpia del portal 2471 × 1392 (1,78).
+Compuesta en local el 01/12 (sin operación) antes de publicar.
 
 ---
 
