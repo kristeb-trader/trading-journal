@@ -36,10 +36,31 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
       <p class="apunte" data-resumen>Cargando…</p>
     </header>
 
+    <!-- El periodo (30/11/2026, opción A): tarjetas, curva y tabla salen solo
+         de lo que cae dentro. Se combina con los filtros de la tabla. -->
+    <div class="periodo entra" data-periodo>
+      <div class="seg" role="group" aria-label="Periodo">
+        <button type="button" class="activa" data-modo="todo">Todo</button>
+        <button type="button" data-modo="mes">Mes</button>
+        <button type="button" data-modo="trimestre">Trimestre</button>
+        <button type="button" data-modo="anio">Año</button>
+        <button type="button" data-modo="rango">Rango</button>
+      </div>
+      <div class="per-nav" data-per-nav hidden>
+        <button type="button" data-per-paso="-1" aria-label="Periodo anterior">‹</button>
+        <b data-per-nombre aria-live="polite"></b>
+        <button type="button" data-per-paso="1" aria-label="Periodo siguiente">›</button>
+      </div>
+      <div class="per-rango" data-per-rango hidden>
+        <label>Desde <input type="date" data-per-desde></label>
+        <label>Hasta <input type="date" data-per-hasta></label>
+      </div>
+    </div>
+
     <section class:list={['cifras entra', { cuatro: !conSaldo }]}>
       {conSaldo ? (<>
       <div class="cifra">
-        <span class="etiqueta">Valor inicial</span>
+        <span class="etiqueta" data-etiqueta-inicial>Valor inicial</span>
         <b data-valor-inicial>—</b>
         <small data-sub-inicial></small>
       </div>
@@ -527,6 +548,55 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
   /* Filas que abren el grafico al pulsarlas. */
   .bt tbody tr.con-grafico { cursor: pointer; }
 
+  /* ── el periodo (30/11/2026) ──────────────────────────────────────────── */
+  .bt .periodo {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: var(--e-3); margin: var(--e-3) 0 var(--e-5);
+  }
+  .bt .seg, .bt .per-nav, .bt .per-rango {
+    display: inline-flex; align-items: center; gap: 2px; padding: 4px;
+    border-radius: var(--radio-pill); background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--borde-sutil); backdrop-filter: blur(10px);
+  }
+  .bt .seg button {
+    font: inherit; font-size: var(--t-2); color: var(--texto-2); background: none; border: 0;
+    padding: 7px 16px; border-radius: var(--radio-pill); cursor: pointer;
+    transition: background var(--normal), color var(--normal), box-shadow var(--normal);
+  }
+  .bt .seg button:hover { color: var(--texto); background: rgba(255, 255, 255, 0.05); }
+  .bt .seg button.activa {
+    background: var(--acento-flojo); color: var(--texto);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 45%, transparent), 0 0 18px -6px var(--acento);
+  }
+  .bt .per-nav[hidden], .bt .per-rango[hidden] { display: none; }
+  .bt .per-nav button {
+    width: 2rem; height: 2rem; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255, 255, 255, 0.05); color: var(--texto-2); font: inherit; font-size: var(--t-4);
+    transition: background var(--rapido), color var(--rapido), transform var(--rapido);
+  }
+  .bt .per-nav button:hover:not(:disabled) { background: var(--acento-flojo); color: var(--texto); }
+  .bt .per-nav button:active:not(:disabled) { transform: scale(0.9); }
+  .bt .per-nav button:disabled { opacity: 0.25; cursor: default; }
+  .bt .per-nav b {
+    min-width: 10rem; font-size: var(--t-3); font-weight: var(--peso-fuerte);
+    color: var(--texto); text-align: center; /* alineacion-ok: nombre del periodo entre dos flechas */
+  }
+  .bt .per-rango { gap: var(--e-2); padding: 4px var(--e-3); font-size: var(--t-2); color: var(--texto-3); }
+  .bt .per-rango label { display: inline-flex; align-items: center; gap: var(--e-2); }
+  .bt .per-rango input {
+    font: inherit; font-size: var(--t-2); color: var(--texto); color-scheme: dark;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--borde-sutil);
+    border-radius: var(--radio-1); padding: 4px var(--e-2);
+  }
+  /* Al cambiar de periodo, lo que cambia se refresca en vez de saltar. */
+  .bt .refresca { animation: bt-refresca 320ms var(--curva-salida); }
+  @keyframes bt-refresca { from { opacity: 0.25; transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .bt .refresca { animation: none; } }
+  @media (max-width: 900px) {
+    .bt .seg button { padding: 7px 10px; }
+    .bt .per-rango { flex-wrap: wrap; justify-content: center; border-radius: var(--radio-2); }
+  }
+
   /* Sin valor inicial quedan cuatro tarjetas: en una fila. */
   .bt .cifras.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
@@ -603,7 +673,72 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
       abiertos[hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0')] = true;
     }
     var abiertosFiltro = null;
-    function mesesAbiertos() { return filtro ? abiertosFiltro : abiertos; }
+    function mesesAbiertos() { return filtro || periodo.modo !== 'todo' ? abiertosFiltro : abiertos; }
+
+    // ────────────────────────────────────────────────────────── periodo
+    // El modo y una fecha «ancla» dentro del periodo ('AAAA-MM-DD'): al pasar
+    // de Mes a Trimestre o a Año se queda en el que contiene esa fecha.
+    var periodo = { modo: 'todo', ancla: null, desde: '', hasta: '' };
+    var MESES_LARGOS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio',
+                        'Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    var SALTO = { mes: 1, trimestre: 3, anio: 12 };
+    function dos(n) { return String(n).padStart(2, '0'); }
+
+    /** Las fechas que abarca el periodo, ambas incluidas ('' = sin tope).
+     *  Se comparan como texto: '2026-03-31' sirve de fin de cualquier mes. */
+    function limites() {
+      if (periodo.modo === 'todo') return null;
+      if (periodo.modo === 'rango') return { desde: periodo.desde, hasta: periodo.hasta };
+      var a = Number(periodo.ancla.slice(0, 4)), m = Number(periodo.ancla.slice(5, 7));
+      if (periodo.modo === 'anio') return { desde: a + '-01-01', hasta: a + '-12-31' };
+      if (periodo.modo === 'mes') return { desde: a + '-' + dos(m) + '-01', hasta: a + '-' + dos(m) + '-31' };
+      var q = Math.floor((m - 1) / 3) * 3 + 1;
+      return { desde: a + '-' + dos(q) + '-01', hasta: a + '-' + dos(q + 2) + '-31' };
+    }
+
+    function nombrePeriodo() {
+      var l = limites();
+      if (!l) return '';
+      var a = periodo.ancla && periodo.ancla.slice(0, 4), m = periodo.ancla && Number(periodo.ancla.slice(5, 7));
+      if (periodo.modo === 'mes') return MESES_LARGOS[m - 1] + ' ' + a;
+      if (periodo.modo === 'anio') return a;
+      if (periodo.modo === 'trimestre') {
+        var q = Math.floor((m - 1) / 3);
+        return 'T' + (q + 1) + ' ' + a + ' · ' + MESES[q * 3] + '–' + MESES[q * 3 + 2];
+      }
+      if (!l.desde && !l.hasta) return '';
+      return (l.desde ? fechaCorta(l.desde) : 'el principio') + ' – ' + (l.hasta ? fechaCorta(l.hasta) : 'hoy');
+    }
+
+    /** Mueve el ancla n meses, siempre al dia 1 (el 31 no existe en todos). */
+    function moverAncla(n) {
+      var a = Number(periodo.ancla.slice(0, 4)), m = Number(periodo.ancla.slice(5, 7)) - 1 + n;
+      a += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+      periodo.ancla = a + '-' + dos(m + 1) + '-01';
+    }
+
+    /** Las fechas de la primera y la ultima jornada: las flechas no salen de ahi. */
+    function extremos() {
+      var f = estado.jornadas.map(function (j) { return j.fecha; }).sort();
+      return { primera: f[0] || '', ultima: f[f.length - 1] || '' };
+    }
+
+    function pintarPeriodo() {
+      var nav = $('[data-per-nav]'), rango = $('[data-per-rango]');
+      raiz.querySelectorAll('[data-modo]').forEach(function (b) {
+        var on = b.dataset.modo === periodo.modo;
+        b.classList.toggle('activa', on);
+        b.setAttribute('aria-pressed', on);
+      });
+      nav.hidden = !SALTO[periodo.modo];
+      rango.hidden = periodo.modo !== 'rango';
+      if (SALTO[periodo.modo]) {
+        $('[data-per-nombre]').textContent = nombrePeriodo();
+        var l = limites(), e = extremos();
+        $('[data-per-paso="-1"]').disabled = !e.primera || l.desde <= e.primera;
+        $('[data-per-paso="1"]').disabled = !e.ultima || l.hasta >= e.ultima;
+      }
+    }
 
     // ─────────────────────────────────────────────────────────── cargar
     function cargar() {
@@ -629,24 +764,34 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
      *  Con un filtro, solo cuentan las operaciones que lo pasan (pedido del
      *  operador, 26/10/2026): filtrando por «Reingreso», la curva y las
      *  tarjetas son las de los reingresos. Un dia sin ninguna que lo pase
-     *  no entra: no es un punto de la curva de ese filtro. */
+     *  no entra: no es un punto de la curva de ese filtro.
+     *
+     *  Con un periodo (30/11/2026), solo entran sus jornadas, y la curva
+     *  arranca en el saldo con el que se llego a el: lo de antes se suma sin
+     *  pintarse. `pasos.inicio` es ese saldo; sin periodo, el valor inicial. */
     function recorrido() {
       var orden = estado.jornadas.slice().sort(function (a, b) {
         return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0;
       });
+      var l = limites();
       var saldo = Number(estado.cabecera.valor_inicial) || 0;
       var pasos = [];
       orden.forEach(function (j) {
         var ops = (j.operaciones || []).filter(pasaElFiltro);
-        if (filtro && !ops.length) return;
         var suma = ops.reduce(function (t, o) { return t + Number(o.pnl); }, 0);
+        if (l && l.desde && j.fecha < l.desde) { saldo += suma; return; }
+        if (l && l.hasta && j.fecha > l.hasta) return;
+        if (filtro && !ops.length) return;
+        if (pasos.inicio === undefined) pasos.inicio = saldo;
         saldo += suma;
         pasos.push({ jornada: j, ops: ops, pnl: suma, saldo: saldo });
       });
+      if (pasos.inicio === undefined) pasos.inicio = saldo;
       return pasos;
     }
 
     function pintar() {
+      pintarPeriodo();
       var pasos = recorrido();
       pintarCifras(pasos);
       pintarCurva(pasos);
@@ -656,7 +801,9 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
     // ─────────────────────────────────────────────────────────── cifras
     function pintarCifras(pasos) {
       var c = estado.cabecera;
-      var inicial = Number(c.valor_inicial) || 0;
+      // Con un periodo, «inicial» es el saldo al empezarlo: de ahi salen la
+      // rentabilidad y la caida en % de ese periodo.
+      var inicial = pasos.inicio;
       var saldo = pasos.length ? pasos[pasos.length - 1].saldo : inicial;
 
       var ops = [];
@@ -676,14 +823,20 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
         if (techo - p.saldo > caida) caida = techo - p.saldo;
       });
 
-      // Con un filtro, el resumen dice cual: las cifras de debajo son solo suyas.
+      // Con un filtro o un periodo, el resumen dice cuales: las cifras de
+      // debajo son solo suyas.
       var chip = filtro ? raiz.querySelector('[data-filtro].activa') : null;
-      $('[data-resumen]').textContent = [
+      var per = nombrePeriodo();
+      var partes = [
         pasos.length + (pasos.length === 1 ? ' jornada' : ' jornadas'),
         ops.length + (ops.length === 1 ? ' operación' : ' operaciones'),
-        chip ? 'solo ' + chip.textContent.trim() : 'hora Colombia',
-      ].join(' · ');
+      ];
+      if (chip) partes.push('solo ' + chip.textContent.trim());
+      if (per) partes.push(per);
+      if (!chip && !per) partes.push('hora Colombia');
+      $('[data-resumen]').textContent = partes.join(' · ');
 
+      $('[data-etiqueta-inicial]').textContent = periodo.modo === 'todo' ? 'Valor inicial' : 'Saldo al empezar';
       $('[data-valor-inicial]').textContent = usd(inicial);
       // Sin «1 contrato MNQ» (pedido del operador, 05/10/2026): solo la comisión, si la hay.
       $('[data-sub-inicial]').textContent = c.comision ? usd(c.comision) + ' de comisión' : '';
@@ -737,7 +890,7 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
       var caja = $('[data-curva]');
       if (!pasos.length) { caja.innerHTML = ''; return; }
 
-      var inicial = Number(estado.cabecera.valor_inicial) || 0;
+      var inicial = pasos.inicio;
       var serie = [inicial].concat(pasos.map(function (p) { return p.saldo; }));
       var min = Math.min.apply(null, serie), max = Math.max.apply(null, serie);
 
@@ -816,8 +969,6 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
       return op && op[partes[0]] === partes[1];
     }
 
-    var MESES_LARGOS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio',
-                        'Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     var COLUMNAS = 9;
 
     /**
@@ -854,7 +1005,7 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
         porClave[clave].ops = porClave[clave].ops.concat(visibles);
       });
 
-      if (filtro && !abiertosFiltro) {
+      if ((filtro || periodo.modo !== 'todo') && !abiertosFiltro) {
         abiertosFiltro = {};
         meses.forEach(function (m) { abiertosFiltro[m.clave] = true; });
       }
@@ -868,7 +1019,9 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
       }).join('');
 
       vacio.hidden = meses.length > 0;
-      vacio.textContent = estado.jornadas.length ? 'Ninguna operación pasa ese filtro.' : VACIO;
+      vacio.textContent = !estado.jornadas.length ? VACIO
+        : filtro ? 'Ninguna operación pasa ese filtro' + (periodo.modo !== 'todo' ? ' en este periodo.' : '.')
+        : 'No hay jornadas en este periodo.';
     }
 
     /**
@@ -962,6 +1115,23 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
     }
 
     // ─────────────────────────────────────────────────────── interaccion
+    /** Repinta todo con el periodo nuevo; las cifras y la curva se refrescan. */
+    function cambioDePeriodo() {
+      abiertosFiltro = null;
+      pintar();
+      raiz.querySelectorAll('.cifras, [data-curva]').forEach(function (el) {
+        el.classList.remove('refresca');
+        void el.offsetWidth;
+        el.classList.add('refresca');
+      });
+    }
+    raiz.addEventListener('change', function (e) {
+      if (!e.target.matches('[data-per-desde], [data-per-hasta]')) return;
+      periodo.desde = $('[data-per-desde]').value;
+      periodo.hasta = $('[data-per-hasta]').value;
+      cambioDePeriodo();
+    });
+
     raiz.addEventListener('click', function (e) {
       var chip = e.target.closest('[data-filtro]');
       if (chip) {
@@ -969,6 +1139,27 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
         abiertosFiltro = null;
         raiz.querySelectorAll('[data-filtro]').forEach(function (c) { c.classList.toggle('activa', c === chip); });
         pintar();
+        return;
+      }
+      var modo = e.target.closest('[data-modo]');
+      if (modo) {
+        if (modo.dataset.modo === periodo.modo || !estado.jornadas.length) return;
+        periodo.modo = modo.dataset.modo;
+        // El primer periodo que se ve es el de la ultima jornada: es lo que
+        // se viene a mirar. Al cambiar de modo se queda donde estaba.
+        if (!periodo.ancla) periodo.ancla = extremos().ultima.slice(0, 8) + '01';
+        // El rango arranca abarcandolo todo: se acota desde ahi.
+        if (periodo.modo === 'rango' && !periodo.desde && !periodo.hasta) {
+          periodo.desde = $('[data-per-desde]').value = extremos().primera;
+          periodo.hasta = $('[data-per-hasta]').value = extremos().ultima;
+        }
+        cambioDePeriodo();
+        return;
+      }
+      var salto = e.target.closest('[data-per-paso]');
+      if (salto && !salto.disabled) {
+        moverAncla(Number(salto.dataset.perPaso) * SALTO[periodo.modo]);
+        cambioDePeriodo();
         return;
       }
       var mes = e.target.closest('tr.mes');

@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-11-25
+**Última actualización:** 2026-11-30
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-11-30 | Portal: la bitácora se filtra por periodo (mes, trimestre, año o rango), y las tarjetas y la curva salen de ese periodo |
 | 2026-11-25b | La foto del día con sus placas: el gráfico tal cual, el día y la entrada arriba, el resultado abajo (D-058) |
 | 2026-11-25 | Telegram: el setup llega con la foto de la operación, Continuación o Reingreso (la dirección sale sola), y menos mensajes |
 | 2026-11-18h | Las etiquetas de Disciplina con las palabras de Kris, y «Corregir la causa» en el visor |
@@ -107,6 +108,26 @@
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
 
 ---
+
+## Checkpoint 2026-11-30 — La bitácora del portal, por periodo
+
+**Lo que pasó.** Kris pidió poder filtrar por meses en Backtesting y Operativa diaria del portal, y que el resultado
+saliera del periodo elegido: mes, trimestre, año o rango de fechas. Se le enseñaron dos bocetos con sus números de marzo
+(A, una barra fija con flechas; B, un botón con un panel de meses) y eligió la **A**.
+
+**Lo que se hizo** (`chaumer/04_Web/src/componentes/Bitacora.astro`, las dos páginas):
+- Encima de las tarjetas, la barra **Todo · Mes · Trimestre · Año · Rango**; con Mes, Trimestre y Año, el nombre del
+  periodo entre dos flechas, que no pasan de la primera ni de la última jornada; con Rango, dos fechas (arranca
+  abarcándolo todo). El primer periodo que se ve es el de la última jornada.
+- Tarjetas, curva y tabla salen solo del periodo, combinado con los filtros de la tabla (Reingreso en marzo = los
+  reingresos de marzo). La curva arranca en el saldo con el que se llegó al periodo, y la tarjeta pasa a llamarse
+  **«Saldo al empezar»**; rentabilidad y caída en %, sobre ese saldo. El resumen dice el periodo.
+- Al cambiar de periodo, las cifras y la curva se refrescan con un fundido (quieto con movimiento reducido).
+
+**Verificado.** Con los datos publicados, compilado y en un navegador: marzo 2026, $4.252,14 → $4.285,28 (+0,78 %);
+2025 (+$1.051,78) y 2026 (+$337,00) suman el total (+$1.388,78), y los puntos igual (569,75 + 232,25 = 802,00); las
+flechas se apagan en los extremos; Operativa diaria, noviembre +$186,12. Celular (390 px) sin cortes, consola sin
+errores, `npm run verificar` sin fallos.
 
 ## Checkpoint 2026-11-25b — La foto del día con sus placas
 
