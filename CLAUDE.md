@@ -136,8 +136,8 @@ js/app.js         Boot, navegación SPA, SesionOperativa (pestañas + cabecera),
                   Nav.HERRAMIENTAS = controles de sección en la barra superior
 js/db.js          Toda query a Supabase + cálculo canónico de disciplina +
                   fmtMiles/fmtDinero (formato de importes) + imgOpt (imágenes de Cloudinary, optimizadas)
-js/visor.js       El visor del día: placa con la fecha, gráfico maximizado, banner del resultado y la hoja del
-                  análisis; recorre la lista desde la que se entró (un calendario, lo filtrado en Trades, Disciplina)
+js/visor.js       El visor del día: el gráfico arriba (la placa con la fecha, solo si la foto no trae las suyas), el banner, la
+                  fila Análisis · Días · 3 gráficas, la X flotante y el análisis DEBAJO (01/12); recorre la lista desde la que se entró (un calendario, lo filtrado en Trades, Disciplina)
 js/form.js        Pestaña "Diario" de Sesión Operativa
 js/marco.js       El marco «Cristal»: barra lateral por grupos, barra del celular con muesca,
                   hoja de Otros, tema claro/oscuro, buscador (Ctrl K), la isla, el día que sale de su casilla

@@ -97,14 +97,10 @@ const Visor = {
     el.setAttribute('aria-modal', 'true')
     el.setAttribute('aria-label', 'Gráfico del día')
     el.innerHTML = `
+      <button class="ld-cerrar vs-x vs-x-flota" type="button" title="Cerrar (Esc)" aria-label="Cerrar"><i class="ti ti-x"></i></button>
       <header class="ld-placa ld-arriba">
         <div class="vs-izq"><span class="vs-ctx"></span></div>
         <div class="ld-titulo"><span class="ld-quien"></span><h2 class="ld-fecha"></h2></div>
-        <div class="ld-der">
-          <span class="ld-cuenta"></span>
-          <button class="ld-cerrar vs-tres" type="button" title="Las 3 gráficas del día: la mía, la del Bot y la de Chaumer" aria-label="Las 3 gráficas del día"><i class="ti ti-layout-rows"></i></button>
-          <button class="ld-cerrar vs-x" type="button" title="Cerrar (Esc)" aria-label="Cerrar"><i class="ti ti-x"></i></button>
-        </div>
       </header>
       <div class="ld-marco">
         <button class="ld-paso ld-ant" type="button" title="Día anterior (←)" aria-label="Día anterior"><i class="ti ti-chevron-left"></i></button>
@@ -119,6 +115,7 @@ const Visor = {
         <div class="vs-enlaces">
           <button class="vs-mas" type="button" title="Análisis del día (A)"><i class="ti ti-chevron-up"></i> <span>Análisis del día</span></button>
           <button class="vs-mas vs-dias" type="button" title="Todos los días, en miniatura (D)" aria-pressed="false"><i class="ti ti-layout-columns"></i> <span>Días</span></button>
+          <button class="vs-mas vs-tres" type="button" title="Las 3 gráficas del día: la mía, la del Bot y la de Chaumer"><i class="ti ti-layout-rows"></i> <span>3 gráficas</span></button>
         </div>
       </footer>
       <aside class="vs-hoja hidden" aria-label="Análisis del día">
@@ -136,8 +133,8 @@ const Visor = {
       else if (e.target.closest('.ld-sig')) this._mover(1)
       else if (e.target.closest('.vs-dias')) this._alternarTira()
       else if (e.target.closest('.vs-mini')) this._ir(+e.target.closest('.vs-mini').dataset.i)
-      else if (e.target.closest('.vs-mas') || e.target.closest('.vs-hoja-x')) this._alternarHoja()
       else if (e.target.closest('.vs-tres')) TresGraficas.open(this._items[this._i].fecha)
+      else if (e.target.closest('.vs-mas') || e.target.closest('.vs-hoja-x')) this._alternarHoja()
     })
     // En el celular (17/11/2026, Kris): sin zoom, y el gráfico sigue al dedo. A la izquierda, el día siguiente:
     // al soltar pasado un cuarto del ancho (o con un golpe rápido) se va, y entra el del día de al lado, que ya
@@ -320,7 +317,8 @@ const Visor = {
     })
   },
 
-  // Fecha, quién y la cuenta «12 de 47»; las flechas, apagadas en los extremos.
+  // Fecha y quién; las flechas, apagadas en los extremos. (La cuenta «12 de 47» se quitó el 01/12/2026: la tira de
+  // Días ya dice dónde se está.)
   _cabecera() {
     const el = this._el, it = this._items[this._i]
     const f = Calendarios.FUENTE[it.fuente] || { nombre: '', color: 'neutro' }
@@ -333,7 +331,6 @@ const Visor = {
     el.querySelector('.ld-fecha').textContent = matchMedia('(max-width: 768px)').matches
       ? `${DS[dia.getDay()]} ${dia.getDate()} ${MS[dia.getMonth()]} ${dia.getFullYear()}`
       : largo.charAt(0).toUpperCase() + largo.slice(1)
-    el.querySelector('.ld-cuenta').textContent = this._cargada ? `${this._i + 1} de ${this._items.length}` : '…'
     el.querySelector('.ld-ant').disabled = this._i === 0
     el.querySelector('.ld-sig').disabled = this._i === this._items.length - 1
     return largo
@@ -501,11 +498,16 @@ const Visor = {
     if (this._hoja) this._dia(this._items[this._i]).then(d => this._cargarAnalisis(d, token))
   },
 
+  // El análisis va DEBAJO del gráfico (01/12/2026, Kris): al abrirlo, la pantalla baja hasta él; al cerrarlo,
+  // vuelve arriba. El gráfico nunca queda tapado.
   _pintarHoja() {
-    const el = this._el
-    el.querySelector('.vs-hoja').classList.toggle('hidden', !this._hoja)
+    const el = this._el, hoja = el.querySelector('.vs-hoja')
+    hoja.classList.toggle('hidden', !this._hoja)
     el.querySelector('.vs-mas').classList.toggle('abierta', this._hoja)
-    if (this._hoja) this._entra(el.querySelector('.vs-hoja'))
+    if (this._hoja) {
+      this._entra(hoja)
+      requestAnimationFrame(() => el.scrollTo({ top: hoja.offsetTop - 56, behavior: 'smooth' }))
+    } else el.scrollTo({ top: 0, behavior: 'smooth' })
   },
 
   _cuerpoHoja(html) {

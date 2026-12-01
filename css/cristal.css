@@ -471,14 +471,16 @@ body.modal-open .fondo i { animation-play-state: paused; }
   .ld { backdrop-filter: none; -webkit-backdrop-filter: none; background: #080807; gap: 10px; padding: 10px 0 14px; }
   /* El gráfico de borde a borde (Kris, 17/11: «A + C»); la placa y el banner conservan su margen. Para verlo
      entero y en grande, se gira el celular. */
-  .ld > .ld-arriba, .ld > .vs-abajo { width: calc(100% - 20px); }
+  .ld > .ld-arriba, .ld > .vs-abajo, .ld > .vs-hoja { width: calc(100% - 20px) !important; }
+  .ld-cerrar.vs-x-flota { margin-right: 10px; }
+  /* Derecho, sobra alto: la X va encima del gráfico, sin taparle la entrada. */
+  .ld-cerrar.vs-x-flota { margin-bottom: 0; }
   .ld-img, .ld-fantasma { width: 100%; border-radius: 0; box-shadow: none; }
   .ld:not(.hidden) { animation: vs-abre 200ms ease-out; }
   .ld-arriba { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 6px 8px 6px 14px; }
   .vs-izq, .ld-quien { display: none; }
   .ld-titulo { grid-column: 1; grid-row: 1; text-align: left; }
   .ld-fecha { font-size: 1rem; white-space: nowrap; }
-  .ld-der { grid-column: 2; grid-row: 1; }
   .vs-banner { display: flex; flex-wrap: wrap; align-items: center; padding: 10px 4px; row-gap: 8px; }
   .vs-banner .mh-stat { flex: 1 1 0; min-width: 0; padding: 0 3px; gap: 4px; }
   .vs-banner .mh-stat + .mh-stat { padding-left: 3px; }
@@ -588,6 +590,7 @@ select option { background: var(--capa); color: var(--text); font-weight: 500; }
 .dv-corr-nota { font-size: 0.78rem; color: var(--text3); }
 
 /* El visor con una imagen con placas (FotoChaumer, desde el 25/11/2026): la imagen ya lleva el día, la entrada y el
-   resultado, así que el visor no los repite. Los botones de la placa de arriba se quedan (cerrar, las 3 gráficas). */
-.vs.con-placas .ld-titulo { visibility: hidden; }
+   resultado, así que el visor no los repite. Desde el 01/12/2026, sin el panel de arriba: cerrar flota en la esquina y
+   las 3 gráficas van con Días. */
+.vs.con-placas .ld-arriba { display: none; }
 .vs.con-placas .vs-banner { display: none; }

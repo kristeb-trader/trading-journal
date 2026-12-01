@@ -61,6 +61,10 @@ gráfico maximizado, el banner del resultado y el análisis (disciplina, Coach, 
 se pide al abrirla. Sustituyó a la vista del día con gráfico fijo (`Modal.openDay`) y a la lupa: enseñaban
 la imagen dos veces. Recorre la lista desde la que se entró: el calendario, **lo filtrado en Trades**,
 Disciplina. Los días de cada fuente salen de `Calendarios.diaVisor` / `recorrido`.
+**Desde el 01/12/2026 (Kris):** sin el panel de arriba cuando la foto trae sus placas (ni la cuenta «12 de 47», ni
+botones ahí); el gráfico, pegado arriba; las 3 gráficas, en la fila de abajo junto a Días; cerrar, una X que flota en
+la esquina (sticky); el análisis se abre **debajo** del gráfico y la pantalla baja hasta él (el visor hace scroll):
+ya no sube por encima tapándolo.
 La **tira de días** (12/11/2026) se abre con «Días» o D y recuerda su estado; sus bordes, de
 `Calendarios.tonosMes`.
 **En el celular** (`pointer: coarse`, 17/11/2026) no hay zoom: el gráfico sigue al dedo y el del vecino entra a su

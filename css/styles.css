@@ -6086,8 +6086,14 @@ tr.trade-en-ventana td:first-child { box-shadow: inset 3px 0 0 var(--red); }
    Lightbox (400). */
 .ld {
   position: fixed; inset: 0; z-index: 250; background: rgba(8,8,7,0.97); backdrop-filter: blur(6px);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 10px; padding: 14px 16px 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 10px; padding: 14px 16px 18px; overflow-y: auto; overscroll-behavior: contain;
+}
+/* 01/12/2026 (Kris): sin el panel de arriba (la foto con placas ya dice el día); el gráfico, pegado arriba; el
+   análisis, DEBAJO, con la rueda. La X flota arriba a la derecha y se queda ahí al bajar (sticky). */
+.ld-cerrar.vs-x-flota {
+  position: sticky; top: 0; z-index: 3; align-self: flex-end; width: 36px !important; margin: 0 0 -46px;
+  background: rgba(10,10,10,0.72); backdrop-filter: blur(4px);
 }
 .ld > * { width: min(100%, 1500px); }
 .ld-placa {
@@ -6106,12 +6112,6 @@ tr.trade-en-ventana td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 .ld-fecha {
   margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.2; color: var(--text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 rgba(0,0,0,0.55);
-}
-.ld-der { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 10px; }
-.ld-cuenta {
-  font-size: 0.78rem; color: var(--text2); padding: 4px 11px; border-radius: 999px; white-space: nowrap;
-  font-variant-numeric: tabular-nums; background: rgba(0,0,0,0.28);
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.05);
 }
 .ld-cerrar {
   width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; cursor: pointer;
@@ -6213,19 +6213,18 @@ tr.trade-en-ventana td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 .vs-mini:hover .vs-mini-img { transform: translateY(-2px); }
 .vs-mini.actual { color: var(--text); font-weight: 700; }
 .vs-mini.actual .vs-mini-img { outline: 2px solid var(--text); outline-offset: 2px; }
-/* La hoja del análisis: sube desde abajo, por encima del gráfico, con su propio scroll. */
+/* La hoja del análisis: debajo del gráfico (01/12/2026; antes subía por encima y lo tapaba). Se lee bajando. */
 .vs-hoja {
-  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 2;
-  width: min(100%, 980px) !important; max-height: 78vh; display: flex; flex-direction: column;
-  background: var(--bg2); border: 1px solid var(--border); border-bottom: 0; border-radius: 16px 16px 0 0;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 -24px 60px -10px rgba(0,0,0,0.8);
+  flex: 0 0 auto; width: min(100%, 1100px) !important; display: flex; flex-direction: column; margin-top: 4px;
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 24px 60px -24px rgba(0,0,0,0.8);
 }
 .vs-hoja-cab {
   flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 10px 14px 10px 20px; border-bottom: 1px solid var(--border);
 }
 .vs-hoja-tit { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); }
-.vs-hoja-cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 22px 26px; }
+.vs-hoja-cuerpo { padding: 0 22px 26px; }
 .vs-cargando { color: var(--text3); font-size: 0.85rem; padding: 18px 0; }
 .vs-cargando i { display: inline-block; animation: spin 1s linear infinite; }
 @media (prefers-reduced-motion: no-preference) {
@@ -6237,14 +6236,13 @@ tr.trade-en-ventana td:first-child { box-shadow: inset 3px 0 0 var(--red); }
 @keyframes ld-cae  { from { opacity: 0; transform: perspective(900px) rotateX(-22deg) translateY(-10px); } to { opacity: 1; transform: none; } }
 @keyframes ld-sube { from { opacity: 0; transform: perspective(900px) rotateX(22deg) translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes ld-img  { from { opacity: 0.35; transform: scale(0.985); } to { opacity: 1; transform: none; } }
-@keyframes vs-hoja { from { opacity: 0; transform: translate(-50%, 40px); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes vs-hoja { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 /* En el celular: el contador y los botones suben a su fila y la fecha queda debajo, en dos líneas si
    hace falta; el banner, en dos columnas con el setup a lo ancho (en fila no caben cinco). */
 @media (max-width: 768px) {
   .ld { padding: 8px 8px 12px; gap: 8px; }
   .ld-arriba { grid-template-columns: 1fr auto; gap: 4px 8px; padding: 8px 10px; }
   .vs-izq { grid-column: 1; grid-row: 1; align-self: center; }
-  .ld-der { grid-column: 2; grid-row: 1; gap: 6px; }
   .ld-titulo { grid-column: 1 / -1; grid-row: 2; }
   .ld-fecha { font-size: 1.05rem; white-space: normal; }
   .ld-cerrar { width: 32px; height: 32px; font-size: 1rem; }
@@ -6255,7 +6253,6 @@ tr.trade-en-ventana td:first-child { box-shadow: inset 3px 0 0 var(--red); }
   .vs-banner .mh-stat + .mh-stat { border-left: 0; }
   .vs-banner .mh-stat-setup, .vs-banner .vs-nota, .vs-banner .vs-aviso { grid-column: 1 / -1; }
   .vs-banner .mh-val { font-size: 1.1rem; }
-  .vs-hoja { max-height: 85vh; }
   .vs-hoja-cuerpo { padding: 0 14px 22px; }
   .vs-mini { width: 70px; }
   .vs-mini-img { height: 36px; }

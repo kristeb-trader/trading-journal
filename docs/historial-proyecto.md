@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-01b | El visor del día: sin el panel de arriba, el gráfico arriba y el análisis debajo |
 | 2026-12-01 | La foto del día, más panorámica: la ventana de NinjaTrader más ancha (la fecha sigue arriba) |
 | 2026-11-30f | La foto del día, versión 2: placas redondeadas, separadas del gráfico, con el borde 3D del banner del Journal |
 | 2026-11-30e | Portal: en Operativa diaria, la curva de un periodo empieza en 0 y acaba en el P&L de su tarjeta |
@@ -113,6 +114,24 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-01b — El visor del día: sin el panel de arriba, el análisis debajo
+
+**Lo que pidió Kris.** Quitar el panel de arriba del visor (con la foto con placas solo enseñaba «210 de 210», la X y
+el icono de las 3 gráficas), llevar las 3 gráficas junto a «Días», y aprovechar mejor la pantalla: el gráfico desde
+arriba y sitio debajo para el análisis. Bocetos con el visor real (OPCIÓN A, análisis debajo; B, al lado, que en 1440
+no cabía): eligió la **A, con la X flotando arriba a la derecha**.
+
+**Lo que se hizo** (`js/visor.js`, `css/styles.css`, `css/cristal.css`, `sw.js` v17): el visor ya no centra, empieza
+arriba y hace scroll; la placa de arriba se oculta con placas (sin ellas sigue, solo con la fecha: los días viejos y
+los otros calendarios no traen la fecha en la imagen); fuera la cuenta «12 de 47»; las 3 gráficas, en la fila de
+abajo; la X, `sticky` en la esquina (en el celular derecho, encima del gráfico, para no taparle la entrada); el
+análisis, debajo del gráfico, y al abrirlo la pantalla baja hasta él (al cerrarlo, sube).
+
+**Verificado** con puppeteer contra el preview, con la foto real del 25/11: escritorio 1920 × 960 y 1440 × 860, celular
+390 × 844 y 844 × 390; abrir y cerrar el análisis, pasar a un día sin placas (sale su fecha arriba); consola sin errores.
 
 ---
 
