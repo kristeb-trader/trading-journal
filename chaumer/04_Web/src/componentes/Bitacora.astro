@@ -239,6 +239,17 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
   @keyframes cv-aparece { from { opacity: 0; } }
   .bt .cv-ultimo { transform-box: fill-box; transform-origin: center; animation: cv-late 2.4s ease-in-out 1.1s infinite; }
   @keyframes cv-late { 50% { transform: scale(1.5); opacity: 0.75; } }
+  /* El final y los dos picos: con un halo del fondo, para que se lean sobre
+     la linea y el relleno; aparecen cuando la linea termina de dibujarse. */
+  .bt .cv-dato {
+    font-family: var(--fuente-mono); font-size: 12px; font-weight: var(--peso-fuerte);
+    stroke: var(--tarjeta); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke;
+    animation: cv-aparece 500ms 900ms var(--curva-salida) both;
+  }
+  .bt .cv-final { animation: cv-aparece 500ms 900ms var(--curva-salida) both; }
+  .bt .cv-final rect { fill: var(--tarjeta); fill-opacity: 0.92; stroke-opacity: 0.55; }
+  .bt .cv-final text { font-family: var(--fuente-mono); font-size: 12px; font-weight: var(--peso-fuerte); }
+  .bt .cv-pico { fill: var(--tarjeta); stroke-width: 2; animation: cv-aparece 500ms 900ms var(--curva-salida) both; }
   .bt .cv-guia { stroke: var(--n-100); stroke-opacity: 0.35; stroke-dasharray: 2 4; }
   .bt .cv-punto { fill: var(--fondo); stroke-width: 2.5; }
   .bt .cv-ficha {
@@ -257,7 +268,7 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
   .bt .cv-ficha b { font-family: var(--fuente-mono); font-size: var(--t-4); color: var(--texto); }
   .bt .cv-ficha em { font-style: normal; font-weight: var(--peso-fuerte); }
   @media (prefers-reduced-motion: reduce) {
-    .bt .cv-linea, .bt .cv-area, .bt .cv-ultimo { animation: none; }
+    .bt .cv-linea, .bt .cv-area, .bt .cv-ultimo, .bt .cv-dato, .bt .cv-pico, .bt .cv-final { animation: none; }
   }
 
   .bt .barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); margin: var(--e-5) 0 var(--e-4); }
@@ -993,6 +1004,56 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
                   '<text x="' + (EJE - 8) + '" y="' + yy + '" dy="0.35em">' + cifraEje.format(v) + '</text>';
       }
 
+      // Los valores escritos (30/11/2026): el final, como antes, y los dos
+      // picos del periodo, el saldo mas alto y el mas bajo, cada uno con su
+      // marca. Verde o rojo segun quede encima o debajo del saldo inicial.
+      var iUlt = serie.length - 1, iMax = 1, iMin = 1;
+      for (var k = 2; k <= iUlt; k++) {
+        if (serie[k] > serie[iMax]) iMax = k;
+        if (serie[k] < serie[iMin]) iMin = k;
+      }
+      var color = function (v) { return v >= inicial ? VERDE : ROJO; };
+      var cifra = function (v) { return (v < 0 ? '−' : '') + dinero.format(Math.abs(v)); };
+      // Cada pico: su marca y su cifra (encima el alto, debajo el bajo), y la
+      // caja que ocupan, para que el final no los tape.
+      function pico(i, encima) {
+        var v = serie[i], px = x(i), py = y(v), ty = encima ? py - 12 : py + 20;
+        var w = cifra(v).length * 7.3;
+        // Cerca de un borde, el texto se ancla hacia dentro para no salirse.
+        var ancla = px > X1 - 40 ? 'end' : px < X0 + 40 ? 'start' : 'middle';
+        var x0 = ancla === 'end' ? px - w : ancla === 'start' ? px : px - w / 2;
+        return {
+          i: i,
+          caja: [Math.min(x0, px - 5), Math.min(ty - 12, py - 5), Math.max(x0 + w, px + 5), Math.max(ty + 3, py + 5)],
+          svg: '<circle class="cv-pico" cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="3.5" stroke="' + color(v) + '"/>' +
+            '<text class="cv-dato" x="' + px.toFixed(1) + '" y="' + ty.toFixed(1) + '" fill="' + color(v) +
+              '" text-anchor="' + ancla + '">' + cifra(v) + '</text>',
+        };
+      }
+      function choca(a, b) { return a[0] < b[2] + 4 && b[0] < a[2] + 4 && a[1] < b[3] + 4 && b[1] < a[3] + 4; }
+      // El final ya lo dice la pastilla: un pico que sea el ultimo dia sobra.
+      var picos = (iMax !== iMin ? [pico(iMax, true), pico(iMin, false)] : [])
+        .filter(function (p) { return p.i !== iUlt; });
+
+      // El final va en una pastilla con fondo, arriba a la izquierda de su
+      // punto: la linea puede pasar por detras y se sigue leyendo. Si ahi
+      // tapa un pico, baja debajo del punto; si aun asi lo tapa, el pico sobra.
+      var txtFinal = cifra(ultimo);
+      var anchoP = txtFinal.length * 7.3 + 16, altoP = 20;
+      var xP = x(iUlt) - 10 - anchoP, yP = Math.max(2, y(ultimo) - altoP - 8);
+      var cajaP = function () { return [xP, yP, xP + anchoP, yP + altoP]; };
+      if (picos.some(function (p) { return choca(p.caja, cajaP()); })) yP = Math.min(ABAJO - altoP, y(ultimo) + 8);
+      picos = picos.filter(function (p) { return !choca(p.caja, cajaP()); });
+      var yFinal = yP + 14;
+
+      var rotulos = picos.map(function (p) { return p.svg; }).join('') +
+        '<g class="cv-final">' +
+          '<rect x="' + xP.toFixed(1) + '" y="' + yP.toFixed(1) + '" width="' + anchoP.toFixed(1) + '" height="' + altoP +
+            '" rx="10" stroke="' + color(ultimo) + '"/>' +
+          '<text x="' + (xP + anchoP / 2).toFixed(1) + '" y="' + yFinal.toFixed(1) + '" fill="' + color(ultimo) +
+            '" text-anchor="middle">' + txtFinal + '</text>' +
+        '</g>';
+
       caja.innerHTML =
         '<svg class="curva" viewBox="0 0 ' + W + ' 250" role="img" aria-label="Curva de capital: de ' +
           dinero.format(inicial) + ' a ' + dinero.format(ultimo) + ' dólares en ' + pasos.length + ' jornadas">' +
@@ -1023,6 +1084,7 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
           '<g fill="#8790A1" font-size="11" font-family="Geist Mono, monospace" text-anchor="middle">' +
             etiquetas +
           '</g>' +
+          rotulos +
           '<line class="cv-guia" x1="0" x2="0" y1="' + (ARRIBA - 8) + '" y2="210" visibility="hidden"/>' +
           '<circle class="cv-punto" r="6" visibility="hidden"/>' +
           '<circle class="cv-ultimo" cx="' + x(serie.length - 1).toFixed(1) + '" cy="' + y(ultimo).toFixed(1) +

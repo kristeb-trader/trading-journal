@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-11-30d | Portal: la curva escribe el valor final (en su pastilla) y los dos picos, el más alto y el más bajo |
 | 2026-11-30c | Portal: la curva de capital, verde por encima y roja por debajo, suave e interactiva; el setup, sin el punto |
 | 2026-11-30b | Las placas de borde a borde, y su letra y tamaños en las propiedades de Foto Chaumer |
 | 2026-11-30 | El portal publica la captura limpia; el Journal, la foto con placas |
@@ -111,6 +112,22 @@
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
 
 ---
+
+## Checkpoint 2026-11-30d — La curva escribe el final y los dos picos
+
+**Lo que pasó.** Con la curva nueva (30c) se había perdido el valor final escrito junto al último punto. Kris lo
+pidió de vuelta, y además el valor de los dos picos del periodo: el saldo más alto y el más bajo, solo el valor.
+
+**Lo que se hizo** (`chaumer/04_Web/src/componentes/Bitacora.astro`):
+- El **final**, en una pastilla con fondo arriba a la izquierda de su punto: la línea puede pasar por detrás y se lee.
+- El **pico más alto** (encima) y el **más bajo** (debajo), con su marca; verde o rojo según queden encima o debajo
+  del saldo inicial; cerca de un borde, el texto se ancla hacia dentro. Los negativos, con signo menos (−896,76).
+- Nada se pisa: si la pastilla taparía un pico, baja debajo del punto; si aun así lo tapa, ese pico no se escribe. Un
+  pico que es el último día tampoco (ya lo dice el final). Aparecen cuando la línea termina de dibujarse.
+
+**Verificado.** Con los datos publicados, compilado y en un navegador: Backtesting entero 4.886,38 / 3.003,28 / final
+4.388,78; marzo 4.522,50 / 4.159,12 / 4.285,28; Operativa 87,52 / −896,76 / −177,56; en el celular (390 px), la
+pastilla debajo del punto sin tapar el pico. Consola sin errores; `npm run verificar` sin fallos.
 
 ## Checkpoint 2026-11-30c — La curva de capital del portal, verde y roja, e interactiva
 
