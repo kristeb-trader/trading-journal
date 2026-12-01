@@ -132,6 +132,11 @@ recompilar).
 
 **Verificado.** Compuestas en local con el estilo de NinjaTrader: 25/11 (target) y 30/11 (sin operación), 2309 × 1528.
 
+**La ventana, al final más ancha y no más baja** (Kris): 2487 × 1392 en vez de 2339 × 1392, sin hueco debajo; ganó en
+celular 65 → 75 % y en monitor 79 → 92 % (la C daba 83 y 99). `GraficoAncho` = 2487 en las propiedades. Con el botón
+de la cámara, el 01/12 a las 10:52: `-grafico.png` de 2455 × 1392 (los 16 px por lado del borde invisible, fuera), sin
+franjas ni deformación; subida a `imagen_url` y, por primera vez, también a `imagen_limpia_url` (lo del 30/11, ya en uso).
+
 ---
 
 ## Checkpoint 2026-11-30f — La foto del día, versión 2: el borde 3D del banner del Journal
