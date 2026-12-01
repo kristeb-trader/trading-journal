@@ -13,6 +13,8 @@ name: Publicar Journal
 # Diseño: docs/disenos/2026-09-24-unificacion-chaumer.md, fase 1.
 # Si falla `deploy-pages` con «Failed to create deployment (status: 500)», es de GitHub (25/11/2026, dos veces
 # seguidas): se relanza cuando githubstatus.com dé Pages operativo (Actions → Re-run jobs, o un push que lo dispare).
+# Igual con «No artifacts named "github-pages" were found» (01/12/2026, f61c7aa): la subida salió bien y el despliegue no
+# la encontró. Un commit vacío NO lo relanza (solo disparan las rutas de abajo): Re-run jobs, o un cambio en una de ellas.
 
 on:
   push:
