@@ -10,6 +10,24 @@
 
 ---
 
+## D-059 — Una discusión cerrada a tu favor cuenta como ✓
+
+*Sustituye, de D-052, «cerrada a favor de Kris (`plan`), el día no cuenta».*
+
+**Decisión (Kris, 01/12/2026).** Si cierras una discusión diciendo que tenías razón tú, ese día **cuenta como ✓**: «Ok» si
+operaste (tu entrada cumplía), «Nada válido» si no operaste (no había setup que tomar). Sigue sin enseñarse nada del motor
+ese día (12/11): ni en Disciplina, ni en el visor, ni en el Coach.
+
+**Motivo.** Hasta hoy, darte la razón **borraba** el día del cálculo, como si no hubiera pasado. Pero si tenías razón,
+fue disciplina. Caso: el 01/12 no operaste; el motor decía «setup válido no tomado» y tú, «corrida no fluida para
+operar», y lo cerraste a tu favor. Con la regla nueva, noviembre pasa de 11/16 a **13/18** (el 11 y el 12 suman) y el
+01/12 cuenta como ✓.
+
+**Alternativa descartada.** Seguir sin contarlos: lo de D-052 («si el motor se equivocó, se corrige el motor y el día no
+cuenta»). El motor se sigue corrigiendo aparte cuando hace falta; el día, que fue disciplina, cuenta.
+
+---
+
 ## D-058 — La foto del día lleva sus placas, y el gráfico va píxel a píxel
 
 **Decisión (Kris, 25/11/2026).** Desde el 25/11/2026 la imagen del día es la foto final de FotoChaumer: arriba el día y la

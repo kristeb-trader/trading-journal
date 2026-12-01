@@ -228,8 +228,13 @@ const Modal = {
     const motor = new Map(fichaMotor ? [[dateStr, { estado: fichaMotor.estado,
       operacion: fichaMotor.ficha?.operacion || null, tu: fichaMotor.ficha?.tu_operacion || null }]] : [])
     const j = juicioDia(sesion, discContexto({ trades: allDayTrades, fechasEsp, motor, discusiones: discusion ? [discusion] : [] }))
-    // `anulado`: cerraste la discusión a tu favor (12/11): nada del motor.
-    if (!j || j.estado === 'pendiente' || j.estado === 'anulado') return ''
+    if (!j || j.estado === 'pendiente') return ''
+    // `anulado`: cerraste la discusión a tu favor: nada del motor (12/11), y cuenta como ✓ (01/12, D-059).
+    if (j.estado === 'anulado') {
+      const e = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+      return `<div class="dv-block"><div class="dv-lbl">Disciplina · ${j.ops[0]?.sinTrade ? 'Nada válido' : 'Ok'}</div>
+        <div class="dv-txt"><p>Cerraste la discusión a tu favor: cuenta como ✓.${j.discusion?.nota ? ` «${e(j.discusion.nota)}»` : ''}</p></div></div>`
+    }
     const esc = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
     // Solo las reglas de TU entrada (D-053): ni el trade del bot ni si el plan operó.
     if (j.estado === 'sin_trade') return ''

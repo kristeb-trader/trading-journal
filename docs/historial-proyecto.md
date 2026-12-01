@@ -25,6 +25,7 @@
 | 2026-11-30 | Portal: la bitácora se filtra por periodo (mes, trimestre, año o rango), y las tarjetas y la curva salen de ese periodo |
 | 2026-11-25b | La foto del día con sus placas: el gráfico tal cual, el día y la entrada arriba, el resultado abajo (D-058) |
 | 2026-11-25 | Telegram: el setup llega con la foto de la operación, Continuación o Reingreso (la dirección sale sola), y menos mensajes |
+| 2026-12-01 | Una discusión cerrada a tu favor cuenta como ✓, en vez de borrar el día (D-059) |
 | 2026-11-18h | Las etiquetas de Disciplina con las palabras de Kris, y «Corregir la causa» en el visor |
 | 2026-11-18g | El Coach valida como el análisis del 05/11: qué setup operaste de verdad, su regla paso a paso con la vela, y la causa |
 | 2026-11-18f | Un día sin operar también se juzga: ✓ si el plan no daba nada, ✗ si daba un setup que no tomaste (D-057) |
@@ -426,6 +427,22 @@ guarda sin la clave interna `_dir`; el análisis → «✅ Guardado»; sin foto,
 repite. `FotoChaumer.cs` compila. Instalado el mismo día (con el checkpoint 2026-11-25b): la foto final ya llegó a Telegram
 como archivo (12:05:38). **Sin probar en real:** la pregunta del setup con la foto tras una operación (la de hoy cerró a las
 9:43, antes del despliegue de las 10:09); la primera operación del 26/11 lo confirma.
+
+---
+
+## Checkpoint 2026-12-01 — Una discusión cerrada a tu favor cuenta como ✓ (D-059)
+
+**Lo que pasó.** Kris preguntó qué era «discusión cerrada a tu favor»: el 01/12 no operó, el motor decía «setup válido no
+tomado», él escribió «corrida no fluida para operar» y la cerró a su favor; el día desaparecía del cálculo. Kris: que cuente
+como ✓.
+
+**Lo que se hizo.** `juicioDia` (`db.js`): con la discusión en `plan`, el día sigue siendo `anulado` (nada del motor), pero sus
+ops pasan a ✓ (`aFavor`, con la nota) y `resumenDisciplina` lo suma. Disciplina: cuadrito verde «Ok» / «Nada válido»; el
+visor: «Disciplina · Ok — Cerraste la discusión a tu favor: cuenta como ✓», sin nada del motor.
+
+**Verificado.** Con los datos reales (`db.js` en Node): octubre 12/22 (sin discusiones); **noviembre 13/18 = 72 %** (antes
+11/16): el 11 y el 12, ✓ a favor; **diciembre 1/1** (el 01/12). Preview: el 11 y el 12 en verde «Ok» y el visor del 11;
+consola limpia.
 
 ---
 

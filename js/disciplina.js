@@ -517,7 +517,8 @@ const Disciplina = (() => {
       tit: 'No operaste y el motor no tiene jornada ese día: no cuenta' }
     if (j.estado === 'pendiente') return { tono: 'n', corto: 'pendiente', tit: 'Aún sin el juicio del motor' }
     if (j.estado === 'discusion') return { tono: 'b', corto: 'en discusión', tit: j.discusion?.nota || 'En discusión' }
-    if (j.estado === 'anulado') return { tono: 'n', corto: 'no cuenta', tit: 'Cerraste la discusión a tu favor: no cuenta' }
+    if (j.estado === 'anulado') return { tono: 'g', corto: j.ops[0]?.sinTrade ? 'Nada válido' : 'Ok',
+      tit: `Cerraste la discusión a tu favor: cuenta como ✓ — ${j.ops[0]?.juicio.texto || 'tenías razón'}` }
     const rota = j.ops.find(op => !op.juicio.cumple)
     if (j.ops[0]?.sinTrade) return rota
       ? { tono: 'r', corto: 'no tomado', tit: rota.juicio.texto }

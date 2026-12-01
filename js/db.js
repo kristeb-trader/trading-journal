@@ -495,7 +495,8 @@ const reglaTxt = r => REGLA_TXT[r] || REGLA_TXT.otra
 
 // El juicio de un día → null (no entra: finde o sin conexión) o
 // { estado: 'sin_trade' | 'pendiente' | 'discusion' | 'anulado' | 'cuenta', ops: [{ hora, sentido, juicio }],
-// `anulado`: la discusión se cerró dándole la razón a Kris (`plan`): no cuenta y no se enseña nada del motor.
+// `anulado`: la discusión se cerró dándole la razón a Kris (`plan`): no se enseña nada del motor, y desde el 01/12/2026
+// (D-059) CUENTA COMO ✓ —«Ok» con trade, «Nada válido» sin él—: si tenía razón, es disciplina, no un día que se borra.
 //   plan: la operación del motor o null, discusion: { estado, nota } o null }.
 // `pendiente`: hay trade pero aún no hay juicio (sin ficha, o el candado: día sin registrar).
 function juicioDia(s, opts) {
@@ -524,7 +525,13 @@ function juicioDia(s, opts) {
     ops = _opsDia(m).filter(op => op.juicio)
     if (!m || m.estado !== 'ok' || ops.length < trades.length) return { estado: 'pendiente', ops, plan, discusion }
   }
-  if (discusion && discusion.estado === 'plan') return { estado: 'anulado', ops: [], plan: null, discusion }
+  if (discusion && discusion.estado === 'plan') {
+    // A su favor (D-059): cada juicio pasa a ✓ con su nota; el del motor queda en `juicio.motor` (no se enseña).
+    const nota = (discusion.nota || '').trim()
+    const okOps = ops.map(op => ({ ...op, juicio: { cumple: true, regla: null, aFavor: true, motor: op.juicio,
+      texto: `tenías razón${nota ? `: «${nota}»` : ''}` } }))
+    return { estado: 'anulado', ops: okOps, plan: null, discusion }
+  }
   // La causa corregida por Kris (18/11, `disciplina_correcciones`): el motor acertó la regla rota pero no la causa. Solo
   // cambia la causa del primer ✗; el día cuenta igual.
   const corr = _CORRECCIONES.get(s.sesion_date)
@@ -544,7 +551,7 @@ function resumenDisciplina(sesiones, opts) {
   const dias = (sesiones || []).filter(s => medidaDeFecha(s.sesion_date) === 'plan')
     .map(s => ({ fecha: s.sesion_date, s, j: juicioDia(s, o) })).filter(d => d.j)
     .sort((a, b) => a.fecha.localeCompare(b.fecha))
-  const juzgados = dias.filter(d => d.j.estado === 'cuenta')
+  const juzgados = dias.filter(d => d.j.estado === 'cuenta' || d.j.estado === 'anulado')   // anulado = a tu favor: ✓ (D-059)
     .flatMap(d => d.j.ops.map(op => ({ fecha: d.fecha, s: d.s, op })))
   const ok = juzgados.filter(x => x.op.juicio.cumple).length
   let racha = 0
