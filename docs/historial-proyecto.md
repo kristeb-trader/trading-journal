@@ -13,6 +13,7 @@
 |---|---|
 | 2026-11-30b | Las placas de borde a borde, y su letra y tamaños en las propiedades de Foto Chaumer |
 | 2026-11-30 | El portal publica la captura limpia; el Journal, la foto con placas |
+| 2026-11-30b | Portal: la curva de capital, verde por encima y roja por debajo, suave e interactiva; el setup, sin el punto |
 | 2026-11-30 | Portal: la bitácora se filtra por periodo (mes, trimestre, año o rango), y las tarjetas y la curva salen de ese periodo |
 | 2026-11-25b | La foto del día con sus placas: el gráfico tal cual, el día y la entrada arriba, el resultado abajo (D-058) |
 | 2026-11-25 | Telegram: el setup llega con la foto de la operación, Continuación o Reingreso (la dirección sale sola), y menos mensajes |
@@ -137,6 +138,26 @@ en `fotos-chaumer` y la limpia del portal, vuelta a subir. Probado con la captur
 franjas.
 
 ---
+
+## Checkpoint 2026-11-30b — La curva de capital del portal, verde y roja, e interactiva
+
+**Lo que pasó.** Kris pidió mejorar la curva de capital de Backtesting y Operativa diaria: la parte negativa en rojo,
+la positiva en verde, más moderna e interactiva; y en la columna Setup, solo la palabra, sin el punto. Se le enseñaron
+dos bocetos con marzo 2026 (A, la curva sola; B, la curva con una barra de P&L por día debajo) y eligió la **A**.
+
+**Lo que se hizo** (`chaumer/04_Web/src/componentes/Bitacora.astro`):
+- La línea, suave (curva monótona: no pinta saldos que no hubo), con brillo; **verde por encima** del saldo con el que
+  empieza el periodo y **roja por debajo**, con su relleno de cada color hacia la línea punteada.
+- Al pasar el ratón o tocar, una guía y una ficha de cristal con la fecha, el saldo, el P&L del día y sus operaciones,
+  y lo que se lleva desde el inicio. En el celular la ficha se queda hasta tocar fuera de la curva.
+- Se dibuja al entrar (y al cambiar de periodo) y el último punto late; quieta con movimiento reducido.
+- El dibujo mide lo que la caja (320–900): en el celular, antes, la letra quedaba en 4 px y la curva aplastada. Se
+  rehace al girar el celular.
+- Setup: solo la palabra en su color, sin el punto (tabla y ficha del gráfico).
+
+**Verificado.** Con los datos publicados, compilado y en un navegador: marzo arranca en rojo el 02/03 (−$93,02) y cierra
+en +$33,14; Operativa, roja bajo cero y verde el 19/11; la ficha sale al pasar y se va al salir; el toque en el celular
+(390 px) la deja; consola sin errores; `npm run verificar` sin fallos.
 
 ## Checkpoint 2026-11-30 — El portal, con la captura limpia
 
