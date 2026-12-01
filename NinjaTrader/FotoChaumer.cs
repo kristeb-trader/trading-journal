@@ -382,6 +382,8 @@ namespace NinjaTrader.NinjaScript.Indicators
                 {
                     if (http == null) { Print("[FotoChaumer] subida a Cloudinary, pero sin la clave de Supabase no llega al Journal: " + url); return; }
                     var cuerpo = new JObject { { "sesion_date", fecha }, { "imagen_url", url }, { "imagen_placas", placas } };
+                    // La captura limpia, también aparte (30/11/2026): la publica el portal; el Journal, la de las placas.
+                    if (!placas) cuerpo["imagen_limpia_url"] = url;
                     var req = new HttpRequestMessage(HttpMethod.Post, ChaumerNT.URL + "sesiones?on_conflict=sesion_date");
                     req.Headers.Add("Prefer", "resolution=merge-duplicates,return=minimal");
                     req.Content = new StringContent(cuerpo.ToString(), Encoding.UTF8, "application/json");

@@ -16,7 +16,7 @@
 entrada; en el medio el gráfico de 1 minuto **tal cual** (2339 × 1392, su ventana, sin reescalar); abajo resultado,
 puntos, contratos, P&L y setup (o el motivo), con el color del resultado. Se arma cuando el día está registrado, porque el
 setup y el motivo los pone Kris después de la foto. **Los días anteriores no cambian.** El visor no repite lo que la imagen
-ya dice (`sesiones.imagen_placas`).
+ya dice (`sesiones.imagen_placas`). **30/11 (Kris):** el portal de Alfredo publica la captura **limpia**, sin placas (`sesiones.imagen_limpia_url`); el Journal, la de las placas.
 
 **Motivo.** La foto se reducía a 2000 × 1190 y las letras quedaban al 86 %; y Kris quería la imagen estandarizada y con
 las placas que ve en el Journal, para que el día se entienda solo con ella (Telegram, el portal, una galería).

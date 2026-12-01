@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-11-30 | El portal publica la captura limpia; el Journal, la foto con placas |
 | 2026-11-30 | Portal: la bitácora se filtra por periodo (mes, trimestre, año o rango), y las tarjetas y la curva salen de ese periodo |
 | 2026-11-25b | La foto del día con sus placas: el gráfico tal cual, el día y la entrada arriba, el resultado abajo (D-058) |
 | 2026-11-25 | Telegram: el setup llega con la foto de la operación, Continuación o Reingreso (la dirección sale sola), y menos mensajes |
@@ -106,6 +107,26 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-11-30 — El portal, con la captura limpia
+
+**Lo que pasó.** Kris vio que de cada día hay dos imágenes: la captura limpia (el gráfico tal cual, a los 3 minutos de
+cerrar o a las 11:30) y la foto final con las placas (al registrar el día). Pidió que el portal de Alfredo publique la
+limpia y el Journal la de las placas.
+
+**Lo que se hizo.**
+- **Migración `2026-11-30-imagen-limpia.sql`:** `sesiones.imagen_limpia_url`, y `portal_op_jornadas` con
+  `coalesce(imagen_limpia_url, imagen_url)` (sin ella, como antes). Rellenados los dos días con placas: el 25/11 con la URL
+  de su captura limpia, y el 30/11 volviendo a subir `fotos-chaumer6-11-30-grafico.png` (su URL no se había guardado).
+- **`FotoChaumer.cs`:** la subida de la captura limpia la guarda también en `imagen_limpia_url`.
+- **El Diario:** al subir o quitar una imagen a mano, `imagen_limpia_url = null` (el portal publica la suya).
+
+**Verificado.** La vista del portal: 25/11 y 30/11, la limpia; el Journal, la de las placas; el 24/11, igual que antes;
+`portal_lector` conserva su lectura. `FotoChaumer.cs` compila. El portal la toma en su siguiente publicación.
+
+**Pendiente.** Kris: copiar `FotoChaumer.cs` y F5.
 
 ---
 
