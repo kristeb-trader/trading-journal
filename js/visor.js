@@ -139,37 +139,102 @@ const Visor = {
     // En el celular (17/11/2026, Kris): sin zoom, y el gráfico sigue al dedo. A la izquierda, el día siguiente:
     // al soltar pasado un cuarto del ancho (o con un golpe rápido) se va, y entra el del día de al lado, que ya
     // estaba pedido y decodificado (_precargar). Si no, vuelve a su sitio. En el escritorio, el zoom sigue.
+    // Desde el 01/12/2026 (Kris) el celular también amplía: pellizcando con dos dedos o con dos toques seguidos;
+    // ampliado, un dedo lo recorre y puede llenar la pantalla de borde a borde. Deslizar de día, solo a tamaño
+    // normal. Es solo táctil (_tactil): el escritorio no cambia.
     this._tactil = matchMedia('(pointer: coarse)').matches
     const marco = el.querySelector('.ld-marco')
     el.querySelector('.ld-img').addEventListener('click', e => { if (!this._tactil) this._alternarZoom(e) })
-    marco.addEventListener('mousemove', e => { if (this._zoom) this._origen(e) })
+    marco.addEventListener('mousemove', e => { if (this._zoom && !this._tactil) this._origen(e) })
     let g = null   // el gesto en curso
+    let p = null   // el pellizco o el recorrido del gráfico ampliado (celular)
+    let toque = null   // el último toque corto, para el doble toque
+    const dos = (a, b) => ({ d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
+                             x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 })
+    const empezar = e => {
+      const pz = this._pz, c = this._pzCentro()
+      if (e.touches.length >= 2) {
+        const m = dos(e.touches[0], e.touches[1])
+        p = { tipo: 'pellizco', d0: m.d, s0: pz.s, ux: (m.x - c.x - pz.x) / pz.s, uy: (m.y - c.y - pz.y) / pz.s }
+      } else {
+        const t = e.touches[0]
+        p = { tipo: 'mover', x0: t.clientX, y0: t.clientY, tx: pz.x, ty: pz.y }
+      }
+    }
     marco.addEventListener('touchstart', e => {
-      g = null
-      if (this._zoom || this._anim || e.touches.length > 1) return
       const t = e.touches[0]
-      g = { x0: t.clientX, y0: t.clientY, t0: performance.now(), dx: 0, eje: null, raf: 0 }
+      if (this._tactil && this._url && !this._anim) {
+        if (e.touches.length >= 2) { if (g) { g = null; this._volver() } empezar(e); return }
+        if (this._zoom) { empezar(e); return }
+      }
+      g = null
+      p = null
+      if (this._zoom || this._anim || e.touches.length > 1) return
+      g = { x0: t.clientX, y0: t.clientY, t0: performance.now(), dx: 0, eje: null, raf: 0, quieto: true }
     }, { passive: true })
     marco.addEventListener('touchmove', e => {
-      if (this._zoom) { this._origen(e.touches[0]); return }
+      if (p) {
+        e.preventDefault()
+        const c = this._pzCentro()
+        if (p.tipo === 'pellizco' && e.touches.length >= 2) {
+          const m = dos(e.touches[0], e.touches[1])
+          const s = Math.min(5, Math.max(0.85, p.s0 * m.d / p.d0))
+          this._pzPoner(s, m.x - c.x - p.ux * s, m.y - c.y - p.uy * s, false, true)
+        } else if (p.tipo === 'mover') {
+          const t = e.touches[0]
+          this._pzPoner(this._pz.s, p.tx + t.clientX - p.x0, p.ty + t.clientY - p.y0)
+        }
+        return
+      }
+      if (this._zoom && !this._tactil) { this._origen(e.touches[0]); return }
       if (!g) return
       const t = e.touches[0], dx = t.clientX - g.x0, dy = t.clientY - g.y0
+      if (Math.hypot(dx, dy) > 10) g.quieto = false
       if (!g.eje && Math.hypot(dx, dy) > 8) g.eje = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
       if (g.eje !== 'x') return
       g.dx = dx
       if (!g.raf) { const gg = g; g.raf = requestAnimationFrame(() => { gg.raf = 0; if (g === gg) this._arrastre(gg.dx) }) }
-    }, { passive: true })
-    marco.addEventListener('touchend', () => {
+    }, { passive: false })
+    marco.addEventListener('touchend', e => {
+      const fin = e.changedTouches[0], ahora = performance.now()
+      // Dos toques seguidos en el mismo sitio: amplía ahí, o vuelve a tamaño normal.
+      const doble = () => {
+        if (!this._tactil || !this._url || !fin) return false
+        if (toque && ahora - toque.t < 320 && Math.hypot(fin.clientX - toque.x, fin.clientY - toque.y) < 30) {
+          toque = null
+          if (this._zoom) this._quitarZoom(true)
+          else { const c = this._pzCentro(), s = 2.5; this._pzPoner(s, -(fin.clientX - c.x) * (s - 1), -(fin.clientY - c.y) * (s - 1), true) }
+          return true
+        }
+        toque = { t: ahora, x: fin.clientX, y: fin.clientY }
+        return false
+      }
+      if (p) {
+        if (e.touches.length) { empezar(e); return }   // de dos dedos a uno: sigue recorriendo con el que queda
+        const pell = p.tipo === 'pellizco', quieto = !pell && fin && Math.hypot(fin.clientX - p.x0, fin.clientY - p.y0) < 10
+        p = null
+        if (quieto && doble()) return
+        if (!quieto) toque = null
+        if (this._pz.s < 1.05) this._pzPoner(1, 0, 0, true)
+        else this._pzPoner(this._pz.s, this._pz.x, this._pz.y, true)   // si se salió del borde, vuelve
+        return
+      }
       if (!g) return
-      const { dx, eje, t0, raf } = g
+      const { dx, eje, t0, raf, quieto } = g
       g = null
       if (raf) cancelAnimationFrame(raf)
+      if (quieto && ahora - t0 < 300) { if (doble()) return } else toque = null
       if (eje !== 'x') return
       const v = Math.abs(dx) / Math.max(1, performance.now() - t0), d = dx < 0 ? 1 : -1
       const pasa = this._items[this._i + d] && (Math.abs(dx) > marco.clientWidth * 0.22 || (v > 0.45 && Math.abs(dx) > 30))
       if (pasa) this._deslizar(d, dx); else this._volver()
     })
-    marco.addEventListener('touchcancel', () => { if (g) { g = null; this._volver() } })
+    marco.addEventListener('touchcancel', () => {
+      if (p) { p = null; this._pzPoner(this._pz.s < 1.05 ? 1 : this._pz.s, this._pz.x, this._pz.y, true) }
+      if (g) { g = null; this._volver() }
+    })
+    // Al girar el celular, el gráfico ampliado vuelve a su tamaño: los bordes del recorrido ya no valen.
+    if (this._tactil) matchMedia('(orientation: portrait)').addEventListener?.('change', () => this._quitarZoom())
     // En captura y cortando: debajo puede haber otras pantallas que también escuchan Esc y las flechas.
     // Las 3 gráficas, abiertas encima, mandan sobre el teclado.
     window.addEventListener('keydown', e => {
@@ -407,11 +472,47 @@ const Visor = {
     }
   },
 
-  _quitarZoom() {
+  _quitarZoom(anim = false) {
     if (!this._zoom) return
+    if (this._tactil) { this._pzPoner(1, 0, 0, anim); return }
     this._zoom = false
     this._el.querySelector('.ld-marco').classList.remove('zoom')
     this._el.querySelector('.ld-img').style.transformOrigin = ''
+  },
+
+  // ── El zoom del celular (01/12/2026) ──
+  // El gráfico se escala desde su centro y se desplaza (x, y): el punto bajo los dedos se queda bajo los dedos.
+  // Ampliado puede salirse del marco del gráfico hasta llenar el ancho de la pantalla, pero no dejar hueco
+  // dentro. Por debajo de 1, solo mientras se pellizca: al soltar vuelve.
+  _pz: { s: 1, x: 0, y: 0 },
+  _pzCentro() {
+    const img = this._el.querySelector('.ld-img'), m = img.parentElement.getBoundingClientRect()
+    return { x: m.left + img.offsetLeft + img.offsetWidth / 2, y: m.top + img.offsetTop + img.offsetHeight / 2 }
+  },
+  _pzPoner(s, x, y, anim = false, libre = false) {
+    const img = this._el.querySelector('.ld-img'), marco = img.parentElement
+    if (!libre) {
+      const mx = Math.max(0, (s * img.offsetWidth - marco.clientWidth) / 2), my = Math.max(0, (s * img.offsetHeight - marco.clientHeight) / 2)
+      s = Math.max(1, s)
+      x = Math.min(mx, Math.max(-mx, x))
+      y = Math.min(my, Math.max(-my, y))
+    }
+    const ampliado = s > 1.001
+    if (ampliado && !this._zoom) {
+      img.classList.remove('entra')   // su animación de entrada taparía el transform
+      // En grande, para que al acercar no se vea borroso.
+      const grande = imgOpt(this._url, 2560), url = this._url
+      if (img.getAttribute('src') !== grande) {
+        const pre = new Image()
+        pre.onload = () => { if (this._zoom && this._url === url) img.src = grande }
+        pre.src = grande
+      }
+    }
+    this._pz = ampliado ? { s, x, y } : { s: 1, x: 0, y: 0 }
+    this._zoom = ampliado
+    marco.classList.toggle('pellizco', ampliado || libre)
+    img.style.transition = anim ? 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none'
+    img.style.transform = ampliado || libre ? `translate3d(${x}px, ${y}px, 0) scale(${s})` : ''
   },
 
   // El punto bajo el puntero, en % de la imagen SIN escalar (centrada en el marco).

@@ -67,9 +67,12 @@ la esquina (sticky); el análisis se abre **debajo** del gráfico y la pantalla 
 ya no sube por encima tapándolo.
 La **tira de días** (12/11/2026) se abre con «Días» o D y recuerda su estado; sus bordes, de
 `Calendarios.tonosMes`.
-**En el celular** (`pointer: coarse`, 17/11/2026) no hay zoom: el gráfico sigue al dedo y el del vecino entra a su
+**En el celular** (`pointer: coarse`, 17/11/2026) el gráfico sigue al dedo y el del vecino entra a su
 lado (`.ld-fantasma`), ya decodificado por `_precargar`. Solo se anima `transform`; nada de `void offsetWidth` ni
 `backdrop-filter` a pantalla completa: eran lo que trababa el toque.
+Desde el 01/12/2026 se **amplía con los dedos** (`_pzPoner`: pellizco hasta ×5, dos toques ×2,5; ampliado, un dedo
+lo recorre y el marco `.pellizco` ocupa todo el ancho). Deslizar de día, solo a tamaño normal. El computador, su zoom
+de clic (×2,4): lo táctil no se mezcla con él.
 
 **Pendiente:** un ítem del checklist tumbado por un error se ve igual que uno nunca marcado.
 `_checklistDia` ya expone `roto` para distinguirlos ("marcado, pero el diagnóstico lo

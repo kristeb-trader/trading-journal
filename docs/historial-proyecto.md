@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-01e | El visor en el celular se amplía con los dedos (pellizco o dos toques) y ampliado llena la pantalla; el computador, igual |
 | 2026-12-01d | Una discusión cerrada o abierta se ve al momento en el Calendario y en Análisis; la del 1/12, cerrada a favor de Kris |
 | 2026-12-01c | El Calendario sin el saludo: empieza con la curva y la meta del mes |
 | 2026-12-01b | El visor del día: sin el panel de arriba, el gráfico arriba y el análisis debajo |
@@ -116,6 +117,26 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-01e — Zoom con los dedos en el visor del celular
+
+**Lo que pidió Kris.** Ver el gráfico en el celular en horizontal llenando la pantalla, sin las franjas negras. La foto
+mide 1,49 de ancho por alto y el celular girado unos 2,1: no encaja sin recortar o aplastar las velas. De las tres
+salidas (recortar, una foto más baja en NinjaTrader, ampliar con los dedos) se quedó con la tercera, **sin tocar la
+imagen ni el Journal del computador**.
+
+**Lo que se hizo** (`js/visor.js`, `css/cristal.css`, `sw.js` v18). Solo en pantallas táctiles (`_tactil`,
+`pointer: coarse`): pellizcar amplía alrededor de los dedos (hasta ×5); dos toques seguidos amplían ×2,5 donde se
+tocó, o devuelven a tamaño normal; ampliado, un dedo recorre el gráfico, y el marco ocupa todo el ancho, así que
+llena la pantalla de borde a borde. Deslizar para cambiar de día sigue igual, pero solo a tamaño normal; al cambiar
+de día o girar el celular vuelve a su tamaño. Al ampliar pide la imagen en grande (2560 px). El computador conserva su
+zoom de siempre (clic, ×2,4).
+
+**Verificado** con puppeteer contra el preview (toques simulados por CDP), 844 × 390 y 390 × 844: pellizco, recorrer
+sin pasar de día, doble toque para quitar y para ampliar, y deslizar a tamaño normal pasa de día; en 1440 × 860 el clic
+sigue ampliando ×2,4. Consola sin errores.
 
 ---
 

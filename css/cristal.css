@@ -437,7 +437,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 
 @media (min-width: 769px) { .nav-back { display: none !important; } }
 
 /* ══ 11 · EL VISOR DEL DÍA EN EL CELULAR (17/11/2026, Kris) ══════════════════
-   Más aire en la placa de la fecha y en el banner; sin zoom; el gráfico sigue al dedo (visor.js).
+   Más aire en la placa de la fecha y en el banner; el gráfico sigue al dedo y, desde el 01/12, se amplía con los dedos (visor.js).
    Para que vaya fluido: sin desenfoque de fondo a pantalla completa (el fondo ya era casi opaco y el
    desenfoque se recalculaba sobre el fondo vivo en cada fotograma), y el fondo vivo, quieto mientras hay una
    ventana encima. */
@@ -451,6 +451,9 @@ body.modal-open .fondo i { animation-play-state: paused; }
   .ld-fantasma[hidden] { display: none; }
   .ld-marco { touch-action: pan-y; }
   .ld-img { cursor: default; will-change: transform; }
+  /* Ampliado con los dedos (01/12/2026): el marco ocupa todo el ancho, para que el gráfico pueda llenar la
+     pantalla sin las franjas de los lados, y los dedos solo mueven el gráfico (no la página). */
+  .ld-marco.pellizco { align-self: stretch; overflow: hidden; touch-action: none; }
   /* Sin flechas: se pasa de día deslizando (Kris, 17/11) */
   .ld-paso { display: none !important; }
 }
