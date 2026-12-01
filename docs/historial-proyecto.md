@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-01i | Análisis sin «Dónde ganas y dónde no» (por setup, por franja horaria y por día de la semana) |
 | 2026-12-01h | Análisis: los filtros bajan al panel del final junto a PDF e Imagen, «En vacaciones» en el Resumen y el valor final de la curva junto al último punto |
 | 2026-12-01g | Disciplina en dos subpantallas, Dentro y Fuera de las reglas, y el visor que recorre solo las gráficas de una |
 | 2026-12-01f | Una discusión cerrada a tu favor cuenta como ✓, en vez de borrar el día (D-059) |
@@ -120,6 +121,21 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-01i — Fuera «Dónde ganas y dónde no»
+
+**Lo que pasó.** Kris no miraba las tres tarjetas del final de Análisis (por setup, por franja horaria y por día de la
+semana). Se le enseñaron dos bocetos para sustituirlas con sus datos desde el 01/10 —A: dentro vs fuera de las reglas
+(dentro 21 trades, −$603, 38 %; fuera 13, +$29, 46 %) y B: lo que cuesta cada regla rota— y pidió quitar las tres sin poner
+nada en su lugar, por ahora.
+
+**Lo que se hizo:** fuera el bloque de `index.html`, `renderDonde` de `charts.js` y los estilos `.an-titsec`, `.an-donde`,
+`.an-barras` y `.an-br` de `cristal.css`. `.pt-sem` / `.pt-car` se quedan: los usa la portada del Calendario. Análisis
+acaba en P&L por mes · Distribución y el panel de filtros y Exportar. Los bocetos A y B quedan aquí por si se retoman.
+
+**Verificado en el preview:** la sección no sale, los 5 filtros siguen en el panel y filtran, consola limpia.
 
 ---
 

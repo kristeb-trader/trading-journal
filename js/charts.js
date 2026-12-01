@@ -539,7 +539,6 @@ const Charts = (() => {
     renderPnlBars(trades, subs)
     renderResults(trades)
     renderTabla(trades, sesiones, casByDate, subs)
-    renderDonde(trades, setupDe)
   }
 
   // ── Etiquetas de filtro, con su número de trades ──
@@ -549,39 +548,6 @@ const Charts = (() => {
     if (!el.dataset.listo) {
       el.dataset.listo = '1'
       el.addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = +b.dataset.chip; render() } })
-    }
-  }
-
-  // ── Dónde ganas y dónde no: por setup, por franja (hora Colombia) y por día de la semana ──
-  function renderDonde(trades, setupDe) {
-    const grupo = clave => Object.values(trades.reduce((m, t) => {
-      const k = clave(t); if (!k) return m
-      const g = (m[k] ||= { k, n: 0, w: 0, pnl: 0 }); g.n++; g.w += (parseFloat(t.profit) || 0) > 0; g.pnl += parseFloat(t.profit) || 0
-      return m
-    }, {})).sort((a, b) => b.pnl - a.pnl)
-    const franja = t => {
-      const m = String(t.entry_time || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return null
-      const min = +m[1] * 60 + Math.floor(+m[2] / 15) * 15, f = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`
-      return `${f(min)} – ${f(min + 15)}`
-    }
-    const vacio = '<p class="an-note" style="padding:14px 0">Sin trades en este período.</p>'
-    const barras = (id, filas) => {
-      const el = document.getElementById(id); if (!el) return
-      const mx = Math.max(1, ...filas.map(x => Math.abs(x.pnl)))
-      el.innerHTML = filas.length ? filas.map(x => `<div class="an-br"><div class="a">${x.k}<span class="${x.pnl >= 0 ? 'pos' : 'neg'}">${fmtDinero(x.pnl)}</span></div>
-        <div class="b"><i data-w="${Math.round(Math.abs(x.pnl) / mx * 100)}" style="background:var(--${x.pnl >= 0 ? 'accent' : 'red'})"></i></div>
-        <small>${x.w} de ${x.n} en target · ${Math.round(x.w / x.n * 100)}% de acierto</small></div>`).join('') : vacio
-      requestAnimationFrame(() => setTimeout(() => el.querySelectorAll('[data-w]').forEach(i => { i.style.transform = `translateX(${i.dataset.w - 100}%)` }), 150))
-    }
-    barras('anPorSetup', grupo(t => setupDe[t.trade_date]))
-    barras('anPorFranja', grupo(franja).sort((a, b) => a.k.localeCompare(b.k, 'es', { numeric: true })))
-    const dias = document.getElementById('anPorDia')
-    if (dias) {
-      const L = ['', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie']
-      const filas = [1, 2, 3, 4, 5].map(n => { const d = trades.filter(t => new Date(`${t.trade_date}T12:00:00`).getDay() === n); return { k: L[n], n: d.length, w: d.filter(t => (parseFloat(t.profit) || 0) > 0).length, v: d.length ? d.reduce((s, t) => s + (parseFloat(t.profit) || 0), 0) : null } })
-      const mx = Math.max(1, ...filas.map(x => Math.abs(x.v || 0)))
-      dias.innerHTML = filas.map(x => `<div class="pt-car"><span class="${x.v > 0 ? 'pos' : x.v < 0 ? 'neg' : ''}">${x.v == null ? '—' : fmtDinero(x.v)}</span><div class="trk"><i data-h style="height:${x.v == null ? 0 : Math.round(12 + 88 * Math.abs(x.v) / mx)}%;background:var(--${x.v > 0 ? 'accent' : 'red'})"></i></div>${x.k}<small>${x.n ? `${x.w} de ${x.n}` : ''}</small></div>`).join('')
-      requestAnimationFrame(() => setTimeout(() => dias.querySelectorAll('[data-h]').forEach((e, i) => setTimeout(() => { e.style.transform = 'none' }, i * 70)), 200))
     }
   }
 
