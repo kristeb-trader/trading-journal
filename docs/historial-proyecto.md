@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-01c | El Calendario sin el saludo: empieza con la curva y la meta del mes |
 | 2026-12-01b | El visor del día: sin el panel de arriba, el gráfico arriba y el análisis debajo |
 | 2026-12-01 | La foto del día, más panorámica: la ventana de NinjaTrader más ancha (la fecha sigue arriba) |
 | 2026-11-30f | La foto del día, versión 2: placas redondeadas, separadas del gráfico, con el borde 3D del banner del Journal |
@@ -114,6 +115,16 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-01c — El Calendario sin el saludo
+
+Kris: *«quiero quitar lo de Buenas tardes, Kris; Aún no hay operaciones este mes; lo de diciembre y días operados; lo de
+registrar sesión… para dar más espacio»*. Fuera el bloque entero del saludo de la portada (`js/portada.js`: el chip del
+mes con los días operados, el saludo, la frase del mes y el botón «Registrar sesión») y sus estilos en `css/cristal.css`.
+La portada empieza con la curva y la meta del mes (en el celular, con la meta). Registrar sigue a mano con el «+» de la
+barra del celular y con Sesión. **Verificado** con puppeteer, escritorio y celular: sin el saludo y sin errores.
 
 ---
 

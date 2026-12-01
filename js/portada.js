@@ -1,7 +1,7 @@
 // ── La portada del Calendario ───────────────────────────────────────────────
 // Rediseño «Cristal» (docs/disenos/2026-11-13-rediseno-cristal.md, §5). Ordena el Calendario como la maqueta y
 // le añade tres piezas, todas con las cifras que ya calcula Metrics (evento «metrics:pintado»): no recalcula nada.
-//   · Saludo con el mes en una frase, y arriba la curva del mes junto a la META DEL MES: cumplir las reglas
+//   · Arriba la curva del mes junto a la META DEL MES: cumplir las reglas
 //     (la disciplina del mes en un medidor; la meta es el 100 %).
 //   · «Lo que destaca»: mejor día, mejor setup, mejor franja, mejor día de la semana y el setup a vigilar.
 //   · «Esta semana»: una columna por día con su resultado.
@@ -15,13 +15,11 @@ const Portada = (() => {
 
   function montar() {
     const mio = $('calMio'), eq = $('calEquityChart')?.closest('.annual-table-card')
-    if (!mio || !eq || $('ptSaludo')) return
-    const sal = document.createElement('div')
-    sal.className = 'pt-saludo'; sal.id = 'ptSaludo'
-    sal.innerHTML = `<div><span class="pt-vivo"><i></i><span id="ptVivo"></span></span><h1 id="ptHola"></h1><p id="ptFrase"></p></div>
-      <span class="sp"></span><button type="button" class="pt-cta" data-mas><i class="ti ti-plus"></i>Registrar sesión</button>`
+    // Sin saludo desde el 01/12/2026 (Kris: «Buenas tardes», la frase del mes, el mes con los días operados y
+    // «Registrar sesión» fuera, para dar más espacio): la portada empieza con la curva y la meta.
+    if (!mio || !eq || $('ptTop')) return
     const top = document.createElement('div')
-    top.className = 'pt-top'
+    top.className = 'pt-top'; top.id = 'ptTop'
     const meta = document.createElement('section')
     meta.className = 'pt-card pt-meta'
     meta.innerHTML = `<div class="h"><div><h3>Meta del mes</h3><div class="s">Cumplir las reglas en cada entrada</div></div><span class="pt-chip"><i class="ti ti-flag"></i>Meta 100%</span></div>
@@ -34,7 +32,7 @@ const Portada = (() => {
         <circle cx="150" cy="150" r="11" fill="var(--text)"/><circle cx="150" cy="150" r="4" fill="var(--card)"/></svg></div>
       <div class="pt-gv"><b class="num" id="ptPct">—</b><small id="ptPctS"></small></div>
       <div class="pt-tiles" id="ptTiles"></div>`
-    mio.prepend(sal, top)
+    mio.prepend(top)
     top.append(eq, meta)
     const bajo = document.createElement('div')
     bajo.className = 'pt-bajo'
@@ -60,19 +58,10 @@ const Portada = (() => {
 
   function pintar({ trades, sesiones, netPnl, year, month, disciplina }) {
     montar()
-    if (!$('ptSaludo')) return
+    if (!$('ptTop')) return
     const setupDe = Object.fromEntries((sesiones || []).filter(s => s.setup).map(s => [s.sesion_date, s.setup]))
     const ops = [...trades].filter(t => t.trade_date).sort((a, b) => (a.trade_date + (a.entry_time || '')).localeCompare(b.trade_date + (b.entry_time || '')))
-    let racha = 0
-    for (let i = ops.length - 1; i >= 0 && (parseFloat(ops[i].profit) || 0) > 0; i--) racha++
     const setups = agrupa(ops, t => setupDe[t.trade_date])
-    // saludo
-    const h = new Date().getHours()
-    $('ptHola').textContent = `${h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'}, Kris`
-    const dias = new Set(ops.map(t => t.trade_date)).size
-    $('ptVivo').textContent = `${MESES[month - 1].charAt(0).toUpperCase() + MESES[month - 1].slice(1)} ${year} · ${dias} día${dias === 1 ? '' : 's'} operado${dias === 1 ? '' : 's'}`
-    $('ptFrase').textContent = !ops.length ? 'Aún no hay operaciones este mes.'
-      : `${racha ? `Llevas ${racha} target${racha > 1 ? 's' : ''} seguido${racha > 1 ? 's' : ''} y el` : 'El'} mes va ${fmtDinero(netPnl)}.${setups[0] ? ` Tu mejor setup: ${setups[0].k.toLowerCase()}.` : ''}`
     // meta del mes: la disciplina
     const p = disciplina.total ? disciplina.pct : null
     $('ptPct').textContent = p == null ? '—' : `${p}%`

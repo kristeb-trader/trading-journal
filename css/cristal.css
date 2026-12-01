@@ -292,14 +292,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 
 @keyframes brillo { to { background-position: -150% 0; } }
 
 /* ══ 5 · CALENDARIO: la portada (js/portada.js) ════════════════════════════ */
-.pt-saludo { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin: 2px 4px 18px; }
-.pt-saludo h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1; color: var(--text); }
-.pt-saludo p { color: var(--text2); margin-top: 6px; font-weight: 500; }
-.pt-saludo .sp { flex: 1; }
-.pt-vivo { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 12px; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-size: 0.72rem; font-weight: 800; margin-bottom: 10px; }
-.pt-vivo i { width: 7px; height: 7px; border-radius: 50%; background: #1aa373; animation: isla-late 2s infinite; }
-.pt-cta { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-weight: 800; box-shadow: 0 12px 26px -12px rgba(0,0,0,0.8); transition: transform 0.3s var(--rebote); }
-.pt-cta:hover { transform: translateY(-2px); }
 .pt-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
 .pt-top > .card, .pt-top > .annual-table-card { margin: 0 !important; }
 .pt-card { border-radius: var(--r-card); border: 1px solid var(--edge); background: var(--card); box-shadow: inset 0 1px 0 var(--hi), var(--sombra-card); padding: 20px 22px; position: relative; overflow: hidden; }
@@ -335,8 +327,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 
 .pos { color: var(--accent-txt); } .neg { color: var(--red-txt); }
 @media (max-width: 1100px) { .pt-top, .pt-bajo { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 768px) {
-  .pt-saludo h1 { font-size: 1.4rem; }
-  .pt-saludo .pt-cta { display: none; }
   .pt-card { padding: 14px; border-radius: 18px; }
   .pt-gauge { max-width: 200px; }
   .pt-gv b { font-size: 1.8rem; }
@@ -344,12 +334,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 
   .pt-de { padding: 8px 10px; grid-template-columns: 32px minmax(0, 1fr) auto; }
   .pt-de .ic { width: 32px; height: 32px; }
   /* El orden en el celular (17/11, Kris): 1 la meta del mes · 2 el calendario · 3 las tarjetas de cifras ·
-     4 la curva, igual que la de Análisis. Lo que no nombró conserva su sitio: el saludo arriba, y «Lo que destaca»,
+     4 la curva, igual que la de Análisis. Lo que no nombró conserva su sitio: «Lo que destaca»,
      «Esta semana» y el desglose al final. */
   #calMio { display: flex; flex-direction: column; }
   #calMio .pt-top { display: contents; }
   #calMio > * { margin-top: 0 !important; margin-bottom: 0; }
-  #calMio .pt-saludo  { order: 0; margin-bottom: 14px; }
   #calMio .pt-meta    { order: 1; margin-bottom: 14px; }
   #calMio .calendar-legend { order: 2; margin-bottom: 10px; }
   #calMio .calendar-grid   { order: 3; margin-bottom: 14px; }
