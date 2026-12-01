@@ -124,6 +124,13 @@
 
 ---
 
+## Checkpoint 2026-12-01b — La publicación del Journal se reintenta sola
+
+`deploy-pages` falló 4 veces el 01/12 justo después de subir la web («No artifacts named "github-pages"» / «Fetching
+artifact metadata failed»), con GitHub en verde: 79bb7ca necesitó 3 intentos, f61c7aa 2, y 672f476 (la barra del celular)
+se quedó sin publicar. `.github/workflows/publicar-journal.yml` ahora reintenta el despliegue dos veces (45 s y 90 s
+después); solo sale en rojo si fallan las tres. Este mismo push publica la barra que había quedado fuera.
+
 ## Checkpoint 2026-12-01 — La barra del celular: el Calendario en el centro
 
 Kris no usaba el «+» central (registrar la sesión) y lo que más abre es el Calendario. La barra pasa a **todo el ancho**,
