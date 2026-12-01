@@ -11,6 +11,8 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-01g | Disciplina en dos subpantallas, Dentro y Fuera de las reglas, y el visor que recorre solo las gráficas de una |
+| 2026-12-01f | Una discusión cerrada a tu favor cuenta como ✓, en vez de borrar el día (D-059) |
 | 2026-12-01e | El visor en el celular se amplía con los dedos (pellizco o dos toques) y ampliado llena la pantalla; el computador, igual |
 | 2026-12-01d | Una discusión cerrada o abierta se ve al momento en el Calendario y en Análisis; la del 1/12, cerrada a favor de Kris |
 | 2026-12-01c | El Calendario sin el saludo: empieza con la curva y la meta del mes |
@@ -25,7 +27,6 @@
 | 2026-11-30 | Portal: la bitácora se filtra por periodo (mes, trimestre, año o rango), y las tarjetas y la curva salen de ese periodo |
 | 2026-11-25b | La foto del día con sus placas: el gráfico tal cual, el día y la entrada arriba, el resultado abajo (D-058) |
 | 2026-11-25 | Telegram: el setup llega con la foto de la operación, Continuación o Reingreso (la dirección sale sola), y menos mensajes |
-| 2026-12-01 | Una discusión cerrada a tu favor cuenta como ✓, en vez de borrar el día (D-059) |
 | 2026-11-18h | Las etiquetas de Disciplina con las palabras de Kris, y «Corregir la causa» en el visor |
 | 2026-11-18g | El Coach valida como el análisis del 05/11: qué setup operaste de verdad, su regla paso a paso con la vela, y la causa |
 | 2026-11-18f | Un día sin operar también se juzga: ✓ si el plan no daba nada, ✗ si daba un setup que no tomaste (D-057) |
@@ -118,6 +119,46 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-01g — Disciplina en dos subpantallas (opción A)
+
+**Lo que pasó.** Kris quería la pantalla dividida entre los días que cumplen y los que no, «muy futurista, moderna,
+elegante». Dos bocetos con sus datos de noviembre; eligió la **A** (un interruptor entre las dos) y pidió poder ver solo las
+gráficas de los días que incumplió y avanzar y retroceder entre ellas.
+
+**Lo que se hizo** (`renderPlan` de `disciplina.js`, estilos `.dc-*` en `cristal.css`):
+- **Arriba, el anillo** con el % (verde lo cumplido, rojo lo roto; se llena al abrir) y tres cifras: racha (con sus barras),
+  en discusión y tus últimos 10.
+- **El interruptor de cristal** «✓ Dentro de las reglas N · ✗ Fuera de las reglas M»: el brillo se desliza al otro lado;
+  recuerda el último (`disciplina.lado`); en el celular, deslizar el dedo cambia de subpantalla.
+- **Fuera:** la fuga del mes y una tarjeta por día (la causa en rojo, la frase, el setup y la hora). **Dentro:** igual en
+  verde, en «Ok» y «Nada válido», con «a tu favor» en los días de discusión ganada.
+- **«▶ Ver las N gráficas»** y cada tarjeta abren el **visor recorriendo solo los días de esa subpantalla** (◀ ▶);
+  `abrirDia(fecha, lista, titulo)`. La tira del mes de abajo marca los días de la subpantalla y abre el recorrido completo.
+- Las tarjetas entran escalonadas con `movimiento.js` (`.dc-card`, `.dc-kpi`) y el % cuenta (`.dc-pct`); con «reducir
+  movimiento», todo quieto y el anillo ya lleno. Las cifras y los cuadritos de antes salen.
+
+**Verificado en el preview** (copia local, noviembre hasta el 18): Fuera 4 (05, 09, 10, 17) y Dentro 8; «Ver las 4
+gráficas» → el visor con esos 4, ▶ 05 → 09 → 10 → 17 y ◀ de vuelta; Dentro: Ok 7 + Nada válido 1; 375 px sin
+desbordar; consola limpia. **No probado:** el deslizar del dedo (necesita un celular de verdad).
+
+---
+
+## Checkpoint 2026-12-01f — Una discusión cerrada a tu favor cuenta como ✓ (D-059)
+
+**Lo que pasó.** Kris preguntó qué era «discusión cerrada a tu favor»: el 01/12 no operó, el motor decía «setup válido no
+tomado», él escribió «corrida no fluida para operar» y la cerró a su favor; el día desaparecía del cálculo. Kris: que cuente
+como ✓.
+
+**Lo que se hizo.** `juicioDia` (`db.js`): con la discusión en `plan`, el día sigue siendo `anulado` (nada del motor), pero sus
+ops pasan a ✓ (`aFavor`, con la nota) y `resumenDisciplina` lo suma. Disciplina: cuadrito verde «Ok» / «Nada válido»; el
+visor: «Disciplina · Ok — Cerraste la discusión a tu favor: cuenta como ✓», sin nada del motor.
+
+**Verificado.** Con los datos reales (`db.js` en Node): octubre 12/22 (sin discusiones); **noviembre 13/18 = 72 %** (antes
+11/16): el 11 y el 12, ✓ a favor; **diciembre 1/1** (el 01/12). Preview: el 11 y el 12 en verde «Ok» y el visor del 11;
+consola limpia.
 
 ---
 
@@ -427,22 +468,6 @@ guarda sin la clave interna `_dir`; el análisis → «✅ Guardado»; sin foto,
 repite. `FotoChaumer.cs` compila. Instalado el mismo día (con el checkpoint 2026-11-25b): la foto final ya llegó a Telegram
 como archivo (12:05:38). **Sin probar en real:** la pregunta del setup con la foto tras una operación (la de hoy cerró a las
 9:43, antes del despliegue de las 10:09); la primera operación del 26/11 lo confirma.
-
----
-
-## Checkpoint 2026-12-01 — Una discusión cerrada a tu favor cuenta como ✓ (D-059)
-
-**Lo que pasó.** Kris preguntó qué era «discusión cerrada a tu favor»: el 01/12 no operó, el motor decía «setup válido no
-tomado», él escribió «corrida no fluida para operar» y la cerró a su favor; el día desaparecía del cálculo. Kris: que cuente
-como ✓.
-
-**Lo que se hizo.** `juicioDia` (`db.js`): con la discusión en `plan`, el día sigue siendo `anulado` (nada del motor), pero sus
-ops pasan a ✓ (`aFavor`, con la nota) y `resumenDisciplina` lo suma. Disciplina: cuadrito verde «Ok» / «Nada válido»; el
-visor: «Disciplina · Ok — Cerraste la discusión a tu favor: cuenta como ✓», sin nada del motor.
-
-**Verificado.** Con los datos reales (`db.js` en Node): octubre 12/22 (sin discusiones); **noviembre 13/18 = 72 %** (antes
-11/16): el 11 y el 12, ✓ a favor; **diciembre 1/1** (el 01/12). Preview: el 11 y el 12 en verde «Ok» y el visor del 11;
-consola limpia.
 
 ---
 
