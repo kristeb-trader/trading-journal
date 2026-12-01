@@ -643,7 +643,7 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
   }
 </style>
 
-<script is:inline define:vars={{ API: api, VACIO: vacio, ABRIR_MES_ACTUAL: abrirMesActual }}>
+<script is:inline define:vars={{ API: api, VACIO: vacio, ABRIR_MES_ACTUAL: abrirMesActual, CON_SALDO: conSaldo }}>
   (function () {
     var raiz = document.querySelector('.bt');
     if (!raiz) return;
@@ -817,7 +817,11 @@ const { titulo, api, conSaldo = false, exportar, vacio, abrirMesActual = false }
       orden.forEach(function (j) {
         var ops = (j.operaciones || []).filter(pasaElFiltro);
         var suma = ops.reduce(function (t, o) { return t + Number(o.pnl); }, 0);
-        if (l && l.desde && j.fecha < l.desde) { saldo += suma; return; }
+        // Sin saldo (la operativa diaria), lo de antes no se arrastra: la
+        // curva del periodo empieza en 0 y acaba en el P&L de su tarjeta
+        // (30/11/2026; arrastrado, noviembre acababa en −177,56 con +186,12
+        // en la tarjeta).
+        if (l && l.desde && j.fecha < l.desde) { if (CON_SALDO) saldo += suma; return; }
         if (l && l.hasta && j.fecha > l.hasta) return;
         if (filtro && !ops.length) return;
         if (pasos.inicio === undefined) pasos.inicio = saldo;

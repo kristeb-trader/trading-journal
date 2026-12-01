@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-11-30e | Portal: en Operativa diaria, la curva de un periodo empieza en 0 y acaba en el P&L de su tarjeta |
 | 2026-11-30d | Portal: la curva escribe el valor final (en su pastilla) y los dos picos, el más alto y el más bajo |
 | 2026-11-30c | Portal: la curva de capital, verde por encima y roja por debajo, suave e interactiva; el setup, sin el punto |
 | 2026-11-30b | Las placas de borde a borde, y su letra y tamaños en las propiedades de Foto Chaumer |
@@ -112,6 +113,21 @@
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
 
 ---
+
+## Checkpoint 2026-11-30e — La curva de Operativa, desde 0 en cada periodo
+
+**Lo que pasó.** Kris vio el pico de 87,52 y el final de −177,56 junto a un P&L de noviembre de +186,12 y no le
+cuadraba. Eran dos cosas: la curva de «Todo» acumula desde el 21/10 (octubre −363,68 + noviembre +186,12 = −177,56),
+y, con «Mes → Noviembre», la curva arrastraba lo de octubre (empezaba en −363,68 y acababa en −177,56) mientras la
+tarjeta decía +186,12. En Backtesting arrastrar es lo correcto (la curva es el saldo de la cuenta); en Operativa, sin
+saldo, no.
+
+**Lo que se hizo** (`Bitacora.astro`): sin saldo (`conSaldo` falso, Operativa diaria), con un periodo la curva empieza
+en 0 y lo anterior no se suma. Backtesting, igual que antes.
+
+**Verificado.** Con los datos publicados: Operativa noviembre 0 → +186,12 (tarjeta +$186,12; picos 451,20 y −533,08),
+octubre 0 → −363,68 (tarjeta −$363,68), «Todo» sin cambios (−177,56); Backtesting marzo sin cambios (4.252,14 →
+4.285,28). Consola sin errores; `npm run verificar` sin fallos.
 
 ## Checkpoint 2026-11-30d — La curva escribe el final y los dos picos
 
