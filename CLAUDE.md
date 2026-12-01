@@ -34,6 +34,8 @@ Lo que no se toca sin aprobación explícita. Una línea cada una; el porqué, e
 - **Sesión Operativa** — nada interactivo dentro de `#sessionFieldset` en modo lectura; los trades
   del día no se filtran por cuenta principal. `.claude/rules/sesion.md`.
 - **Navegación: 4 botones** (Calendario, Análisis, Sesión, Otros; máximo 6: el 7º recorta las etiquetas en móvil).
+  **En el celular, desde el 01/12/2026:** barra a todo el ancho con el Calendario en el centro; Análisis y Disciplina
+  a la izquierda, Comparador y Otros a la derecha; Sesión, en la hoja de Otros (`js/marco.js`, `montarDock`).
   Disciplina y Apex viven en Otros desde el 10/11/2026, y el Comparador (los 4 calendarios) desde el 12/11: el
   Calendario es solo el mío. Una sección nueva va
   a `Otros.ITEMS` **y** a `Nav.PADRE` (sin la segunda, la barra se queda apagada).

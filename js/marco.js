@@ -3,7 +3,8 @@
 // navega por dentro (Nav.go sigue mandando):
 //   · Escritorio: barra lateral con TODAS las pantallas por grupos (salen de Otros.ITEMS: una sección nueva
 //     aparece sola), plegable a iconos, con la opción activa en una píldora que se desliza.
-//   · Celular: barra de cristal con muesca y botón central «+» (registrar la sesión); «Otros» es una hoja.
+//   · Celular: barra de cristal a todo el ancho, con muesca y el Calendario en el centro (01/12/2026, Kris: el «+»
+//     no lo usaba); a los lados Análisis, Disciplina, Comparador y Otros. «Otros» es una hoja, y Sesión vive ahí.
 //   · Tema claro / oscuro (el oscuro, por defecto), con un círculo que se abre desde el botón.
 //   · Buscador (Ctrl K o la lupa): pantallas, días, setups, errores y observaciones.
 //   · La isla: al bajar por una pantalla, lo esencial arriba; al tocarla, el estado de hoy en vivo.
@@ -70,31 +71,48 @@ const Marco = (() => {
     cal: '<rect class="f" x="3.5" y="5" width="17" height="15.5" rx="4.5"/><rect x="3.5" y="5" width="17" height="15.5" rx="4.5"/><path d="M8 3v4M16 3v4M3.5 10.2h17"/><circle class="p" cx="8.3" cy="14.8" r="1.15"/><circle class="p" cx="12" cy="14.8" r="1.15"/><circle class="p" cx="15.7" cy="14.8" r="1.15"/>',
     ana: '<path class="f" d="M3.5 20v-5.5l5.5-5 4 3.2 7.5-7.2V20z"/><path d="M3.5 14.5l5.5-5 4 3.2 7.5-7.2"/><path d="M16 5.5h4.5V10"/><path d="M3.5 20h17"/>',
     ses: '<path class="f" d="M5 6.5A3 3 0 0 1 8 3.5h8a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M5 6.5A3 3 0 0 1 8 3.5h8a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M9 8.5h6M9 12h6M9 15.5h3"/>',
+    dis: '<path class="f" d="M6 5.5h12A1.5 1.5 0 0 1 19.5 7v12a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19V7A1.5 1.5 0 0 1 6 5.5z"/><path d="M6 5.5h12A1.5 1.5 0 0 1 19.5 7v12a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19V7A1.5 1.5 0 0 1 6 5.5z"/><rect x="8.5" y="3" width="7" height="4" rx="1.5"/><path d="M8.5 13.5l2.5 2.5 4.5-4.5"/>',
+    cmp: '<rect class="f" x="3.5" y="4" width="7.5" height="16" rx="2.5"/><rect x="3.5" y="4" width="7.5" height="16" rx="2.5"/><rect x="13" y="4" width="7.5" height="16" rx="2.5"/><path d="M3.5 9h7.5M13 9h7.5"/>',
     otr: '<rect class="f" x="3.8" y="3.8" width="7" height="7" rx="2.4"/><rect x="3.8" y="3.8" width="7" height="7" rx="2.4"/><rect x="13.2" y="3.8" width="7" height="7" rx="2.4"/><rect x="3.8" y="13.2" width="7" height="7" rx="2.4"/><circle cx="16.7" cy="16.7" r="3.5"/>',
   }
   const svg = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`
-  const FORMA = 'M32,0 H108 C126,0 131,9 137,19 C145,34 157,41 172,41 C187,41 199,34 207,19 C213,9 218,0 236,0 H312 A32,32 0 0 1 312,64 H32 A32,32 0 0 1 32,0 Z'
+  // La forma de la barra: todo el ancho, esquinas de arriba redondeadas y la muesca centrada para el Calendario.
+  // Se recalcula con el ancho de la pantalla (al montar y al girar el celular).
+  function forma(w, h) {
+    const c = w / 2, r = 22, n = (x, y) => `${(c + x).toFixed(1)},${y}`
+    return `M0,${r} A${r},${r} 0 0 1 ${r},0 H${(c - 64).toFixed(1)} C${n(-46, 0)} ${n(-41, 9)} ${n(-35, 19)} C${n(-27, 34)} ${n(-15, 41)} ${n(0, 41)} `
+      + `C${n(15, 41)} ${n(27, 34)} ${n(35, 19)} C${n(41, 9)} ${n(46, 0)} ${n(64, 0)} H${w - r} A${r},${r} 0 0 1 ${w},${r} V${h} H0 Z`
+  }
+  function ajustarForma() {
+    const d = $('dock'); if (!d || !d.offsetWidth) return
+    const p = forma(d.offsetWidth, d.offsetHeight)
+    d.querySelector('.dk-bg').style.clipPath = `path('${p}')`
+    const s = d.querySelector('.dk-borde'); s.setAttribute('viewBox', `0 0 ${d.offsetWidth} ${d.offsetHeight}`); s.querySelector('path').setAttribute('d', p)
+  }
   function montarDock() {
     const d = document.createElement('nav')
     d.className = 'dock'; d.id = 'dock'; d.setAttribute('aria-label', 'Navegación')
-    d.innerHTML = `<span class="dk-som"></span><span class="dk-bg"><i class="dk-luz" id="dkLuz"></i></span>
-      <svg class="dk-borde" viewBox="0 0 344 64" aria-hidden="true"><path d="${FORMA}"/></svg>
-      <button type="button" class="dk-mas" data-mas aria-label="Registrar la sesión de hoy"><i class="ti ti-plus"></i></button>
-      <button type="button" class="dk" data-go="calendar" aria-label="Calendario">${svg('cal')}</button>
+    d.innerHTML = `<span class="dk-bg"><i class="dk-luz" id="dkLuz"></i></span>
+      <svg class="dk-borde" aria-hidden="true"><path/></svg>
+      <button type="button" class="dk-mas dk-cen" data-go="calendar" aria-label="Calendario"><i class="ti ti-calendar-month"></i></button>
       <button type="button" class="dk" data-go="analysis" aria-label="Análisis">${svg('ana')}</button>
+      <button type="button" class="dk" data-go="disciplina" aria-label="Disciplina">${svg('dis')}</button>
       <span></span>
-      <button type="button" class="dk" data-go="register" aria-label="Sesión">${svg('ses')}</button>
+      <button type="button" class="dk" data-go="comparar" aria-label="Comparador">${svg('cmp')}</button>
       <button type="button" class="dk" data-hoja aria-label="Otros">${svg('otr')}</button>
       <span class="dk-ind" id="dkInd"></span>`
     const velo = document.createElement('div'); velo.className = 'hoja-velo'; velo.id = 'hojaVelo'
     const hoja = document.createElement('div'); hoja.className = 'hoja'; hoja.id = 'hoja'
     const COL = { accent: 'var(--accent-txt)', warning: 'var(--warning-txt)', violet: 'var(--violet-txt)', blue: 'var(--blue-txt)', red: 'var(--red-txt)', '': 'var(--text2)' }
     const g = grupos(); delete g.Operativa
+    // Sesión dejó la barra (01/12/2026): se llega desde aquí, la primera de Seguimiento
+    g.Seguimiento = [PRINCIPALES.find(p => p.id === 'register'), ...(g.Seguimiento || [])]
     hoja.innerHTML = '<div class="asa"></div><h3>Otros</h3>' + Object.entries(g).map(([nom, its]) =>
       `<div class="hoja-grupo">${nom.toUpperCase()}</div><div class="hoja-gr">${its.map(it =>
         `<button type="button" data-go="${it.id}" style="--c:${COL[it.color || '']}"><i class="ti ${it.icon}"></i>${esc(it.name.replace('Fechas Especiales', 'Fechas'))}</button>`).join('')}</div>`).join('') +
       `<div class="hoja-acc"><button type="button" data-buscar><i class="ti ti-search"></i>Buscar</button><button type="button" class="g" data-tema><i class="ti ${tema() === 'claro' ? 'ti-moon' : 'ti-sun'} tema-ico"></i>Tema</button></div>`
     document.body.append(d, velo, hoja)
+    ajustarForma()
     // la hoja se cierra arrastrándola hacia abajo
     let y0 = null
     hoja.addEventListener('touchstart', e => { if (hoja.scrollTop <= 0) { y0 = e.touches[0].clientY; hoja.style.transition = 'none' } }, { passive: true })
@@ -106,15 +124,13 @@ const Marco = (() => {
       if (dy > 70) cerrarHoja()
     })
     velo.addEventListener('click', cerrarHoja)
-    // al tocar: onda y vibración; al bajar por la pantalla la barra se recoge un poco
+    // al tocar: onda y vibración; la barra se queda quieta: va pegada abajo (01/12/2026)
     d.addEventListener('pointerdown', e => {
       const b = e.target.closest('.dk, .dk-mas'); if (!b) return
       vibra()
       const o = document.createElement('span'); o.className = 'onda'; b.appendChild(o)
       o.addEventListener('animationend', () => o.remove())
     })
-    let yAnt = 0
-    addEventListener('scroll', () => { const y = scrollY; d.classList.toggle('baja', y > yAnt && y > 140); yAnt = y }, { passive: true })
   }
   const abrirHoja = () => { $('hoja').classList.add('ab'); $('hojaVelo').classList.add('ab') }
   const cerrarHoja = () => { $('hoja')?.classList.remove('ab'); $('hojaVelo')?.classList.remove('ab') }
@@ -130,8 +146,11 @@ const Marco = (() => {
       if (b) { pil.style.transform = `translateY(${b.offsetTop}px)`; pil.style.height = `${b.offsetHeight}px`; pil.style.opacity = '1' }
       else pil.style.opacity = '0'
     }
-    document.querySelectorAll('#dock .dk').forEach(d => d.classList.toggle('on', d.dataset.hoja != null ? (padre === 'otros' || act === 'otros') : d.dataset.go === act))
-    const d = document.querySelector('#dock .dk.on'), k = $('dock')
+    // Una pantalla con botón propio en la barra lo enciende a él; las demás de Otros encienden «Otros»
+    const propio = !!document.querySelector(`#dock [data-go="${act}"]`)
+    document.querySelectorAll('#dock .dk, #dock .dk-cen').forEach(d => d.classList.toggle('on', d.dataset.hoja != null ? (!propio && (padre === 'otros' || act === 'otros')) : d.dataset.go === act))
+    const d = document.querySelector('#dock .dk.on, #dock .dk-cen.on'), k = $('dock')
+    $('dkInd') && $('dkInd').classList.toggle('oculto', !d || d.classList.contains('dk-cen'))
     if (d && k) {
       const c = d.offsetLeft + d.offsetWidth / 2
       $('dkInd').style.transform = `translateX(${c - 9}px)`
@@ -330,7 +349,7 @@ const Marco = (() => {
       if (e.target.closest('[data-buscar]')) { abrirPal(); return }
       const t = e.target.closest('[data-tema]'); if (t) { ponerTema(tema() === 'claro' ? 'oscuro' : 'claro', t) }
     })
-    addEventListener('resize', () => marcar())
+    addEventListener('resize', () => { ajustarForma(); marcar() })
     // el texto de la isla sigue al contexto de cada pantalla (mes, período…)
     const sc = $('sectionContext')
     if (sc) new MutationObserver(() => { $('islaT').textContent = textoIsla() }).observe(sc, { childList: true, characterData: true, subtree: true })

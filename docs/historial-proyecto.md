@@ -124,6 +124,18 @@
 
 ---
 
+## Checkpoint 2026-12-01 — La barra del celular: el Calendario en el centro
+
+Kris no usaba el «+» central (registrar la sesión) y lo que más abre es el Calendario. La barra pasa a **todo el ancho**,
+pegada abajo, con la muesca y el botón redondo del centro para el **Calendario**; a la izquierda Análisis y Disciplina,
+a la derecha Comparador y Otros. **Sesión** se abre desde la hoja de Otros (la primera de Seguimiento) y desde el buscador.
+
+- `js/marco.js`: la forma de la barra se calcula con el ancho de la pantalla (`forma`/`ajustarForma`, también al girar);
+  una pantalla con botón propio lo enciende a él y no a «Otros»; fuera el recoger la barra al bajar. `css/cristal.css`:
+  la barra a todo el ancho. `sw.js` → caché nueva.
+- Verificado a 390 y 360 px en la copia local: barra de borde a borde, 0 px abajo; cada botón abre su pantalla y se
+  enciende (Apex enciende Otros); Sesión se abre desde la hoja; 0 errores.
+
 ## Checkpoint 2026-12-01i — Fuera «Dónde ganas y dónde no»
 
 **Lo que pasó.** Kris no miraba las tres tarjetas del final de Análisis (por setup, por franja horaria y por día de la
