@@ -24,11 +24,15 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SUPABASE = 'https://jothoslozctflfrnysrx.supabase.co/rest/v1/';
 // Las placas van de borde a borde, redondeadas y separadas del gráfico por una franja negra (30/11/2026); debajo, el
 // sitio del resplandor de la de abajo.
-const PLACA_ARRIBA = 112, PLACA_ABAJO = 112, HUECO = 14, PIE = 22;
+const PLACA_ARRIBA = 112, PLACA_ABAJO = 100, HUECO = 14, PIE = 22;
 
 // El estilo, desde las propiedades de FotoChaumer (30/11/2026): «--estilo "fuente=Manrope;fecha=36;…"». Lo que no venga,
 // por defecto. La letra puede ser de Google Fonts o una instalada en Windows.
-const ESTILO_DEF = { fuente: 'Manrope', fecha: 36, entry: 42, cifras: 40, etiquetas: 17, esquinas: 0 };
+// Las cifras y las etiquetas, las del banner del visor del Journal a la escala de la foto (30/11/2026, medidas en el
+// Journal a 1440 px: etiqueta 8,96 px, cifra 18,2, setup 14, píldora 11,48, sobre un banner de 1413 × 60; la foto, ×1,63).
+const ESTILO_DEF = { fuente: 'Manrope', fecha: 36, entry: 42, cifras: 30, etiquetas: 15, esquinas: 0 };
+// Los valores por defecto de antes que NinjaTrader guardó en las propiedades (40 y 17) valen «los del diseño».
+const VIEJOS = { cifras: 40, etiquetas: 17 };
 const estiloDe = txt => {
   const e = { ...ESTILO_DEF };
   for (const par of String(txt || '').split(';')) {
@@ -36,6 +40,7 @@ const estiloDe = txt => {
     if (!(k in e) || !v) continue;
     e[k] = k === 'fuente' ? v.replace(/[^\p{L}\p{N} \-]/gu, '') : Math.max(0, Math.min(200, Number(v) || e[k]));
   }
+  for (const k in VIEJOS) if (e[k] === VIEJOS[k]) e[k] = ESTILO_DEF[k];
   return e;
 };
 
@@ -97,7 +102,7 @@ if (trades.length) {
   D.motivo = s.setup_valido_no_tomado ? 'Setup válido no tomado' : ((s.motivo_no_opero || '').trim() || '—');
 }
 const E = estiloDe(arg('estilo'));
-const DISENO = 2;   // sube al cambiar el diseño: la foto de hoy se rehace sola (las de días ya hechos, no)
+const DISENO = 3;   // sube al cambiar el diseño: la foto de hoy se rehace sola (las de días ya hechos, no)
 // La huella lleva también el estilo: cambiar la letra en NinjaTrader vuelve a armar la foto del día.
 const firma = crypto.createHash('sha1').update(JSON.stringify({ D, E, v: DISENO })).digest('hex').slice(0, 16);
 const registrada = !!s.registrada_at;
@@ -155,15 +160,15 @@ const html = `<!doctype html><meta charset="utf-8">
   .entry .v.no { font-size: ${Math.round(E.entry * .62)}px; color: #8A9C95; letter-spacing: .1em; text-shadow: none; }
   .graf { position: absolute; left: 0; top: ${PLACA_ARRIBA + HUECO}px; width: ${W}px; height: ${H}px; border-radius: ${RG}px; }
   /* abajo: el .mh-box del Journal, de lo claro a la sombra */
-  .abajo { top: ${PLACA_ARRIBA + HUECO + H + HUECO}px; height: ${PLACA_ABAJO}px; padding: 20px 14px;
+  .abajo { top: ${PLACA_ARRIBA + HUECO + H + HUECO}px; height: ${PLACA_ABAJO}px; padding: 19px 13px;
            background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(0,0,0,.16) 100%), #0E1110; }
-  .abajo .c { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 0; line-height: 1.1; }
+  .abajo .c { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6.5px; min-width: 0; line-height: 1.1; }
   .abajo .c + .c { border-left: 1.7px solid rgba(255,255,255,.07); }
   .abajo .c.setup { flex: 1.7 1 0; } .abajo .c.ancho { flex: 5.7 1 0; }
   .val { font-size: ${E.cifras}px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 3.4px 0 rgba(0,0,0,.5); }
   .val.chica { font-size: ${Math.round(E.cifras * .77)}px; font-weight: 600; }
   .tono { color: ${TONO.txt}; }
-  .pill { padding: 7px 20px; border-radius: 10px; font-size: ${Math.round(E.cifras * .63)}px; font-weight: 700; white-space: nowrap;
+  .pill { padding: 6.5px 19.5px; border-radius: 10px; font-size: ${Math.round(E.cifras * .63)}px; font-weight: 700; white-space: nowrap;
           background: rgba(${TONO.rgb},${D.tono === 'nada' ? .07 : .15}); color: ${TONO.txt}; }
 </style>
 <body>

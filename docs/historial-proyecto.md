@@ -131,7 +131,16 @@ que ya tienen `.placas` (25/11–30/11 hasta hoy) no se tocan. NinjaTrader no se
 repositorio.
 
 **Verificado.** Compuesta en local con el estilo que manda NinjaTrader (36/42/40/17/0): 30/11 (sin operación, gris) y
-25/11 (target, verde), 2309/2339 × 1666, iguales a los bocetos aprobados.
+25/11 (target, verde), 2309/2339 × 1666, iguales a los bocetos aprobados. NinjaTrader rehízo la de hoy a las 20:38
+(`sesiones.imagen_url` nueva, `imagen_placas` true).
+
+**Versión 3, el mismo día: la letra del banner, medida.** Kris pidió la placa de abajo con la letra y el tamaño de las
+tarjetas de antes del 25/11. Medido en el Journal a 1440 px (la raíz es de 14 px, no de 16): Manrope; etiqueta 8,96 px
+(700, 0,09em), cifra 18,2 (700), setup 14 (600), píldora 11,48 (700), en un banner de 1413 × 60. A la escala de la foto
+(×1,63): etiqueta 15, cifra 30, setup 23, píldora 19, y la placa de 100 px (la foto, 2309 × 1654). Las propiedades
+«Cifras» 40 y «Etiquetas» 17 que NinjaTrader guardó (los valores por defecto de antes) se leen como «los del diseño».
+El 25/11 se rehízo con el diseño nuevo, a petición de Kris: antes se le quitaron a su `-grafico.png` las franjas negras de
+los lados (se capturó antes de `SinMarco`; el original, guardado aparte), y se borró su `.placas`.
 
 ---
 
