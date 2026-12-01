@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-11-30b | Las placas de borde a borde, y su letra y tamaños en las propiedades de Foto Chaumer |
 | 2026-11-30 | El portal publica la captura limpia; el Journal, la foto con placas |
 | 2026-11-30 | Portal: la bitácora se filtra por periodo (mes, trimestre, año o rango), y las tarjetas y la curva salen de ese periodo |
 | 2026-11-25b | La foto del día con sus placas: el gráfico tal cual, el día y la entrada arriba, el resultado abajo (D-058) |
@@ -107,6 +108,26 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-11-30b — Las placas de borde a borde, y su estilo en NinjaTrader
+
+**Lo que pasó.** Kris pidió la fecha un poco más pequeña y poder elegir él mismo el tamaño y el tipo de letra, sin pedirlo
+en el chat; y que las placas tengan los mismos bordes que la imagen: el gráfico de NinjaTrader sobresalía de ellas.
+
+**Lo que se hizo.**
+- **`scripts/foto/componer.mjs`:** las placas van de borde a borde y pegadas al gráfico (arriba 120 px, abajo 112): la
+  imagen pasa de 2339 × 1712 a **2339 × 1624**. `--estilo "fuente=…;fecha=…;entry=…;cifras=…;etiquetas=…;esquinas=…"`
+  (por defecto Manrope, 36, 42, 40, 17 y 0: la fecha baja de 44 a 36); la letra, de Google Fonts o instalada. El estilo
+  entra en la huella.
+- **`NinjaTrader/FotoChaumer.cs`:** el grupo **Placas** en sus propiedades (tipo de letra, tamaño de la fecha, de la hora
+  de entrada, de las cifras, de las etiquetas, redondeo de las esquinas). Cambiar uno rehace la foto de hoy.
+
+**Verificado.** El 30/11 compuesto con el estilo nuevo: placas a ras del gráfico y fecha más pequeña. La huella cambia con
+el estilo y no sin él (por defecto, igual). `FotoChaumer.cs` compila.
+
+**Pendiente.** Kris: copiar `FotoChaumer.cs` y F5; la foto del 30/11 se vuelve a armar sola con el estilo nuevo.
 
 ---
 

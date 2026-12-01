@@ -2,6 +2,7 @@
 //
 //   node scripts/foto/componer.mjs --fecha 2026-11-25 --grafico <png del gráfico> --salida <png final>
 //   node scripts/foto/componer.mjs --fecha 2026-11-25 --firma      (solo los datos: ¿registrado? y su huella)
+//   … --estilo "fuente=Manrope;fecha=36;entry=42;cifras=40;etiquetas=17;esquinas=0"   (las propiedades de FotoChaumer)
 //
 // Arriba, la placa con el día («MIÉRCOLES, 25 DE NOVIEMBRE, 2026») y la entrada en su recuadro; en el medio, el gráfico
 // de 1 minuto TAL CUAL, píxel a píxel y sin bordes; abajo, la placa con Resultado · Puntos · Contratos · P&L · Setup
@@ -19,7 +20,21 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SUPABASE = 'https://jothoslozctflfrnysrx.supabase.co/rest/v1/';
-const PLACA_ARRIBA = 160, PLACA_ABAJO = 160;   // lo que añaden las placas al alto del gráfico
+// Las placas van de borde a borde, pegadas al gráfico (30/11/2026): la imagen entera, con los mismos bordes.
+const PLACA_ARRIBA = 120, PLACA_ABAJO = 112;   // lo que añaden las placas al alto del gráfico
+
+// El estilo, desde las propiedades de FotoChaumer (30/11/2026): «--estilo "fuente=Manrope;fecha=36;…"». Lo que no venga,
+// por defecto. La letra puede ser de Google Fonts o una instalada en Windows.
+const ESTILO_DEF = { fuente: 'Manrope', fecha: 36, entry: 42, cifras: 40, etiquetas: 17, esquinas: 0 };
+const estiloDe = txt => {
+  const e = { ...ESTILO_DEF };
+  for (const par of String(txt || '').split(';')) {
+    const [k, v] = par.split('=').map(x => (x || '').trim());
+    if (!(k in e) || !v) continue;
+    e[k] = k === 'fuente' ? v.replace(/[^\p{L}\p{N} \-]/gu, '') : Math.max(0, Math.min(200, Number(v) || e[k]));
+  }
+  return e;
+};
 
 const arg = n => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : null; };
 const salir = (o, code = 0) => { console.log(JSON.stringify(o)); process.exit(code); };
@@ -78,7 +93,9 @@ if (trades.length) {
   D.res = 'SIN OPERACIÓN';
   D.motivo = s.setup_valido_no_tomado ? 'Setup válido no tomado' : ((s.motivo_no_opero || '').trim() || '—');
 }
-const firma = crypto.createHash('sha1').update(JSON.stringify(D)).digest('hex').slice(0, 16);
+const E = estiloDe(arg('estilo'));
+// La huella lleva también el estilo: cambiar la letra en NinjaTrader vuelve a armar la foto del día.
+const firma = crypto.createHash('sha1').update(JSON.stringify({ D, E })).digest('hex').slice(0, 16);
 const registrada = !!s.registrada_at;
 if (process.argv.includes('--firma')) salir({ ok: true, registrada, firma });
 
@@ -110,33 +127,33 @@ const abajo = trades.length
      <div class="c ancho"><div class="lbl">Motivo</div><div class="val chica">${esc(D.motivo)}</div></div>`;
 
 const html = `<!doctype html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(E.fuente).replace(/%20/g, '+')}:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: ${W}px; height: ${ALTO}px; overflow: hidden; }
-  body { font-family: Manrope, 'Segoe UI', sans-serif; color: #f2f5f3; -webkit-font-smoothing: antialiased;
+  body { font-family: '${E.fuente}', Manrope, 'Segoe UI', sans-serif; color: #f2f5f3; -webkit-font-smoothing: antialiased;
          background: radial-gradient(120% 90% at 50% 0%, #12261f 0%, #0a1411 55%, #060b09 100%); }
-  .placa { position: absolute; left: 28px; right: 28px; display: flex; align-items: stretch;
+  .placa { position: absolute; left: 0; right: 0; display: flex; align-items: stretch;
            background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.02));
-           border: 1px solid rgba(120,230,180,.28); border-radius: 20px;
+           border: 1px solid rgba(120,230,180,.28); border-radius: ${E.esquinas}px;
            box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 -2px 0 rgba(0,0,0,.35) inset, 0 14px 34px rgba(0,0,0,.55); }
-  .arriba { top: 22px; height: 116px; }
+  .arriba { top: 0; height: ${PLACA_ARRIBA}px; }
   .arriba h1 { flex: 1; display: flex; align-items: center; justify-content: center; padding-left: 300px;
-               font-size: 44px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
+               font-size: ${E.fecha}px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
   .entry { width: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-           border-left: 2px solid rgba(120,230,180,.16); background: rgba(0,0,0,.18); border-radius: 0 19px 19px 0; }
-  .lbl { font-size: 17px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8fa59b; }
-  .entry .v { font-size: 42px; font-weight: 800; letter-spacing: .02em; }
-  .entry .v.no { font-size: 26px; color: #8fa59b; letter-spacing: .1em; }
+           border-left: 2px solid rgba(120,230,180,.16); background: rgba(0,0,0,.18); border-radius: 0 ${Math.max(0, E.esquinas - 1)}px ${Math.max(0, E.esquinas - 1)}px 0; }
+  .lbl { font-size: ${E.etiquetas}px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8fa59b; }
+  .entry .v { font-size: ${E.entry}px; font-weight: 800; letter-spacing: .02em; }
+  .entry .v.no { font-size: ${Math.round(E.entry * .62)}px; color: #8fa59b; letter-spacing: .1em; }
   .graf { position: absolute; left: 0; top: ${PLACA_ARRIBA}px; width: ${W}px; height: ${H}px; }
-  .abajo { top: ${PLACA_ARRIBA + H + 28}px; height: 112px; }
+  .abajo { top: ${PLACA_ARRIBA + H}px; height: ${PLACA_ABAJO}px; }
   .abajo .c { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
   .abajo .c + .c { border-left: 2px solid rgba(120,230,180,.16); }
   .abajo .c.setup { flex: 1.7; } .abajo .c.ancho { flex: 5.7; }
-  .val { font-size: 40px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
-  .val.chica { font-size: 36px; }
+  .val { font-size: ${E.cifras}px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+  .val.chica { font-size: ${Math.round(E.cifras * .9)}px; }
   .tono { color: ${TONO.txt}; }
-  .pill { padding: 4px 18px; border-radius: 8px; font-size: 24px; font-weight: 800; letter-spacing: .08em; white-space: nowrap;
+  .pill { padding: 4px 18px; border-radius: 8px; font-size: ${Math.round(E.cifras * .6)}px; font-weight: 800; letter-spacing: .08em; white-space: nowrap;
           background: ${TONO.fondo}; color: ${TONO.txt}; border: 1px solid ${TONO.borde}; }
 </style>
 <body>

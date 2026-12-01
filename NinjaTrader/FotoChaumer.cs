@@ -83,6 +83,12 @@ namespace NinjaTrader.NinjaScript.Indicators
                 GraficoAncho             = 2339;     // la ventana del gráfico de 1 minuto de Kris (25/11/2026)
                 GraficoAlto              = 1392;
                 ConPlacas                = true;
+                PlacaFuente              = "Manrope";
+                PlacaTamFecha            = 36;
+                PlacaTamEntry            = 42;
+                PlacaTamCifras           = 40;
+                PlacaTamEtiquetas        = 17;
+                PlacaEsquinas            = 0;
                 MinutosTrasCerrar        = 3;
                 FotoSinOperacion         = true;
                 SubirAlJournal           = true;
@@ -439,7 +445,7 @@ namespace NinjaTrader.NinjaScript.Indicators
         private void Componer(DateTime dia)
         {
             string fecha = dia.ToString("yyyy-MM-dd");
-            JObject f = Node("--fecha " + fecha + " --firma");
+            JObject f = Node("--fecha " + fecha + " --firma" + Estilo());
             if (f == null || !(bool)f["ok"] || !(bool)f["registrada"]) return;         // sin registrar: aún no hay setup ni motivo
             string firma = (string)f["firma"];
             string hecha = Leer(Ruta(dia, ".placas"));
@@ -460,7 +466,7 @@ namespace NinjaTrader.NinjaScript.Indicators
             }
 
             string salida = Ruta(dia, ".png");
-            JObject c = Node("--fecha " + fecha + " --grafico \"" + Ruta(dia, "-grafico.png") + "\" --salida \"" + salida + "\"");
+            JObject c = Node("--fecha " + fecha + " --grafico \"" + Ruta(dia, "-grafico.png") + "\" --salida \"" + salida + "\"" + Estilo());
             if (c == null || !(bool)c["ok"]) { Print("[FotoChaumer] no se pudieron armar las placas del " + fecha + (c != null ? ": " + c["error"] : "")); return; }
             byte[] png = File.ReadAllBytes(salida);
             Subir(dia, png, true, true);
@@ -472,6 +478,15 @@ namespace NinjaTrader.NinjaScript.Indicators
                 AvisarTelegram(dia, png, true);
                 Escribir(Ruta(dia, ".telegram"), DateTime.Now.ToString("s"));
             }
+        }
+
+        // Las propiedades del grupo «Placas» (30/11/2026), para componer.mjs. Entran en su huella: cambiarlas vuelve a armar la
+        // foto de hoy.
+        private string Estilo()
+        {
+            string f = (PlacaFuente ?? "").Replace("\"", "").Replace(";", "").Replace("=", "").Trim();
+            return string.Format(CultureInfo.InvariantCulture, " --estilo \"fuente={0};fecha={1};entry={2};cifras={3};etiquetas={4};esquinas={5}\"",
+                                 f.Length > 0 ? f : "Manrope", PlacaTamFecha, PlacaTamEntry, PlacaTamCifras, PlacaTamEtiquetas, PlacaEsquinas);
         }
 
         /// <summary>scripts/foto/componer.mjs con Node; su última línea es un JSON. null si no se pudo lanzar.</summary>
@@ -545,6 +560,34 @@ namespace NinjaTrader.NinjaScript.Indicators
         [Display(Name = "Con placas", Order = 6, GroupName = "Foto",
                  Description = "Al registrar el día, la foto final con la placa del día y la entrada arriba y la del resultado abajo.")]
         public bool ConPlacas { get; set; }
+
+        // El estilo de las placas (30/11/2026): Kris lo cambia aquí, sin pedirlo. Al cambiarlo, la foto de hoy se vuelve a armar.
+        [Display(Name = "Tipo de letra", Order = 1, GroupName = "Placas",
+                 Description = "Una de Google Fonts (Manrope, Inter, Montserrat, Poppins…) o una instalada en Windows (Segoe UI, Calibri…).")]
+        public string PlacaFuente { get; set; }
+
+        [Range(10, 120)]
+        [Display(Name = "Tamaño de la fecha", Order = 2, GroupName = "Placas")]
+        public int PlacaTamFecha { get; set; }
+
+        [Range(10, 120)]
+        [Display(Name = "Tamaño de la hora de entrada", Order = 3, GroupName = "Placas")]
+        public int PlacaTamEntry { get; set; }
+
+        [Range(10, 120)]
+        [Display(Name = "Tamaño de las cifras", Order = 4, GroupName = "Placas",
+                 Description = "Puntos, contratos, P&L y setup; el resultado (TARGET, STOP) va en proporción.")]
+        public int PlacaTamCifras { get; set; }
+
+        [Range(8, 60)]
+        [Display(Name = "Tamaño de las etiquetas", Order = 5, GroupName = "Placas",
+                 Description = "RESULTADO, PUNTOS, ENTRY…")]
+        public int PlacaTamEtiquetas { get; set; }
+
+        [Range(0, 40)]
+        [Display(Name = "Redondeo de las esquinas", Order = 6, GroupName = "Placas",
+                 Description = "0 = rectas, a ras con los bordes del gráfico.")]
+        public int PlacaEsquinas { get; set; }
         #endregion
     }
 }
