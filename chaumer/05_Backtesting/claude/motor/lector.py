@@ -587,6 +587,7 @@ def leer_sesion(V, dia, minimo=30):
         dos_vueltas = int(dia) >= VUELTA_EN_VELA_DESDE and k['h'] > p['h'] and k['l'] < p['l']
         min_primero = k['c'] >= k['o']
         segunda = False
+        nacidas = []                                   # zonas que nacen en la primera vuelta de esta vela
         while True:
           if estado=='corrida':
               muere = (k['l'] < p['l']) if alc else (k['h'] > p['h'])
@@ -620,6 +621,7 @@ def leer_sesion(V, dia, minimo=30):
                   z.r_ini=i; z.r_fin=None
               else:
                   z=None
+              if z is not None and not segunda: nacidas.append(z)
               z_pend = z
               piv.append((ext, D[ext]['h'] if alc else D[ext]['l'])); pconf.append(i)
               estado='retro'; r_ini=i; r_ext=i
@@ -658,6 +660,7 @@ def leer_sesion(V, dia, minimo=30):
                   z.de_corrida=True; z.dir = -1 if alc else 1
                   z.r_ini=i; z.r_fin=None
                   z_pend=z
+                  if not segunda: nacidas.append(z)
               piv.append((r_ext, D[r_ext]['l'] if alc else D[r_ext]['h'])); pconf.append(i)
               estado='corrida'; ini=(i if segunda else i-1); ext=i
               # segunda vuelta: la corrida que acaba de nacer muere en esta misma vela si despues
@@ -665,6 +668,18 @@ def leer_sesion(V, dia, minimo=30):
               if dos_vueltas and not segunda and min_primero != alc:
                   segunda=True; continue
               break
+        # Una zona que nace en la primera vuelta puede quedar rota por el extremo que la vela hace DESPUES: la
+        # vigencia de esta vela ya se miro antes de que la zona existiera. Kris, 02/12/2026: el soporte de la 9:39
+        # nace con el maximo de la vela 9:40 (blanca) y el minimo de esa misma vela lo rompe; la 9:41 da la consecucion.
+        if segunda:
+            x = k['h'] if min_primero else k['l']     # el extremo que llego despues de la primera vuelta
+            for z in nacidas:
+                if z.fin is not None or z.pend is not None or z.madre is not None: continue
+                if min_primero:
+                    if ((z.tipo=='R' and not z.arriba) or (z.tipo=='S' and z.abajo and not z.arriba)) and x > z.hi:
+                        z.pend=('arriba',i,x,False)
+                elif ((z.tipo=='S' and not z.abajo) or (z.tipo=='R' and z.arriba and not z.abajo)) and x < z.lo:
+                    z.pend=('abajo',i,x,False)
 
 
 

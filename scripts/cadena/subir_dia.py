@@ -307,6 +307,10 @@ def operacion_con_limites(V, d, fed, stop):
             'entrada': round(t2['e'], 2), 'stop': round(t2['s'], 2), 'riesgo': round(t2['r'], 2), 'resultado': t2.get('res')}
 
 
+def huella_del_motor():
+    return hashlib.sha256(open(os.path.join(BT, 'lector.py'), 'rb').read()).hexdigest()
+
+
 def tu_operacion(r, ev, t, trades, d, V=None, fed=False):
     """La medición de las operaciones de Kris contra el motor (medir.py), con la huella de los trades y de los
     límites de su perfil: si cambian (un trade que llega tarde, uno corregido, un límite editado en Datos), la
@@ -319,7 +323,7 @@ def tu_operacion(r, ev, t, trades, d, V=None, fed=False):
         return cache[c]
     ops = medir.medir(r, ev, t, trades, d, limites_de=lim, ev_de=eventos_con_stop(V, d, fed) if V else None)
     limites = next((o.get('limites') for o in ops if o.get('limites')), None)
-    out = {'huella': medir.huella_trades(trades, limites), 'operaciones': ops}
+    out = {'huella': medir.huella_trades(trades, limites), 'huella_motor': huella_del_motor(), 'operaciones': ops}
     if not trades and V is not None:
         # Sin trade: ¿el plan, con los límites de su cuenta principal, daba una operación? Si no, no operar era lo
         # correcto (✓); si sí, es un setup válido no tomado (✗). Si Kris no se conectó, el Journal no lo cuenta.
@@ -606,12 +610,12 @@ def medir_pendientes(n_dias, huella_motor, fed_set):
     """Pone al día `tu_operacion` en las fichas buenas de los últimos días SIN redibujar ni subir el
     gráfico: solo corre el motor en memoria y reescribe la ficha. Cubre lo que `pendientes` no ve —un
     trade que llega o se corrige después de la ficha— y rellena las fichas de antes del 02/10/2026.
-    Solo fichas hechas con el motor de ahora: si la huella del motor cambió, ya las rehace `procesar`.
-    Nunca tumba la cadena."""
+    También cuando cambia el motor (02/12/2026): `procesar` ya no rehace los días pasados, para no tocar las gráficas
+    del bot (01/11), y sin esto el juicio de Kris se quedaba con el motor viejo. La ficha conserva lo del bot; solo
+    `tu_operacion` se mide con el motor de hoy (`huella_motor` dentro de ella). Nunca tumba la cadena."""
     try:
         desde = (datetime.date.today() - datetime.timedelta(days=n_dias)).isoformat()
-        fichas = sb('GET', f'motor_fichas?fecha=gte.{desde}&estado=eq.ok&huella_motor=eq.{huella_motor}'
-                           '&select=fecha,umbral_vol,dia_fed,ficha')
+        fichas = sb('GET', f'motor_fichas?fecha=gte.{desde}&estado=eq.ok&select=fecha,umbral_vol,dia_fed,ficha')
         if not fichas: return
         trades = sb('GET', f'trades?trade_date=gte.{desde}&select=trade_date,account,market_pos,entry_time,qty,instrument,'
                            'exit_time,entry_price,exit_price,resultado&order=entry_time')
@@ -621,7 +625,8 @@ def medir_pendientes(n_dias, huella_motor, fed_set):
             f = fila['fecha']; ficha = fila['ficha'] or {}
             del_dia = por_dia.get(f, [])
             lim = limites_de(f, del_dia[0].get('account') if del_dia else cuenta_principal())
-            if (ficha.get('tu_operacion') or {}).get('huella') == medir.huella_trades(del_dia, lim): continue
+            tu = ficha.get('tu_operacion') or {}
+            if tu.get('huella') == medir.huella_trades(del_dia, lim) and tu.get('huella_motor') == huella_motor: continue
             path = fuente(f)[0]
             if not path: continue
             d = f.replace('-', '')

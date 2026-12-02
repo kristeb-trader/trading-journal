@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-02b | El motor ve la ruptura de una zona en la misma vela en que nace; tu trade se vuelve a medir con cada motor nuevo |
 | 2026-12-02 | El motor propone el setup en Telegram (✅ Sí, ese / ✏️ Cambiar); la disciplina no cambia |
 | 2026-12-01i | Análisis sin «Dónde ganas y dónde no» (por setup, por franja horaria y por día de la semana) |
 | 2026-12-01h | Análisis: los filtros bajan al panel del final junto a PDF e Imagen, «En vacaciones» en el Resumen y el valor final de la curva junto al último punto |
@@ -122,6 +123,32 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-02b — La ruptura en la misma vela, y tu trade medido con el motor de hoy
+
+**El caso.** El 2/12 Kris entró largo a las 10:31 (27.312,75, objetivo 27.362,75, salió por objetivo) y la disciplina
+decía «el objetivo chocaba con una zona»: el soporte de la 9:39, que el motor tenía estirado a 27.290,00–27.333,00 y vivo.
+Kris: *«queda invalido porque es roto como soporte con la vela de las 09:41 y luego como resistencia»*. Tenía razón.
+
+**El hueco del motor.** La vela de las 9:40 (blanca, dos vueltas) hace primero el máximo, que confirma el soporte, y
+después el mínimo, que lo rompe. La vigencia de cada vela se miraba **antes** de marcar las zonas nuevas de esa vela, así
+que esa ruptura no se veía: la 9:41 parecía un rompimiento sin consecución y el soporte se estiraba. Ahora las zonas que
+nacen en la primera vuelta se comparan con el extremo que la vela hace después (`nacidas`, en `lector.py` y
+`MotorChaumer.cs`). El soporte queda inválido a las 9:45 (rompe arriba a las 9:42 por mecha, consecución a las 9:45), y
+el trade de Kris pasa a «setup válido del plan»: el motor ve un Reingreso alcista a las 10:31 (27.313,25 / 27.263,00 /
+27.363,50). En 107 días **no cambia ninguna operación del motor**; en 12 cambian zonas.
+
+**`prueba_motor.py`.** La prueba del invierno simulado (el 23/09 una hora después, como si fuera el 4/11) apaga las
+reglas que van por fecha (vela de dos vueltas, bloque) en las dos pasadas: solo prueba el horario.
+
+**Un hueco mío del 01/11.** Al dejar de rehacer los días pasados con un motor nuevo (para no tocar las gráficas del bot),
+`medir_pendientes` solo miraba las fichas del motor de ahora, así que el juicio de Kris se quedaba con el motor viejo.
+Ahora `tu_operacion` lleva su `huella_motor` y se vuelve a medir cuando cambia, sin redibujar nada.
+
+**Verificado:** `sincronia.py --sellar --cambio-de-regla`, 0 diferencias entre motores en 105 días; el trade del 2/12
+medido en memoria con el motor nuevo: ✓. Kris tiene que copiar `MotorChaumer.cs` y F5.
 
 ---
 

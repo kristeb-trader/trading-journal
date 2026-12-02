@@ -35,7 +35,7 @@ namespace NinjaTrader.NinjaScript
     {
         // Huella de lector.py (L) y de este archivo sin esta línea (C) con la que pasó la sincronía.
         // La escribe SOLO `python scripts/bot/sincronia.py --sellar`, y solo con 0 diferencias.
-        public const string SELLO = "L:b57be514b3b56bd2 C:5134453c990d96e1";
+        public const string SELLO = "L:351d58989f3a47e8 C:0f06695ba63c6fa5";
 
         // ─────────────────────────────────────────────────────────── tipos
         public class Vela { public string D; public string T; public double O, H, L, C; public long V; }
@@ -659,6 +659,7 @@ namespace NinjaTrader.NinjaScript
                 bool dosVueltas = int.Parse(dia, CultureInfo.InvariantCulture) >= P.VueltaEnVelaDesde && k.H > p.H && k.L < p.L;
                 bool minPrimero = k.C >= k.O;
                 bool segunda = false;
+                var nacidas = new List<Zona>();               // zonas que nacen en la primera vuelta de esta vela
                 while (true)
                 {
                     if (estado == "corrida")
@@ -692,6 +693,7 @@ namespace NinjaTrader.NinjaScript
                             z.RIni = i; z.RFin = null;
                         }
                         else z = null;
+                        if (z != null && !segunda) nacidas.Add(z);
                         zPend = z;
                         piv.Add(new Vertice { I = ext, Precio = alc ? D[ext].H : D[ext].L, Confirma = i });
                         estado = "retro"; rExt = i;
@@ -727,6 +729,7 @@ namespace NinjaTrader.NinjaScript
                             z.DeCorrida = true; z.Dir = alc ? -1 : 1;
                             z.RIni = i; z.RFin = null;
                             zPend = z;
+                            if (!segunda) nacidas.Add(z);
                         }
                         piv.Add(new Vertice { I = rExt, Precio = alc ? D[rExt].L : D[rExt].H, Confirma = i });
                         estado = "corrida"; ext = i;
@@ -734,6 +737,23 @@ namespace NinjaTrader.NinjaScript
                         // paso del otro extremo de la anterior (alcista: blanca, primero el maximo)
                         if (dosVueltas && !segunda && minPrimero != alc) { segunda = true; continue; }
                         break;
+                    }
+                }
+                // una zona que nace en la primera vuelta puede quedar rota por el extremo que la vela hace DESPUÉS: la
+                // vigencia de esta vela ya se miró antes de que existiera (Kris, 02/12/2026: el soporte de la 9:39)
+                if (segunda)
+                {
+                    double x = minPrimero ? k.H : k.L;     // el extremo que llegó después de la primera vuelta
+                    foreach (var z in nacidas)
+                    {
+                        if (z.Fin != null || z.Pend != null || z.Madre != null) continue;
+                        if (minPrimero)
+                        {
+                            if (((z.Tipo == "R" && !z.Arriba) || (z.Tipo == "S" && z.Abajo && !z.Arriba)) && x > z.Hi)
+                                z.Pend = new Pend { Dir = "arriba", I = i, Ex = x, Hecho = false };
+                        }
+                        else if (((z.Tipo == "S" && !z.Abajo) || (z.Tipo == "R" && z.Arriba && !z.Abajo)) && x < z.Lo)
+                            z.Pend = new Pend { Dir = "abajo", I = i, Ex = x, Hecho = false };
                     }
                 }
             }

@@ -109,7 +109,14 @@ def main():
         if k['d'] != '20260923': continue
         h = int(k['t'][:2]) + 1
         W.append(dict(k, d='20261104', t=f"{h:02d}{k['t'][2:]}"))
-    a, b = correr(nuevo, V, '20260923', 8000, False), correr(nuevo, W, '20261104', 8000, False)
+    # Solo se prueba el HORARIO: las reglas que dependen de la fecha (la vela de dos vueltas, el bloque) valen desde
+    # octubre y harian distinto el 4/11 del 23/09 por otra razon. Se apagan para las dos pasadas (02/12/2026).
+    fechas = (nuevo.VUELTA_EN_VELA_DESDE, nuevo.BLOQUE_DESDE)
+    nuevo.VUELTA_EN_VELA_DESDE = nuevo.BLOQUE_DESDE = 99999999
+    try:
+        a, b = correr(nuevo, V, '20260923', 8000, False), correr(nuevo, W, '20261104', 8000, False)
+    finally:
+        nuevo.VUELTA_EN_VELA_DESDE, nuevo.BLOQUE_DESDE = fechas
     precios = lambda r: [z.split(' (')[0] for z in r['zonas']]
     ok = (a and b and precios(a) == precios(b)
           and {k: v for k, v in a['op'].items() if k not in ('hora', 'h_out')} ==
