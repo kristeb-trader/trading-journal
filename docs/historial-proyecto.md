@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-02e | NinjaTrader apunta el stop y el objetivo con que entras; la disciplina deja de deducirlos con el 1:1 |
 | 2026-12-02d | Tu entrada se juzga contra la orden del plan: anticipada, a más de 4 ticks o con la orden ya cancelada es ✗ |
 | 2026-12-02c | «Tu gráfico del motor»: lo que veía el motor en tu entrada, con tu operación y el juicio |
 | 2026-12-02b | El motor ve la ruptura de una zona en la misma vela en que nace; tu trade se vuelve a medir con cada motor nuevo |
@@ -125,6 +126,25 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-02e — Tu stop y tu objetivo, desde NinjaTrader
+
+Tercer paso del orden aprobado. La disciplina deducía tu stop y tu objetivo de la salida con el 1:1 del plan; una salida
+a mano (BE) no dejaba comprobar ni el stop máximo ni si el objetivo chocaba con una zona.
+
+**Lo que se hizo.** Migración `2026-12-02-stop-objetivo-iniciales`: `stop_inicial` y `objetivo_inicial` en `trades` y
+`apex_trades`. `SupabaseAutoExport.cs` escucha `Account.OrderUpdate` (nombres verificados por reflexión en
+`NinjaTrader.Core.dll`) y, al cerrar el trade, guarda la primera orden de stop y la primera de objetivo en sentido
+contrario a la entrada desde 5 s antes de entrar: si después mueves el stop, queda el inicial; una entrada con orden stop
+va en el mismo sentido y no se confunde. Sin orden vista, `null` (nunca un número inventado). `medir.py` los usa si están
+los dos; si no, el 1:1 de siempre. Entran en la huella del trade.
+
+**Verificado.** Las columnas, con un `SELECT` a `information_schema`. Los métodos nuevos compilan con `csc` contra el
+`NinjaTrader.Core.dll` real. La cadena lee las columnas (hoy `null`) y, con un stop y un objetivo de prueba en el trade
+del 2/12, la medición los usa tal cual. **Pendiente de Kris:** copiar `SupabaseAutoExport.cs` a `Custom\Indicators\` y
+F5; los trades desde entonces traerán su stop y su objetivo.
 
 ---
 

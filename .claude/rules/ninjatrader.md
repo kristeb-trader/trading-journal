@@ -38,7 +38,7 @@ solo porque el mercado sea de NY.
 
 | Archivo | Qué hace |
 |---|---|
-| `SupabaseAutoExport.cs` | Exporta trades. Una instancia monitorea varias cuentas |
+| `SupabaseAutoExport.cs` | Exporta trades. Una instancia monitorea varias cuentas. **Desde el 02/12/2026** apunta también el stop y el objetivo con que entraste (`Account.OrderUpdate`: el primer StopMarket/StopLimit y el primer Limit en sentido contrario a la entrada, desde 5 s antes de entrar) en `stop_inicial` / `objetivo_inicial`; si mueves el stop, queda el inicial. Sin órdenes de protección, `null` |
 | `SupabaseDailyLevels.cs` | Escribe los niveles de referencia del día en `sesiones` |
 | `archivo/ChecklistChaumer.cs` | **Archivado el 19/10/2026, no se instala** (D-040). Era el panel del checklist, las noticias y el GO. Las noticias se guardan desde el Diario («Guardar noticias»); el GO ya no lo escribe nadie, así que `exigir_go` tiene que seguir en `false` |
 | `CadenaDiaria.cs` | AddOn sin ventana: exporta las velas del día y lanza el puente del motor (fase 7) |

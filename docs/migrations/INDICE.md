@@ -133,3 +133,5 @@ registrar (ago) + 56 previas a la práctica.
 | `2026-11-18-disciplina-correcciones-noviembre.sql` | ✅ MCP | Las causas de noviembre revisadas con Kris: 05/11 «Sin consecución», 10/11 «Soporte mal creado», 17/11 «Entrada incorrecta» |
 | `2026-11-25-imagen-placas.sql` | ✅ MCP | `sesiones.imagen_placas`: la imagen del día ya lleva las placas de FotoChaumer (fecha y entrada arriba; resultado, puntos, contratos, P&L y setup o motivo abajo) y el visor no las repite. Los días anteriores, `false`. El Diario la vuelve a `false` si se sube otra imagen a mano |
 | `2026-11-30-imagen-limpia.sql` | ✅ MCP | `sesiones.imagen_limpia_url`: la captura limpia de FotoChaumer, sin placas. `portal_op_jornadas` publica `coalesce(imagen_limpia_url, imagen_url)`: el portal, el gráfico limpio; el Journal, el de las placas. El 25/11 y el 30/11, rellenados (el 30/11, vuelto a subir desde el PC) |
+
+| `2026-12-02-stop-objetivo-iniciales.sql` | ✅ MCP | `trades` y `apex_trades`: `stop_inicial` y `objetivo_inicial`, el stop y el objetivo de la orden de Kris al entrar (los escribe `SupabaseAutoExport`). La disciplina los usa en vez de deducirlos con el 1:1; NULL = no capturado |

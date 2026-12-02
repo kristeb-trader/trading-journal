@@ -126,7 +126,8 @@ def limites_del_bot():
 
 def huella_trades(trades, limites=None):
     """Cambia si cambia algo de los trades del día que entre en la medición, o los límites de su perfil."""
-    claves = ('market_pos', 'entry_time', 'exit_time', 'entry_price', 'exit_price', 'resultado', 'qty')
+    claves = ('market_pos', 'entry_time', 'exit_time', 'entry_price', 'exit_price', 'resultado', 'qty',
+              'stop_inicial', 'objetivo_inicial')
     filas = sorted(json.dumps({k: str(t.get(k)) for k in claves}, sort_keys=True) for t in trades)
     filas.append(f'medir v{MEDIR_VERSION}')
     if limites: filas.append(json.dumps({k: limites.get(k) for k in ('STOP_MAX', 'RIESGO_MAX')}, sort_keys=True))
@@ -268,7 +269,12 @@ def medir(r, ev, t, trades, dia, limites_de=None, ev_de=None):
         # etiquetan cada vela por su hora de cierre (08:47:05 → la vela de las 8:48).
         i_fill = por_minuto.get(m_ent + 1)
 
-        if res == 'stop' and x is not None:
+        # Los de tu orden, si NinjaTrader los apuntó (SupabaseAutoExport, 02/12/2026); si no, deducidos con el 1:1.
+        si, oi = tr.get('stop_inicial'), tr.get('objetivo_inicial')
+        if si is not None and oi is not None:
+            st, obj = float(si), float(oi); riesgo = abs(e - st)
+            deduccion = 'el stop y el objetivo de tu orden, tal como los pusiste al entrar (NinjaTrader)'
+        elif res == 'stop' and x is not None:
             st, riesgo = x, abs(e - x); obj = e + riesgo * nd
             deduccion = 'salió por stop: el stop es la salida y el objetivo, el mismo recorrido (1:1)'
         elif res == 'target' and x is not None:

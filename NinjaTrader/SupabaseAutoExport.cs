@@ -191,6 +191,18 @@ namespace NinjaTrader.NinjaScript.Indicators
         private readonly Dictionary<string, AcctState> states =
             new Dictionary<string, AcctState>(StringComparer.OrdinalIgnoreCase);
 
+        // ── El stop y el objetivo con que entraste (02/12/2026) ──────────────
+        // La disciplina los deducía de la salida con el 1:1 del plan, y una salida a mano no dejaba
+        // deducir ninguno. Se apuntan las órdenes de protección que NinjaTrader acepta (OrderUpdate:
+        // StopMarket / StopLimit = stop, Limit = objetivo) y al cerrar el trade se cogen las PRIMERAS
+        // en sentido contrario a la entrada desde un poco antes de entrar: si luego mueves el stop
+        // (a BE, por ejemplo), queda el inicial. Una entrada con orden stop va en el MISMO sentido que
+        // la entrada, así que no se confunde con el stop.
+        private class OrdenVista { public DateTime Hora; public bool EsStop; public bool Compra; public double Precio; }
+        private readonly Dictionary<string, List<OrdenVista>> ordenesVistas =
+            new Dictionary<string, List<OrdenVista>>(StringComparer.OrdinalIgnoreCase);
+        private static readonly TimeSpan ORDEN_ANTES = TimeSpan.FromSeconds(5);
+
         // ── Ventana de fusión ATM (3 segundos), un buffer por cuenta ──────────
         private readonly object mergeLock = new object();
 
@@ -199,6 +211,7 @@ namespace NinjaTrader.NinjaScript.Indicators
             public string   Instrument, Account, MarketPos, ExitName, TradeDate, Resultado;
             public int      Qty, Bars;
             public double   EntryPrice, ExitPrice, Profit, Commission, Mae, Mfe;
+            public double   StopInicial = double.NaN, ObjetivoInicial = double.NaN;   // NaN = no se vio
             public DateTime EntryTime, ExitTime;
             public Timer    Timer;
         }
@@ -411,6 +424,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                         {
                             monitoredAccounts.Add(acc);
                             acc.ExecutionUpdate += OnAccountExecutionUpdate;
+                            acc.OrderUpdate     += OnAccountOrderUpdate;
                         }
                     }
                 }
@@ -420,6 +434,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                 foreach (Account acc in monitoredAccounts)
                 {
                     try { acc.ExecutionUpdate -= OnAccountExecutionUpdate; } catch { }
+                    try { acc.OrderUpdate     -= OnAccountOrderUpdate; } catch { }
                 }
                 monitoredAccounts.Clear();
 
@@ -472,6 +487,46 @@ namespace NinjaTrader.NinjaScript.Indicators
                 if (precio > st.MaeExtreme) st.MaeExtreme = precio;
                 if (precio < st.MfeExtreme) st.MfeExtreme = precio;
             }
+        }
+
+        // Las órdenes de protección que acepta NinjaTrader, por cuenta (ver ordenesVistas).
+        private void OnAccountOrderUpdate(object sender, OrderEventArgs e)
+        {
+            try
+            {
+                Order o = e.Order;
+                if (o == null || o.Instrument == null || o.Instrument.FullName != Instrument.FullName) return;
+                if (e.OrderState != OrderState.Accepted && e.OrderState != OrderState.Working) return;
+                bool esStop = o.OrderType == OrderType.StopMarket || o.OrderType == OrderType.StopLimit;
+                if (!esStop && o.OrderType != OrderType.Limit) return;
+                double precio = esStop ? e.StopPrice : e.LimitPrice;
+                if (precio <= 0) precio = esStop ? o.StopPrice : o.LimitPrice;
+                if (precio <= 0) return;
+                string cuenta = o.Account != null ? o.Account.Name : (sender as Account) != null ? ((Account)sender).Name : null;
+                if (string.IsNullOrEmpty(cuenta)) return;
+                bool compra = o.OrderAction == OrderAction.Buy || o.OrderAction == OrderAction.BuyToCover;
+                // La misma fuente de hora que los fills (ex.Time), para compararlas al cerrar el trade.
+                DateTime ahora = e.Time != DateTime.MinValue ? e.Time : DateTime.Now;
+                lock (syncLock)
+                {
+                    List<OrdenVista> l;
+                    if (!ordenesVistas.TryGetValue(cuenta, out l)) { l = new List<OrdenVista>(); ordenesVistas[cuenta] = l; }
+                    l.RemoveAll(x => (ahora - x.Hora).TotalHours > 12);
+                    l.Add(new OrdenVista { Hora = ahora, EsStop = esStop, Compra = compra, Precio = precio });
+                }
+            }
+            catch { }
+        }
+
+        // La primera orden de protección (stop o objetivo) del trade, o NaN. Llamar con syncLock.
+        private double PrimeraOrden(string cuenta, bool esStop, bool tradeLargo, DateTime entrada, DateTime salida)
+        {
+            List<OrdenVista> l;
+            if (!ordenesVistas.TryGetValue(cuenta, out l)) return double.NaN;
+            foreach (var x in l)
+                if (x.EsStop == esStop && x.Compra == !tradeLargo && x.Hora >= entrada - ORDEN_ANTES && x.Hora <= salida)
+                    return x.Precio;
+            return double.NaN;
         }
 
         private void OnAccountExecutionUpdate(object sender, ExecutionEventArgs e)
@@ -532,6 +587,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                 int      postQty = 0;
                 double   postProfit = 0;
                 double   postCommission = 0;
+                double   postStop = double.NaN, postObjetivo = double.NaN;
 
                 lock (syncLock)
                 {
@@ -600,6 +656,10 @@ namespace NinjaTrader.NinjaScript.Indicators
                         postMae = Math.Round(postMae * pointValue * postQty, 2);
                         postMfe = Math.Round(postMfe * pointValue * postQty, 2);
 
+                        // El stop y el objetivo con que entraste (02/12/2026)
+                        postStop     = PrimeraOrden(acctName, true,  st.IsLong, st.EntryTime, ex.Time.AddSeconds(1));
+                        postObjetivo = PrimeraOrden(acctName, false, st.IsLong, st.EntryTime, ex.Time.AddSeconds(1));
+
                         shouldPost = true;
                     }
                     else if (st.InTrade)
@@ -642,6 +702,9 @@ namespace NinjaTrader.NinjaScript.Indicators
                             p.ExitTime   = postExitTime > p.ExitTime ? postExitTime : p.ExitTime;
                             p.Bars       = Math.Max(p.Bars, bars);
                             if (p.Resultado != resultado) p.Resultado = "otro";
+                            // el stop y el objetivo: los del primer tramo; si no se vieron, los de este
+                            if (double.IsNaN(p.StopInicial))     p.StopInicial     = postStop;
+                            if (double.IsNaN(p.ObjetivoInicial)) p.ObjetivoInicial = postObjetivo;
                             merged = true;
                         }
 
@@ -664,7 +727,8 @@ namespace NinjaTrader.NinjaScript.Indicators
                                 EntryTime  = postEntryTime,  ExitTime = postExitTime,
                                 ExitName   = postExitName,   Profit = postProfit,
                                 Commission = postCommission, Mae = postMae, Mfe = postMfe,
-                                Bars = bars, TradeDate = tradeDate, Resultado = resultado
+                                Bars = bars, TradeDate = tradeDate, Resultado = resultado,
+                                StopInicial = postStop, ObjetivoInicial = postObjetivo
                             };
                             pendingByAccount[postAccount] = p;
                         }
@@ -706,7 +770,8 @@ namespace NinjaTrader.NinjaScript.Indicators
             Task.Run(() => PostTradeAsync(
                 p.Instrument, p.Account, p.MarketPos, p.Qty,
                 p.EntryPrice, p.ExitPrice, p.EntryTime, p.ExitTime, p.ExitName,
-                p.Profit, p.Commission, p.Mae, p.Mfe, p.Bars, p.TradeDate, p.Resultado));
+                p.Profit, p.Commission, p.Mae, p.Mfe, p.Bars, p.TradeDate, p.Resultado,
+                p.StopInicial, p.ObjetivoInicial));
 
             // Las cuentas de evaluación no notifican por Telegram (solo la PA real)
             if (!EsCuentaEval(p.Account))
@@ -721,7 +786,8 @@ namespace NinjaTrader.NinjaScript.Indicators
             DateTime entryTime, DateTime exitTime,
             string exitName,
             double profit, double commission, double mae, double mfe,
-            int bars, string tradeDate, string resultado)
+            int bars, string tradeDate, string resultado,
+            double stopInicial, double objetivoInicial)
         {
             try
             {
@@ -729,6 +795,11 @@ namespace NinjaTrader.NinjaScript.Indicators
                 if (client == null) return;
 
                 double etd = Math.Round(mfe - profit, 2);
+                // null si no se vio la orden: un número inventado mentiría al juicio de la disciplina
+                string stopJson = double.IsNaN(stopInicial) ? "null"
+                    : stopInicial.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                string objetivoJson = double.IsNaN(objetivoInicial) ? "null"
+                    : objetivoInicial.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 string json = string.Format(
                     System.Globalization.CultureInfo.InvariantCulture,
                     "{{" +
@@ -748,7 +819,9 @@ namespace NinjaTrader.NinjaScript.Indicators
                     "\"etd\":{12},"           +
                     "\"bars\":{13},"          +
                     "\"trade_date\":\"{14}\"," +
-                    "\"resultado\":\"{15}\""  +
+                    "\"resultado\":\"{15}\"," +
+                    "\"stop_inicial\":{17},"  +
+                    "\"objetivo_inicial\":{18}" +
                     "}}",
                     Esc(instrument), Esc(account), marketPos, qty,
                     entryPrice, exitPrice,
@@ -756,7 +829,8 @@ namespace NinjaTrader.NinjaScript.Indicators
                     exitTime.ToString("HH:mm:ss"),
                     Esc(exitName),
                     profit, mae, mfe,
-                    etd, bars, tradeDate, resultado, commission
+                    etd, bars, tradeDate, resultado, commission,
+                    stopJson, objetivoJson
                 );
 
                 var content = new StringContent(json, Encoding.UTF8, "application/json");

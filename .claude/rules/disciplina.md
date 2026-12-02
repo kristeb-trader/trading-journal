@@ -66,6 +66,8 @@ reglas? El juicio lo escribe **`medir.py`** (`tu_operacion[i].juicio = {cumple, 
   precio (`TICKS_DE_MAS`). Si el plan la pone en tu vela o después: ✗ `anticipada` (Kris: «es entrada anticipada, se
   incumple reglas»); más lejos: ✗ `precio`, también si es deslizamiento (Kris: «déjalo así»); ya cancelada:
   ✗ `orden_cancelada`. Una orden a más de 5 puntos es otro setup. Sin orden cerca, los motivos de siempre.
+- **Tu stop y tu objetivo reales** (02/12): `trades.stop_inicial` / `objetivo_inicial`, de `SupabaseAutoExport`. Con los
+  dos, `medir` los usa tal cual; sin ellos (trades de antes o sin órdenes de protección), los deduce con el 1:1 como siempre.
 - **Tu gráfico del motor** (`subir_dia.grafico_tuyo`): `Documentos\NinjaTrader 8\fotos-chaumer\AAAA-MM-DD-motor.png`,
   lo que marcaba el motor hasta tu entrada, con tu operación y el juicio. No va al Journal (Kris).
 - **Los límites son los del perfil de la cuenta del trade en su fecha** (D-055, 17/11): `subir_dia.limites_de` →
