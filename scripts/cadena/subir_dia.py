@@ -307,10 +307,13 @@ def operacion_con_limites(V, d, fed, stop):
             'entrada': round(t2['e'], 2), 'stop': round(t2['s'], 2), 'riesgo': round(t2['r'], 2), 'resultado': t2.get('res')}
 
 
+FOTOS = os.path.join(os.path.expanduser('~'), 'Documents', 'NinjaTrader 8', 'fotos-chaumer')   # las de FotoChaumer
+
+
 def grafico_tuyo(r, ops, trades, d, V):
     """«Tu gráfico del motor» (02/12/2026): lo que marcaba el motor hasta TU entrada y tu operación encima, con el
-    juicio de la disciplina. Aparte de la gráfica del bot (que se corta en SU entrada): no se guarda en el repositorio,
-    solo en Cloudinary. → la URL, o None si no se puede dibujar."""
+    juicio de la disciplina. Aparte de la gráfica del bot (que se corta en SU entrada) y fuera del Journal: va a la
+    carpeta de las fotos de NinjaTrader, `AAAA-MM-DD-motor.png` (Kris, 02/12/2026). → la ruta, o None si no se puede."""
     D = r['D']
     por_minuto = {lector._minutos(k): i for i, k in enumerate(D)}
     trs = [tr for tr in sorted(trades, key=lambda x: str(x.get('entry_time') or ''))
@@ -332,9 +335,10 @@ def grafico_tuyo(r, ops, trades, d, V):
                         hora=op['hora'], h_out=str(tr.get('exit_time') or '')[:5], quien='Tu operación', juicio=op.get('juicio')))
     if not dib: return None
     f = f'{d[:4]}-{d[4:6]}-{d[6:]}'
-    png = os.path.join(SALIDA, f'tu-{f}.png')
+    os.makedirs(FOTOS, exist_ok=True)
+    png = os.path.join(FOTOS, f'{f}-motor.png')
     dia.dibujar(d, png, None, minimo_del_dia(f), operaciones=dib, V=V)
-    return subir_grafico(png, f'tu-{f}')
+    return png
 
 
 def huella_del_motor():
@@ -355,7 +359,7 @@ def tu_operacion(r, ev, t, trades, d, V=None, fed=False):
     limites = next((o.get('limites') for o in ops if o.get('limites')), None)
     out = {'huella': medir.huella_trades(trades, limites), 'huella_motor': huella_del_motor(), 'operaciones': ops}
     if ops and V is not None:
-        try: out['grafico'] = grafico_tuyo(r, ops, trades, d, V)
+        try: grafico_tuyo(r, ops, trades, d, V)
         except Exception as e: log(f'{f}  tu gráfico del motor: ❌ {e}')
     if not trades and V is not None:
         # Sin trade: ¿el plan, con los límites de su cuenta principal, daba una operación? Si no, no operar era lo
