@@ -29,7 +29,8 @@ EVENTOS_ANTES = 15      # minutos de eventos del motor antes de la entrada de Kr
 #   un trade de Kris posterior se juzga igual (02/11). «El bot es aparte: la disciplina mide mis entradas».
 # 6 (18/11/2026): los días SIN trade también se juzgan (Kris: «si realmente no se presentó un setup válido y no se
 #   operó, eso es cumplir disciplina»; puede que no se entrara por miedo). Va en `tu_operacion.sin_trade`.
-MEDIR_VERSION = 6
+# 7 (02/12/2026): «tu gráfico del motor» (`tu_operacion.grafico`): lo que marcaba el motor hasta tu entrada.
+MEDIR_VERSION = 7
 
 # ── El juicio: ¿tu trade cumplía las reglas? (10/11/2026, docs/disenos/2026-11-10-disciplina-reglas.md) ──
 # Solo las reglas de la entrada de Kris (12/11, D-053): NO se compara con la operación del bot —ni

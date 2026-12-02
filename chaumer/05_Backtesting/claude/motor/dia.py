@@ -19,15 +19,21 @@ MES={'01':'ENERO','02':'FEBRERO','03':'MARZO','04':'ABRIL','05':'MAYO','06':'JUN
      '07':'JULIO','08':'AGOSTO','09':'SEPTIEMBRE','10':'OCTUBRE','11':'NOVIEMBRE','12':'DICIEMBRE'}
 DIAS=['LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO','DOMINGO']
 
-def dibujar(dia, salida, datos, minimo=30):
-    V=lector.cargar(datos)
+def dibujar(dia, salida, datos, minimo=30, operaciones=None, V=None):
+    """operaciones (02/12/2026): las de Kris, con las mismas claves que la del motor (`t`) más `quien` y `juicio`.
+    Con ellas el gráfico es «tu gráfico del motor»: lo que marcaba el motor hasta TU entrada y tu operación encima,
+    en vez de la operación del bot. Sin ellas, el gráfico de siempre."""
+    if V is None: V=lector.cargar(datos)
     fomc = dia in lector.FOMC
     r=lector.leer_sesion(V,dia,minimo)   # minimo=1: el día parcial, tras la salida del bot (subir_dia.minimo_del_dia)
     ev,t=lector.detectar_setups(r, solo_reingresos=fomc)
     D,Z,b,fin=r['D'],r['Z'],r['b'],r['fin']
+    ops = list(operaciones) if operaciones else ([t] if t else [])
+    if operaciones: t = ops[0]                   # el corte, los puntos y el titulo van con la de Kris
 
     # ---- el corte: la vela donde la operacion da resultado, o el fin de ventana
-    corte = t['i_out'] if (t and t.get('i_out') is not None) else fin
+    corte = (max(o['i_out'] for o in ops if o.get('i_out') is not None) if any(o.get('i_out') is not None for o in ops)
+             else fin)
     # Al LLENARSE la orden termina el analisis del dia: no se marcan mas zonas.
     # (R-34, confirmado por el operador el 01/09/2026 sobre el 17 de julio)
     corte_z = t['i_fill'] if (t and t.get('i_fill') is not None) else corte
@@ -49,7 +55,7 @@ def dibujar(dia, salida, datos, minimo=30):
         ax.add_patch(Rectangle((x-an,lo),an*2,max(hi-lo,.25),facecolor=c,edgecolor=c,lw=.6,zorder=5))
 
     ylo=min(D[i]['l'] for i in S); yhi=max(D[i]['h'] for i in S)
-    if t: ylo=min(ylo,t['s'],t['t'],t['e']); yhi=max(yhi,t['s'],t['t'],t['e'])
+    for o in ops: ylo=min(ylo,o['s'],o['t'],o['e']); yhi=max(yhi,o['s'],o['t'],o['e'])
     pad=(yhi-ylo)*.07
     ax.set_facecolor(BG); ax.set_xlim(-1,W); ax.set_ylim(ylo-pad,yhi+pad)
 
@@ -155,8 +161,8 @@ def dibujar(dia, salida, datos, minimo=30):
         ax.plot(X_,Y_,color='#FFFFFF',lw=2.3,solid_capstyle='round',zorder=8)
         ax.plot(X_,Y_,'o',color='#FFFFFF',ms=5,mec=BG,mew=1.2,zorder=9)
 
-    # ---- la operacion
-    if t:
+    # ---- la operacion (o las de Kris)
+    for t in ops:
         x=t['i_fill']-off; xo=t['i_out']-off
         # CIERRE POR HORA (plan 3.46): verde si gana, rojo si pierde
         cres = (GRN if t['res']=='TARGET' else GOLD if t['res']=='ABIERTO'
@@ -171,6 +177,7 @@ def dibujar(dia, salida, datos, minimo=30):
         ax.add_patch(Rectangle((rx0,min(t['e'],t['t'])),rx1-rx0,abs(t['t']-t['e']),
                      facecolor=GRN,alpha=.13,edgecolor='none',zorder=1))
         der = x < N*0.55
+        cres = cres if not t.get('quien') else (GRN if (t['pts'] or 0)>=0 else RED)
         ax.annotate(f"{t['tipo']} {'alcista' if t['dir']>0 else 'bajista'} · {t['hora']}",
                     xy=(x+(.4 if der else -.4),t['e']),
                     xytext=(x+(2.0 if der else -2.0),t['e']+t['dir']*(yhi-ylo)*.07),color=cres,fontsize=13,
@@ -182,9 +189,15 @@ def dibujar(dia, salida, datos, minimo=30):
         fin_op = (f"ABIERTA a las {t.get('h_out','')}: sin stop ni objetivo"
                   if t['res']=='ABIERTO' else
                   f"{t['res']} en {t.get('h_out','')} · {sig}{t['pts']:.2f} pts = {sig}{t['pts']*2:.2f} USD")
-        sub=(f"Operación · {t['tipo']} {'alcista' if t['dir']>0 else 'bajista'} a las {t['hora']} · "
+    t = ops[0] if ops else None
+    if t:
+        sig='+' if (t['pts'] or 0)>=0 else ''
+        fin_op = (f"ABIERTA a las {t.get('h_out','')}: sin stop ni objetivo"
+                  if t['res']=='ABIERTO' else
+                  f"{t['res']} en {t.get('h_out','')} · {sig}{t['pts']:.2f} pts = {sig}{t['pts']*2:.2f} USD")
+        sub=(f"{t.get('quien','Operación')} · {t['tipo']} {'alcista' if t['dir']>0 else 'bajista'} a las {t['hora']} · "
              f"entrada {t['e']:.2f} · stop {t['s']:.2f} · objetivo {t['t']:.2f} · "
-             f"riesgo {t['r']:.2f} pts   →   {fin_op}")
+             f"riesgo {t['r']:.2f} pts   →   {fin_op}" + (f"   (+{len(ops)-1} más)" if len(ops)>1 else ''))
         cierre=''
     else:
         sub='NO HAY OPERACIÓN en toda la ventana'
@@ -202,11 +215,18 @@ def dibujar(dia, salida, datos, minimo=30):
     ax.text(0,1.072,f"{n} zonas marcadas · {viva} vigentes",
             transform=ax.transAxes,color=GREY,fontsize=12.5,va='bottom')
     ax.text(0,1.026,sub,transform=ax.transAxes,
-            color=(GRN if t and (t['res']=='TARGET' or (t['res']=='CIERRE POR HORA' and (t['pts'] or 0)>=0))
+            color=(GRN if t and (t['res']=='TARGET' or (t.get('quien') and (t['pts'] or 0)>=0)
+                                 or (t['res']=='CIERRE POR HORA' and (t['pts'] or 0)>=0))
                    else GOLD if (not t or t['res']=='ABIERTO') else RED),
             fontsize=13.5,fontweight='bold',va='bottom')
+    if t and t.get('juicio'):                    # el juicio de la disciplina sobre la operacion de Kris
+        j = t['juicio']
+        ax.text(1,1.072,('✓ dentro de las reglas · ' if j.get('cumple') else '✗ fuera de las reglas · ') + j.get('texto',''),
+                transform=ax.transAxes,color=GRN if j.get('cumple') else RED,fontsize=12.5,fontweight='bold',
+                ha='right',va='bottom')
     fig.savefig(salida,facecolor=BG,dpi=100)
-    return ev,t
+    plt.close(fig)                               # la cadena dibuja muchos dias seguidos
+    return ev,(None if operaciones else t)
 
 if __name__=='__main__':
     if len(sys.argv) < 3:

@@ -307,6 +307,36 @@ def operacion_con_limites(V, d, fed, stop):
             'entrada': round(t2['e'], 2), 'stop': round(t2['s'], 2), 'riesgo': round(t2['r'], 2), 'resultado': t2.get('res')}
 
 
+def grafico_tuyo(r, ops, trades, d, V):
+    """«Tu gráfico del motor» (02/12/2026): lo que marcaba el motor hasta TU entrada y tu operación encima, con el
+    juicio de la disciplina. Aparte de la gráfica del bot (que se corta en SU entrada): no se guarda en el repositorio,
+    solo en Cloudinary. → la URL, o None si no se puede dibujar."""
+    D = r['D']
+    por_minuto = {lector._minutos(k): i for i, k in enumerate(D)}
+    trs = [tr for tr in sorted(trades, key=lambda x: str(x.get('entry_time') or ''))
+           if tr.get('entry_time') and tr.get('entry_price') is not None]
+    dib = []
+    for op, tr in zip(ops, trs):
+        i_fill = por_minuto.get(medir._minutos_hhmm(tr['entry_time']) + 1)
+        if i_fill is None: continue
+        i_out = por_minuto.get(medir._minutos_hhmm(tr['exit_time']) + 1) if tr.get('exit_time') else None
+        if i_out is None or i_out < i_fill: i_out = min(len(D) - 1, max(i_fill, r['fin']))
+        nd = 1 if op['sentido'] == 'alcista' else -1
+        e = op['entrada']; s = op['stop'] if op['stop'] is not None else e; o = op['objetivo'] if op['objetivo'] is not None else e
+        pts = round((op['salida'] - e) * nd, 2) if op.get('salida') is not None else None
+        visto = medir.setup_visto(op)
+        dib.append(dict(tipo=(visto['codigo'].split('_')[0].replace('continuacion', 'Continuación').replace('reingreso', 'Reingreso')
+                              if visto else 'Entrada'),
+                        dir=nd, e=e, s=s, t=o, r=op['riesgo'] or 0, i=i_fill - 1, i_fill=i_fill, i_out=i_out,
+                        res={'target': 'TARGET', 'stop': 'STOP'}.get(op.get('resultado'), 'SALIDA'), pts=pts if pts is not None else 0,
+                        hora=op['hora'], h_out=str(tr.get('exit_time') or '')[:5], quien='Tu operación', juicio=op.get('juicio')))
+    if not dib: return None
+    f = f'{d[:4]}-{d[4:6]}-{d[6:]}'
+    png = os.path.join(SALIDA, f'tu-{f}.png')
+    dia.dibujar(d, png, None, minimo_del_dia(f), operaciones=dib, V=V)
+    return subir_grafico(png, f'tu-{f}')
+
+
 def huella_del_motor():
     return hashlib.sha256(open(os.path.join(BT, 'lector.py'), 'rb').read()).hexdigest()
 
@@ -324,6 +354,9 @@ def tu_operacion(r, ev, t, trades, d, V=None, fed=False):
     ops = medir.medir(r, ev, t, trades, d, limites_de=lim, ev_de=eventos_con_stop(V, d, fed) if V else None)
     limites = next((o.get('limites') for o in ops if o.get('limites')), None)
     out = {'huella': medir.huella_trades(trades, limites), 'huella_motor': huella_del_motor(), 'operaciones': ops}
+    if ops and V is not None:
+        try: out['grafico'] = grafico_tuyo(r, ops, trades, d, V)
+        except Exception as e: log(f'{f}  tu gráfico del motor: ❌ {e}')
     if not trades and V is not None:
         # Sin trade: ¿el plan, con los límites de su cuenta principal, daba una operación? Si no, no operar era lo
         # correcto (✓); si sí, es un setup válido no tomado (✗). Si Kris no se conectó, el Journal no lo cuenta.

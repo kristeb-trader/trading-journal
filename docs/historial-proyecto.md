@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-02c | «Tu gráfico del motor»: lo que veía el motor en tu entrada, con tu operación y el juicio |
 | 2026-12-02b | El motor ve la ruptura de una zona en la misma vela en que nace; tu trade se vuelve a medir con cada motor nuevo |
 | 2026-12-02 | El motor propone el setup en Telegram (✅ Sí, ese / ✏️ Cambiar); la disciplina no cambia |
 | 2026-12-01i | Análisis sin «Dónde ganas y dónde no» (por setup, por franja horaria y por día de la semana) |
@@ -123,6 +124,24 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-02c — «Tu gráfico del motor»
+
+Kris: *«validar únicamente mi entrada, independiente de la entrada del bot, pero sí teniendo en cuenta el gráfico
+operativo»*. Primer paso del orden aprobado (1 · tu gráfico, 2 · juzgar tu entrada directamente, 3 · tu stop y objetivo
+reales desde NinjaTrader).
+
+**Lo que se aclaró.** La disciplina ya no se compara con el bot (D-053) y juzga tu entrada con una pasada propia del
+motor, sin orden, que lee el día entero. Lo que se corta en la entrada del bot es solo **su gráfica** (a propósito). Lo
+que faltaba era ver qué marcaba el motor en **tu** entrada.
+
+**Lo que se hizo.** `dia.dibujar` acepta `operaciones` (las de Kris): corta las zonas en tu llenado, dibuja tu operación
+y pone el juicio arriba a la derecha. Sin ese argumento el gráfico de siempre sale idéntico, byte a byte (comprobado en
+4 días). `subir_dia.grafico_tuyo` lo dibuja al medir tu trade y lo sube a Cloudinary (no al repositorio, ni a la carpeta
+del bot): `tu_operacion.grafico`. `MEDIR_VERSION` 7 para rehacerlo; hechos del 20/11 al 2/12. Falta enseñarlo en el
+Journal (Kris elige el sitio).
 
 ---
 
