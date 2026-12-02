@@ -31,7 +31,12 @@ EVENTOS_ANTES = 15      # minutos de eventos del motor antes de la entrada de Kr
 #   operó, eso es cumplir disciplina»; puede que no se entrara por miedo). Va en `tu_operacion.sin_trade`.
 # 7 (02/12/2026): «tu gráfico del motor»: lo que marcaba el motor hasta tu entrada.
 # 8 (02/12/2026): ese gráfico va a la carpeta de fotos de NinjaTrader (AAAA-MM-DD-motor.png), no al Journal.
-MEDIR_VERSION = 8
+# 9 (02/12/2026): tu entrada se juzga contra la ORDEN del plan, no contra una ventana de minutos (`orden_del_plan`):
+#   vale si al llenarte había una orden válida puesta, sin cancelar y a 4 ticks o menos de tu precio. Kris: entrar
+#   antes de la consecución «es entrada anticipada, se incumple reglas»; «máximo 4 ticks».
+MEDIR_VERSION = 9
+TICKS_DE_MAS = 4        # lo que tu precio de entrada puede separarse del de la orden del plan
+MISMO_SETUP = 5.0       # puntos: una orden más lejos de tu entrada es otro setup, no el tuyo
 
 # ── El juicio: ¿tu trade cumplía las reglas? (10/11/2026, docs/disenos/2026-11-10-disciplina-reglas.md) ──
 # Solo las reglas de la entrada de Kris (12/11, D-053): NO se compara con la operación del bot —ni
@@ -58,6 +63,52 @@ TEXTO = {
     'fed': 'continuación en día de Fed',
     'premercado': 'rompimiento de una zona de premercado: sin continuación',
 }
+ORDEN = re.compile(r'\s*(\d{1,2}):(\d{2})\s+(CONTINUACI[OÓ]N|REINGRESO)\b.*?\b(alcista|bajista)\b.*?'
+                   r'entrada ([\d.]+) · stop ([\d.]+) · objetivo ([\d.]+) · riesgo ([\d.]+)\s+✓ orden enviada')
+
+
+def orden_del_plan(ev, D, i_fill, sentido, e, fin_v):
+    """La orden del plan que valía para TU entrada (02/12/2026). Las órdenes son las «✓ orden enviada» de la pasada de
+    auditoría (cada setup, solo); su vida se sigue con las mismas reglas que el motor aplica a la suya: se puede llenar
+    desde la vela siguiente a la que la pone, caduca a las 5 velas sin consecución, la cancela que el precio vuelva al
+    punto del stop (también dentro de la vela del llenado, por su color) y el fin de ventana.
+    → {'estado': 'viva'|'anticipada'|'lejos'|'cancelada', 'hora', 'tipo', 'entrada', 'riesgo', 'motivo'} o None."""
+    if i_fill is None: return None
+    por_minuto = {lector._minutos(k): i for i, k in enumerate(D)}
+    tol = TICKS_DE_MAS * lector.TICK + 1e-9
+    nd = 1 if sentido == 'alcista' else -1
+    viva = lejos = cancelada = anticipada = None
+    for l in ev or []:
+        m = ORDEN.match(l)
+        if not m or m[4] != sentido: continue
+        i_ev = por_minuto.get(int(m[1]) * 60 + int(m[2]))
+        # Las de las últimas PLAZO+1 velas (las de antes ya habían caducado) y las que pone en tu vela o en las 2 siguientes.
+        if i_ev is None or i_ev < i_fill - lector.PLAZO - 1 or i_ev > i_fill + 2: continue
+        o = {'hora': f'{m[1]}:{m[2]}', 'tipo': m[3].capitalize().replace('Continuacion', 'Continuación'),
+             'entrada': float(m[5]), 'stop': float(m[6]), 'riesgo': float(m[8])}
+        if i_ev >= i_fill:                      # el plan la pone en la vela de tu llenado o después
+            anticipada = anticipada or dict(o, estado='anticipada'); continue
+        if abs(e - o['entrada']) > MISMO_SETUP: continue     # a más distancia es otro setup, no el tuyo
+        # La del retroceso nuevo (plan 3.64) no se cancela porque el precio pase su stop: su stop se mueve con él.
+        retro = 'stop del retroceso nuevo' in l
+        motivo = None
+        for j in range(i_ev + 1, i_fill + 1):
+            k = D[j]
+            if j - i_ev > lector.PLAZO: motivo = 'caducó: 5 velas sin consecución'; break
+            toca_stop = not retro and ((k['l'] <= o['stop']) if nd > 0 else (k['h'] >= o['stop']))
+            if j == i_fill:
+                if toca_stop and ((k['c'] >= k['o']) if nd > 0 else (k['c'] < k['o'])):
+                    motivo = 'el precio volvió al punto del stop antes de llenar'
+                break
+            if toca_stop: motivo = 'el precio volvió al punto del stop'; break
+            if lector.hm(k) >= fin_v - 1: motivo = 'fin de ventana'; break
+        if motivo:
+            cancelada = dict(o, estado='cancelada', motivo=motivo); continue
+        if abs(e - o['entrada']) <= tol: viva = dict(o, estado='viva')
+        elif lejos is None or abs(e - o['entrada']) < abs(e - lejos['entrada']): lejos = dict(o, estado='lejos')
+    # Una orden ya puesta que te pilla cerca dice más que una que el plan pondría después (22/10: la de las 9:00 estaba
+    # puesta a 3 pts; la de las 9:01, en tu vela).
+    return viva or lejos or anticipada or cancelada
 
 
 def _minutos_hhmm(h):
@@ -105,6 +156,21 @@ def juicio(op, i, tr, limites=None):
     if op.get('noticia_cerca'): return mal('noticia', f"en la ventana de la noticia de las {op['noticia_cerca']}")
     if op.get('objetivo_libre') is False: return mal('objetivo_zona', TEXTO['objetivo_zona'])
 
+    # La orden del plan (MEDIR_VERSION 9): manda sobre lo que el motor anotó cerca de tu entrada.
+    o = op.get('orden_plan')
+    if o and o['estado'] == 'viva':
+        qty = int(tr.get('qty') or 0) if tr else 0
+        caben = int(riesgo_max // (o['riesgo'] * _usd_punto(tr))) if qty else None
+        return (mal('contratos', f'{qty} contratos (con ${_n(riesgo_max)} cabían {caben})') if caben is not None and qty > caben
+                else {'cumple': True, 'regla': None, 'texto': 'setup válido del plan'})
+    if o and o['estado'] == 'anticipada':
+        return mal('anticipada', f"entrada anticipada: el plan ponía la orden a las {o['hora']}, al confirmarse la consecución")
+    if o and o['estado'] == 'lejos':
+        return mal('precio', f"entraste en {_n(op['entrada'])} y la orden del plan estaba en {_n(o['entrada'])} "
+                             f"(máximo {TICKS_DE_MAS} ticks)")
+    if o and o['estado'] == 'cancelada':
+        return mal('orden_cancelada', f"la orden del plan de las {o['hora']} ya no existía: {o['motivo']}")
+
     m = _minutos_hhmm(op['hora'])
     hallado = None
     for l in op.get('eventos_motor') or []:
@@ -114,6 +180,8 @@ def juicio(op, i, tr, limites=None):
         sentido = ('alcista' if re.search(r'alcista|rompimiento de R ', txt) else
                    'bajista' if re.search(r'bajista|rompimiento de S ', txt) else None)
         if sentido != op['sentido']: continue
+        if '✓ orden enviada' in txt and 'orden_plan' in op:
+            continue                            # la decide orden_del_plan (versión 9)
         if '✓ orden enviada' in txt:
             # Los contratos que caben en el riesgo máximo, con el stop que el plan da a SU setup (el
             # deslizamiento de la salida no cuela falsos fallos); sin él, con el suyo.
@@ -262,6 +330,7 @@ def medir(r, ev, t, trades, dia, limites_de=None, ev_de=None):
         # rompimiento aunque lo descartara («CONTINUACIÓN alcista · entrada … · stop … ✗ descartado — …»).
         # Con los límites de su perfil: un setup que el plan descarta por 90 pts vale con 100 (D-055).
         op['eventos_motor'] = _eventos_cerca(ev_op, m_ent + 1 - EVENTOS_ANTES, m_ent + 1)
+        op['orden_plan'] = orden_del_plan(ev_op, D, i_fill, op['sentido'], e, r.get('fin_v') or 9999)
         op['contratos'] = int(tr['qty']) if tr.get('qty') is not None else None
         op['juicio'] = juicio(op, len(ops), tr, lim)
         ops.append(op)

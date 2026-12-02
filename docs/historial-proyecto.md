@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-02d | Tu entrada se juzga contra la orden del plan: anticipada, a más de 4 ticks o con la orden ya cancelada es ✗ |
 | 2026-12-02c | «Tu gráfico del motor»: lo que veía el motor en tu entrada, con tu operación y el juicio |
 | 2026-12-02b | El motor ve la ruptura de una zona en la misma vela en que nace; tu trade se vuelve a medir con cada motor nuevo |
 | 2026-12-02 | El motor propone el setup en Telegram (✅ Sí, ese / ✏️ Cambiar); la disciplina no cambia |
@@ -124,6 +125,28 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-02d — Tu entrada, contra la orden del plan
+
+Segundo paso del orden aprobado. El juicio emparejaba tu entrada con lo que el motor anotó entre 2 minutos antes y la
+vela de tu llenado, sin mirar si la orden del plan ya existía ni a qué precio: 4 entradas hechas **en la vela de la
+ruptura**, antes de la consecución, contaban como ✓.
+
+**Lo decidido por Kris.** Entrar antes de la consecución *«es entrada anticipada, se incumple reglas»*; entre tu precio
+y el de la orden del plan, *«máximo 4 ticks»*; y el deslizamiento a favor del trade también cuenta (*«déjalo así»*).
+
+**Lo que se hizo.** `medir.orden_del_plan`: las órdenes «✓ orden enviada» de la pasada de auditoría y su vida con las
+reglas del motor (desde la vela siguiente; caduca a las 5 velas; la cancela el precio en el punto del stop —no la del
+retroceso nuevo, cuyo stop se mueve— y el fin de ventana). ✓ si había una viva a ≤ 4 ticks; si no: `precio` (una puesta
+más lejos), `anticipada` (la pone en tu vela o después), `orden_cancelada`. Una orden a más de 5 puntos es otro setup.
+Las tres reglas, en `REGLA_TXT` (`db.js`). `MEDIR_VERSION` 9.
+
+**Verificado.** Ensayo sin escribir sobre los 35 trades desde el 1/10 (dos fallos míos corregidos antes de guardar: el
+27/10 cogía una orden de 124 pts y el 12/11 cancelaba una del retroceso nuevo). Cambian 7, todos a ✗: anticipada el
+16/10, 21/10, 26/10 y 19/11; precio el 14/10 (12 ticks), 20/10 (6) y 22/10 (12). Escrito y comprobado con un `SELECT`:
+16 de 35 dentro de las reglas. El Journal, con las etiquetas nuevas y la consola limpia.
 
 ---
 

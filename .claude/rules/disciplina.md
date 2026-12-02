@@ -59,6 +59,15 @@ reglas? El juicio lo escribe **`medir.py`** (`tu_operacion[i].juicio = {cumple, 
 - Los motivos del motor se reconocen por su frase (`MOTIVOS` de `medir.py`): **si `lector.py` cambia sus frases, se
   revisa esa tabla**; lo que no case cae en `otra` con su texto.
 - `MEDIR_VERSION` entra en la huella de `tu_operacion`: al cambiar el juicio, se sube y `medir_pendientes` vuelve a medir.
+  También al cambiar el motor (`tu_operacion.huella_motor`, 02/12): sin redibujar nada del bot.
+- **Tu entrada se juzga contra la ORDEN del plan** (`medir.orden_del_plan`, `MEDIR_VERSION` 9, 02/12): vale si al
+  llenarte había una orden válida (la «✓ orden enviada» de la pasada de auditoría) **ya puesta, sin cancelar** (5 velas
+  sin consecución, el precio en el punto del stop, el fin de ventana: las reglas del motor) y a **4 ticks o menos** de tu
+  precio (`TICKS_DE_MAS`). Si el plan la pone en tu vela o después: ✗ `anticipada` (Kris: «es entrada anticipada, se
+  incumple reglas»); más lejos: ✗ `precio`, también si es deslizamiento (Kris: «déjalo así»); ya cancelada:
+  ✗ `orden_cancelada`. Una orden a más de 5 puntos es otro setup. Sin orden cerca, los motivos de siempre.
+- **Tu gráfico del motor** (`subir_dia.grafico_tuyo`): `Documentos\NinjaTrader 8\fotos-chaumer\AAAA-MM-DD-motor.png`,
+  lo que marcaba el motor hasta tu entrada, con tu operación y el juicio. No va al Journal (Kris).
 - **Los límites son los del perfil de la cuenta del trade en su fecha** (D-055, 17/11): `subir_dia.limites_de` →
   `parametros_vigentes`; van en `op.limites` y en la huella (editarlos en Datos rehace la medición de los últimos días).
   Los eventos salen de **una segunda pasada del motor en modo auditoría** (`eventos_con_stop`, en memoria: `lector.py`
