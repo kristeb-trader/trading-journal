@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-02f | La curva de equity arranca en $0: con un solo día en el mes ya se ve la línea |
 | 2026-12-02e | NinjaTrader apunta el stop y el objetivo con que entras; la disciplina deja de deducirlos con el 1:1 |
 | 2026-12-02d | Tu entrada se juzga contra la orden del plan: anticipada, a más de 4 ticks o con la orden ya cancelada es ✗ |
 | 2026-12-02c | «Tu gráfico del motor»: lo que veía el motor en tu entrada, con tu operación y el juicio |
@@ -126,6 +127,16 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-02f — La curva de equity arranca en $0
+
+Kris: *«la Curva de Equity — P&L Acumulado: hoy hice 99 pero no me muestra nada en la gráfica»*. Con un solo día en el
+mes la curva tenía un único punto, y una línea necesita dos: no se veía nada. `Metrics.pintarEquity` (`js/metrics.js`)
+añade un punto de arranque en 0 («Inicio») antes del primer día, así que el primer día ya sube o baja desde el cero. Vale
+para todas las curvas que la usan (Calendario, Análisis, Comparador, Backtesting). El tooltip del arranque no lleva «Del
+día». **Verificado** con puppeteer: el 02/12 con +$98,98 dibuja la línea de $0 a +$99, sin errores.
 
 ---
 

@@ -718,7 +718,10 @@ const Metrics = (() => {
     const byDate = porDia
     const dates = Object.keys(byDate).sort()
     let cum = 0
-    const data = dates.map(d => { cum += byDate[d]; return parseFloat(cum.toFixed(2)) })
+    // La curva arranca en 0, un punto antes del primer día (02/12/2026, Kris: «hoy hice 99 pero no me muestra
+    // nada»): con un solo día había un punto suelto y ninguna línea. Así el primer día ya sube o baja desde el cero.
+    // El índice 0 es ese arranque: `dates[i - 1]` es el día del punto i.
+    const data = dates.length ? [0, ...dates.map(d => { cum += byDate[d]; return parseFloat(cum.toFixed(2)) })] : []
     // Un mes sin trades sigue pintando los ejes vacíos: dejar el lienzo en blanco
     // bajo un título parece que algo se rompió.
 
@@ -871,7 +874,7 @@ const Metrics = (() => {
 
     equityInst[canvasId] = new Chart(ctx, {
       type: 'line',
-      data: { labels: dates.map(etiquetaDia), datasets: [{
+      data: { labels: dates.length ? ['Inicio', ...dates.map(etiquetaDia)] : [], datasets: [{
         label: 'P&L Acumulado', data,
         borderColor: linea,
         borderWidth: 2.25,
@@ -909,9 +912,9 @@ const Metrics = (() => {
               labelTextColor: c => colorDe(c.raw),
               footer: items => {
                 const i = items[0]?.dataIndex
-                if (i == null) return ''
-                const extra = pie ? pie(dates[i]) : ''
-                return [`Del día  ${conUnidad(byDate[dates[i]])}`, extra].filter(Boolean)
+                if (!i) return ''                     // el arranque en 0 no es un día
+                const extra = pie ? pie(dates[i - 1]) : ''
+                return [`Del día  ${conUnidad(byDate[dates[i - 1]])}`, extra].filter(Boolean)
               },
             },
           },
