@@ -539,6 +539,105 @@ namespace NinjaTrader.NinjaScript.AddOns
             }
         }
 
+        // ── El setup que veía el motor (02/12/2026, Kris: «el motor propone y yo confirmo») ──
+        // Lo llama FotoChaumer al cerrar el trade, desde un hilo de fondo (nunca el de la interfaz: espera aquí).
+        // Pide las velas del día hasta la última cerrada, como la exportación, a un archivo aparte (no toca datos\dia ni
+        // sus marcas) y lanza el puente en modo --setup-motor, que solo lee: ni Supabase ni la ficha del motor.
+        // Devuelve {codigo, valido, linea, hora} o null (sin conexión, sin trade, o el motor no veía ningún setup).
+        public static JObject SetupDelMotor(DateTime dia)
+        {
+            try
+            {
+                Config cfg = LeerConfig();
+                if (!cfg.Activo || !HayConexion() || !File.Exists(cfg.Puente)) return null;
+                string fecha = dia.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                string dir = Path.Combine(DirNT, "cadena-diaria");
+                Directory.CreateDirectory(dir);
+                string ruta = Path.Combine(dir, "setup-" + fecha + ".txt");
+                if (!VelasHastaAhora(cfg, dia, ruta)) return null;
+
+                ProcessStartInfo psi = new ProcessStartInfo(cfg.Python, "\"" + cfg.Puente + "\" --setup-motor " + fecha + " \"" + ruta + "\"")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    StandardOutputEncoding = Encoding.UTF8,
+                    StandardErrorEncoding = Encoding.UTF8,
+                    WorkingDirectory = Path.GetDirectoryName(cfg.Puente),
+                };
+                psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+                using (Process pr = Process.Start(psi))
+                {
+                    System.Threading.Tasks.Task<string> err = pr.StandardError.ReadToEndAsync();
+                    string salida = pr.StandardOutput.ReadToEnd();
+                    if (!pr.WaitForExit(120000)) { try { pr.Kill(); } catch { } Log(fecha + "  setup del motor: el puente no terminó en 2 min"); return null; }
+                    if (!string.IsNullOrEmpty(err.Result)) Log("  setup ! " + err.Result.Trim());
+                    foreach (string l in salida.Split('\n'))
+                    {
+                        string t = l.Trim();
+                        if (!t.StartsWith("SETUP_MOTOR ")) { if (t.Length > 0) Log("  setup · " + t); continue; }
+                        JObject j = JObject.Parse(t.Substring(12));
+                        return j["codigo"] != null ? j : null;
+                    }
+                }
+                Log(fecha + "  setup del motor: el puente no dijo nada");
+            }
+            catch (Exception e) { Log("setup del motor: ❌ " + e.Message); }
+            return null;
+        }
+
+        // Las velas del día (de las 00:00 del día hábil anterior a la última vela CERRADA), como la exportación.
+        private static bool VelasHastaAhora(Config cfg, DateTime dia, string ruta)
+        {
+            bool ok = false;
+            var listo = new System.Threading.ManualResetEvent(false);
+            Application.Current.Dispatcher.BeginInvoke(new Action(delegate
+            {
+                try
+                {
+                    Instrument ins = Contrato(cfg, dia);
+                    if (ins == null) { Log("setup del motor: no encuentro el contrato vigente de " + cfg.Instrumento); listo.Set(); return; }
+                    TimeZoneInfo zonaNT = NinjaTrader.Core.Globals.GeneralOptions.TimeZoneInfo;
+                    DateTime ahoraUtc = DateTime.UtcNow;
+                    BarsRequest req = new BarsRequest(ins, HabilAnterior(dia).Date, TimeZoneInfo.ConvertTimeFromUtc(ahoraUtc.AddMinutes(2), zonaNT));
+                    req.BarsPeriod = new BarsPeriod { BarsPeriodType = BarsPeriodType.Minute, Value = 1, MarketDataType = MarketDataType.Last };
+                    req.TradingHours = ins.MasterInstrument.TradingHours;
+                    req.MergePolicy = MergePolicy.UseGlobalSettings;
+                    req.Request(new Action<BarsRequest, ErrorCode, string>(delegate (BarsRequest r, ErrorCode err, string msg)
+                    {
+                        try
+                        {
+                            if (err != ErrorCode.NoError) { Log("setup del motor: ❌ " + ins.FullName + ": " + err + " " + msg); return; }
+                            CultureInfo inv = CultureInfo.InvariantCulture;
+                            StringBuilder sb = new StringBuilder();
+                            int n = 0;
+                            for (int k = 0; k < r.Bars.Count; k++)
+                            {
+                                DateTime utc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(r.Bars.GetTime(k), DateTimeKind.Unspecified), zonaNT);
+                                if (utc > ahoraUtc) break;                       // la vela que se está formando, no
+                                sb.Append(utc.ToString("yyyyMMdd HHmmss", inv)).Append(';')
+                                  .Append(r.Bars.GetOpen(k).ToString(inv)).Append(';')
+                                  .Append(r.Bars.GetHigh(k).ToString(inv)).Append(';')
+                                  .Append(r.Bars.GetLow(k).ToString(inv)).Append(';')
+                                  .Append(r.Bars.GetClose(k).ToString(inv)).Append(';')
+                                  .Append(r.Bars.GetVolume(k).ToString(inv)).Append("\r\n");
+                                n++;
+                            }
+                            if (n == 0) { Log("setup del motor: " + ins.FullName + " no devolvió velas"); return; }
+                            File.WriteAllText(ruta, sb.ToString(), new UTF8Encoding(false));
+                            ok = true;
+                        }
+                        catch (Exception e) { Log("setup del motor: ❌ " + e.Message); }
+                        finally { r.Dispose(); listo.Set(); }
+                    }));
+                }
+                catch (Exception e) { Log("setup del motor: ❌ " + e.Message); listo.Set(); }
+            }));
+            if (!listo.WaitOne(60000)) Log("setup del motor: las velas no llegaron en 1 min");
+            return ok;
+        }
+
         // ── Registro ─────────────────────────────────────────────────────────
         private static readonly object candadoLog = new object();
 

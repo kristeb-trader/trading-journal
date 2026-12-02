@@ -439,6 +439,14 @@ namespace NinjaTrader.NinjaScript.Indicators
                 string secreto = Leer(Path.Combine(ChaumerNT.DIR_NT, "telegram-notify-secret.txt"));
                 if (string.IsNullOrEmpty(secreto)) { Print("[FotoChaumer] sin telegram-notify-secret.txt: la foto no va a Telegram"); return; }
                 var cuerpo = new JObject { { "fecha", dia.ToString("yyyy-MM-dd") }, { "png", Convert.ToBase64String(png) }, { "final", final } };
+                // El setup que veía el motor en la entrada (02/12/2026): Telegram lo propone y Kris confirma o cambia.
+                // Sin él (sin conexión, sin trade, o el motor no veía ninguno), la pregunta de siempre.
+                if (!final)
+                {
+                    JObject sm = NinjaTrader.NinjaScript.AddOns.CadenaDiaria.SetupDelMotor(dia);
+                    if (sm != null) cuerpo["setup_motor"] = sm;
+                    Print("[FotoChaumer] setup del motor: " + (sm != null ? (string)sm["codigo"] : "ninguno"));
+                }
                 using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) })
                 {
                     var req = new HttpRequestMessage(HttpMethod.Post, TELEGRAM_FOTO);

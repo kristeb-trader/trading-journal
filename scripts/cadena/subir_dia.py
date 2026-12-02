@@ -11,6 +11,7 @@ scripts/cadena/prueba_motor.py (D-026, D-028).
     python scripts/cadena/subir_dia.py --pendientes [--dias 10]        lo que falte o tenga velas nuevas
     python scripts/cadena/subir_dia.py --comparar                      fase 7e: AddOn contra exportación manual
     python scripts/cadena/subir_dia.py --publicar [--ensayo]           solo subir al portal lo de claude/ ya registrado
+    python scripts/cadena/subir_dia.py --setup-motor AAAA-MM-DD velas  el setup que veía el motor en tu entrada (FotoChaumer)
 
 Lo lanza el AddOn CadenaDiaria de NinjaTrader; a mano, el acceso directo "Subir el dia.bat".
 Clave: la service_role de los indicadores (Documentos\\NinjaTrader 8\\supabase-service-key.txt).
@@ -454,15 +455,17 @@ def _ohlc(linea):
     return tuple(float(x) for x in p[1:5]) if len(p) >= 6 else None
 
 
-def fuente(fecha):
+def fuente(fecha, servidor=None):
     """(ruta, origen, diferencias) de las velas con las que se hace la ficha. Si el bot guardó la ventana tal como la
     vio en vivo (`datos/dia_bot/`), MANDAN sus velas: se escribe una mezcla —la exportación del servidor con las velas
     del bot encima— y se usa esa. Las diferencias con el servidor van a los avisos de la ficha. Diseño:
     docs/disenos/2026-10-19-velas-del-bot.md. (None, None, []) si no hay exportación del servidor."""
-    manual, auto = archivos(fecha)
-    servidor = manual or auto
-    if not servidor: return None, None, []
-    origen = 'manual' if manual else 'addon'
+    if servidor: origen = 'foto'          # las velas que pidió FotoChaumer al cerrar el trade (setup_del_motor)
+    else:
+        manual, auto = archivos(fecha)
+        servidor = manual or auto
+        if not servidor: return None, None, []
+        origen = 'manual' if manual else 'addon'
     bot = os.path.join(DIA_BOT, f'{fecha}.txt')
     if not os.path.exists(bot): return servidor, origen, []
     del_bot = {}
@@ -487,7 +490,7 @@ def fuente(fecha):
         salida.append(l)
     salida += [b for k, b in sorted(del_bot.items()) if k not in vistas]      # lo que el bot vio después del servidor
     salida.sort(key=lambda x: x[:15])
-    mezcla = os.path.join(DIA_BOT, f'{fecha}.mezcla.txt')
+    mezcla = os.path.join(DIA_BOT, f'{fecha}.mezcla{".foto" if origen == "foto" else ""}.txt')
     with open(mezcla, 'w', encoding='utf-8', newline='\n') as fh: fh.write('\n'.join(salida) + '\n')
     return mezcla, 'bot', dif
 
@@ -728,7 +731,47 @@ def publicar_sesiones(ensayo=False):
         log(f'publicar: ❌ {e}')
 
 
+def setup_del_motor(fecha, velas):
+    """`--setup-motor AAAA-MM-DD velas.txt` (02/12/2026, Kris: «el motor propone y yo confirmo»). Lo lanza FotoChaumer
+    al cerrar el trade, con las velas del día hasta ese momento: el motor lee el día como en la ficha (las velas del
+    bot mandan, los números del bot, los límites de la cuenta de Kris) y dice qué setup veía en la vela de su primera
+    entrada (`medir.setup_visto`). Imprime una línea `SETUP_MOTOR {json}` ({} si no veía ninguno o no se pudo leer).
+    No escribe nada en Supabase ni en motor_fichas: el candado no se toca, la ficha la sigue haciendo la cadena."""
+    global minimo_del_dia
+    out = {}
+    try:
+        d = fecha.replace('-', '')
+        umbral, _ = umbral_del_plan()
+        fed_set = dias_fed()
+        noticias_rojas()
+        path, _, _ = fuente(fecha, velas)
+        nb = numeros_del_bot(fecha)
+        lector.UMBRAL_VOL = nb['UMBRAL_VOL'] if nb['_origen'] == 'supabase' else umbral
+        lector.FOMC = set(fed_set)
+        trades = [t for t in (trades_del_dia(fecha) or []) if t.get('entry_time')]
+        if trades:
+            antes, minimo_del_dia = minimo_del_dia, (lambda f: 1)     # la ventana aún no acabó: basta lo que haya
+            try:
+                estado, ficha, _ = ficha_del_dia(lector.cargar(path), d, lector.UMBRAL_VOL, d in fed_set, trades[:1])
+            finally:
+                minimo_del_dia = antes
+            ops = (ficha.get('tu_operacion') or {}).get('operaciones') or [] if estado == 'ok' else []
+            visto = medir.setup_visto(ops[0]) if ops else None
+            if visto: out = {**visto, 'hora': ops[0]['hora']}
+            log(f'{fecha}  setup del motor para la entrada de las {ops[0]["hora"] if ops else "?"}: '
+                f'{(visto or {}).get("codigo") or "ninguno"}' + ('' if estado == 'ok' else f' ({estado})'))
+        else:
+            log(f'{fecha}  setup del motor: aún no hay trade en Supabase')
+    except Exception as e:
+        log(f'{fecha}  setup del motor: ❌ {e}')
+    print('SETUP_MOTOR ' + json.dumps(out, ensure_ascii=False))
+    return 0
+
+
 def main(argv):
+    if '--setup-motor' in argv:
+        i = argv.index('--setup-motor')
+        return setup_del_motor(argv[i + 1], argv[i + 2])
     if '--comparar' in argv: return comparar_todo()
     if '--publicar' in argv:
         publicar_sesiones(ensayo='--ensayo' in argv); return 0

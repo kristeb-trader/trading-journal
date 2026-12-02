@@ -364,8 +364,8 @@ async function startSesionFlow(chatId, token, kv, env) {
 // GUARDA (KV `t:<fecha>`) y la pregunta llega con la foto de la operación que hace FotoChaumer 3 minutos
 // después (`/foto`): el trade en el pie, y solo 2 botones, Continuación o Reingreso, porque la dirección
 // sale del trade (Long → alcista, Short → bajista). Si la foto no llega en 8 minutos (FotoChaumer
-// apagado o sin red), el cron pregunta igual, sin foto. Lo que el motor vio no se usa: el setup sigue
-// siendo la lectura de Kris (y el candado, D-026).
+// apagado o sin red), el cron pregunta igual, sin foto. Desde el 02/12/2026 la foto trae el setup que veía el motor
+// (`propuestaDelMotor`): se propone y Kris lo confirma o lo cambia; el que se guarda sigue siendo el suyo.
 const ESPERA_FOTO_MS = 8 * 60 * 1000;
 
 async function tradesDelDia(env, fecha) {
@@ -423,13 +423,32 @@ async function puedePreguntar(env, chatId, fecha) {
   return true;
 }
 
+// La propuesta del motor (02/12/2026, Kris: «el motor propone y yo confirmo»): FotoChaumer manda con la foto el setup
+// que el motor veía en la vela de la entrada (`setup_motor`, de `subir_dia.py --setup-motor`). Se pregunta si es ese:
+// «✅ Sí» guarda ese código como si se hubiera elegido; «Cambiar» enseña los botones de siempre. Sin propuesta (sin foto,
+// o el motor no veía ninguno), la pregunta de siempre. Solo propone: el setup sigue siendo el que confirma Kris.
+async function propuestaDelMotor(env, sm) {
+  if (!sm || !sm.codigo) return null;
+  const elegido = (await fetchSetups(env)).find(s => s.codigo === sm.codigo);
+  if (!elegido) return null;
+  return {
+    texto: `🤖 El motor ve: <b>${escHtml(elegido.nombre)}</b>\n\n¿Es ese tu setup?`,
+    teclado: { inline_keyboard: [[
+      { text: '✅ Sí, ese', callback_data: `setup_${elegido.codigo}` },
+      { text: '✏️ Cambiar', callback_data: 'cambiar_setup' },
+    ]] },
+  };
+}
+
 // Arranca el registro: la pregunta del setup con el trade, con la foto si la hay.
-async function preguntarTrasTrade(env, fecha, png) {
+async function preguntarTrasTrade(env, fecha, png, sm = null) {
   const chatId = env.ALLOWED_CHAT_ID;
   await env.KV.delete(`p:${fecha}`);
   if (!chatId || !(await puedePreguntar(env, chatId, fecha))) return 'no toca';
   const trades = await tradesDelDia(env, fecha);
-  const q = await preguntaSetup(env, fecha);
+  const q = { ...(await preguntaSetup(env, fecha)) };
+  const prop = await propuestaDelMotor(env, sm);
+  if (prop) Object.assign(q, prop);
   const texto = `🔔 <b>Trade cerrado · ${diaMes(fecha)}</b>\n${lineasTrades(trades)}\n\n${q.texto}`;
   let ok = false;
   if (png) {
@@ -538,6 +557,16 @@ async function handleCallback(cbq, env) {
   const state = await getState(env.KV, chatId);
   if (!state) {
     await sendMessage(token, chatId, '⏱ Sesión expirada. Usa /sesion para empezar.');
+    return;
+  }
+
+  // «Cambiar» la propuesta del motor (02/12/2026): los botones de siempre, en el mismo mensaje.
+  if (action === 'cambiar_setup') {
+    if (state.step !== STEPS.SETUP) return;
+    const q = await preguntaSetup(env, state.data.sesion_date);
+    state.data._dir = q.dir;
+    await saveState(env.KV, chatId, state);
+    await tg(token, 'editMessageReplyMarkup', { chat_id: chatId, message_id: msgId, reply_markup: q.teclado });
     return;
   }
 
@@ -732,7 +761,7 @@ async function handleNotify(request, env) {
 async function handleFoto(request, env) {
   const token = request.headers.get('X-Notify-Token');
   if (!token || token !== env.NOTIFY_SECRET) return new Response('Unauthorized', { status: 403 });
-  const { fecha, png, final } = await request.json().catch(() => ({}));
+  const { fecha, png, final, setup_motor } = await request.json().catch(() => ({}));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || '')) return new Response('fecha', { status: 400 });
   const bytes = png ? Uint8Array.from(atob(png), c => c.charCodeAt(0)) : null;
   // La foto final, con sus placas (25/11/2026): como ARCHIVO, para que Telegram no la recomprima.
@@ -747,7 +776,7 @@ async function handleFoto(request, env) {
     return new Response(r.ok ? 'final enviada' : `sendDocument ${r.status}`);
   }
   if (!(await env.KV.get(`p:${fecha}`))) return new Response('sin trade pendiente');
-  return new Response(await preguntarTrasTrade(env, fecha, bytes));
+  return new Response(await preguntarTrasTrade(env, fecha, bytes, setup_motor));
 }
 
 // Cada 5 minutos: si un trade lleva 8 minutos sin foto, se pregunta igual (sin foto).

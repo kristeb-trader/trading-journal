@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-12-01
+**Última actualización:** 2026-12-02
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-02 | El motor propone el setup en Telegram (✅ Sí, ese / ✏️ Cambiar); la disciplina no cambia |
 | 2026-12-01i | Análisis sin «Dónde ganas y dónde no» (por setup, por franja horaria y por día de la semana) |
 | 2026-12-01h | Análisis: los filtros bajan al panel del final junto a PDF e Imagen, «En vacaciones» en el Resumen y el valor final de la curva junto al último punto |
 | 2026-12-01g | Disciplina en dos subpantallas, Dentro y Fuera de las reglas, y el visor que recorre solo las gráficas de una |
@@ -121,6 +122,32 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-02 — El motor propone el setup en Telegram
+
+**Lo que pidió Kris.** Que el setup se detecte solo. De las tres salidas (automático del todo, el motor propone y Kris
+confirma, o el motor rellena solo si no contesta) eligió la **2**. Antes se comprobó que la disciplina no cambia con
+ninguna: el juicio de cada trade (`medir.juicio`) mira la hora, el sentido, el stop, los contratos, la ventana y la
+noticia, nunca el setup declarado.
+
+**Lo que se hizo.** Al hacer la foto automática, `FotoChaumer` (antes de mandarla a Telegram) llama a
+`CadenaDiaria.SetupDelMotor`: pide las velas del día hasta la última cerrada, a un archivo aparte, y lanza
+`subir_dia.py --setup-motor`. El puente lee el día como en la ficha (las velas del bot mandan, los números del bot, los
+límites de la cuenta de Kris, sin exigir la ventana entera) y `medir.setup_visto` toma la línea del motor de la primera
+entrada, con la misma ventana y el mismo sentido que el juicio (un setup válido manda sobre uno descartado). Solo lee:
+ni Supabase ni `motor_fichas`. El bot de Telegram (`propuestaDelMotor`) pone «🤖 El motor ve: Continuación bajista ·
+¿Es ese tu setup?» con **✅ Sí, ese** (guarda ese código y sigue al análisis) o **✏️ Cambiar** (los botones de siempre
+en el mismo mensaje). Sin propuesta, la pregunta de siempre. Cambia el candado (D-026) en una cosa: el tipo de setup que
+veía el motor se ve antes de registrar, y Kris lo aceptó al elegir la 2.
+
+**Verificado.** El puente, contra las fichas guardadas: 25, 24 y 20/11 (Continuación bajista), 18/11 (Reingreso
+alcista), 05/11 (Reingreso alcista, descartado) coinciden con lo que Kris registró; 23 y 17/11, y hoy, sin setup en la
+vela de la entrada (sale la pregunta de siempre). El bot, con Telegram y Supabase simulados: la propuesta, «Sí» →
+análisis con el setup guardado, «Cambiar» → Continuación / Reingreso, y sin propuesta, la de siempre.
+`CadenaDiaria.cs` compila entero con `csc`; `FotoChaumer.cs`, los mismos errores que su versión anterior (los de C# 6
+que NinjaTrader sí acepta). **Hay que copiar `CadenaDiaria.cs` y `FotoChaumer.cs` a NinjaTrader y F5.**
 
 ---
 

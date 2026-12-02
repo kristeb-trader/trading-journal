@@ -149,6 +149,28 @@ def juicio(op, i, tr, limites=None):
     return hallado or mal('sin_setup', 'el motor no veía ningún setup a esa hora')
 
 
+def setup_visto(op):
+    """El setup que el motor veía a la hora de la entrada de Kris (02/12/2026): con la misma ventana y el mismo sentido
+    que `juicio` (de 2 minutos antes a la vela del llenado), el tipo de la línea del motor, válida o descartada.
+    → {'codigo': 'continuacion_bajista', 'valido': bool, 'linea': …} o None si el motor no veía ninguno.
+    Es solo la PROPUESTA de Telegram: Kris la confirma o la cambia; no entra en la disciplina."""
+    m = _minutos_hhmm(op['hora'])
+    visto = None
+    for l in op.get('eventos_motor') or []:
+        mm = re.match(r'\s*(\d{1,2}):(\d{2})\s+(.*)', l)
+        if not mm or not (m - 2 <= int(mm[1]) * 60 + int(mm[2]) <= m + 1): continue
+        txt = mm[3]
+        sentido = ('alcista' if re.search(r'alcista|rompimiento de R ', txt) else
+                   'bajista' if re.search(r'bajista|rompimiento de S ', txt) else None)
+        tipo = re.search(r'\b(CONTINUACI[OÓ]N|REINGRESO)\b', txt)
+        if sentido != op['sentido'] or not tipo or ('✓' not in txt and '✗' not in txt): continue
+        valido = '✓' in txt
+        if visto and visto['valido'] and not valido: continue      # un setup válido manda sobre uno descartado
+        fam = 'reingreso' if tipo[1] == 'REINGRESO' else 'continuacion'
+        visto = {'codigo': f'{fam}_{sentido}', 'valido': valido, 'linea': l.strip()}
+    return visto
+
+
 def _eventos_cerca(ev, desde, hasta):
     out = []
     for l in ev:
