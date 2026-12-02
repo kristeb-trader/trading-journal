@@ -139,9 +139,9 @@ que faltaba era ver qué marcaba el motor en **tu** entrada.
 
 **Lo que se hizo.** `dia.dibujar` acepta `operaciones` (las de Kris): corta las zonas en tu llenado, dibuja tu operación
 y pone el juicio arriba a la derecha. Sin ese argumento el gráfico de siempre sale idéntico, byte a byte (comprobado en
-4 días). `subir_dia.grafico_tuyo` lo dibuja al medir tu trade y lo sube a Cloudinary (no al repositorio, ni a la carpeta
-del bot): `tu_operacion.grafico`. `MEDIR_VERSION` 7 para rehacerlo; hechos del 20/11 al 2/12. Falta enseñarlo en el
-Journal (Kris elige el sitio).
+4 días). `subir_dia.grafico_tuyo` lo dibuja al medir tu trade. **No va al Journal** (Kris: «no es necesario dejarla en el
+journal»): se guarda en `Documentos\NinjaTrader 8\fotos-chaumer\AAAA-MM-DD-motor.png`, junto a las de FotoChaumer, ni
+en el repositorio ni en la carpeta del bot. `MEDIR_VERSION` 8 para rehacerlos; hechos los de tus trades del 16/11 al 2/12.
 
 ---
 
