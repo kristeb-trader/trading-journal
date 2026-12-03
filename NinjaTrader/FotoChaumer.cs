@@ -19,7 +19,8 @@
 //             sesiones.imagen_placas = true: el visor no repite sus placas) y llega a Telegram como archivo, una vez.
 //             Si cambia un dato (el setup, el motivo), se vuelve a armar. Los días anteriores al 25/11 no se tocan.
 //   Respeta   la automática NO pisa una imagen que Kris haya puesto en el Diario: solo escribe si el día no tiene
-//             o si la que tiene la subió ella (la apunta en AAAA-MM-DD.url). El botón sí la reemplaza.
+//             o si la que tiene la subió ella (la apunta en control\AAAA-MM-DD.url). El botón sí la reemplaza.
+//   Marcas    .salida, .url, .placas y .telegram van en fotos-chaumer\control\ (03/12/2026); en la carpeta, solo imágenes.
 //
 // La fecha de la foto es la de la última vela del gráfico (en Market Replay, el día que se reproduce). Sábado y
 // domingo, solo en el PC. La cuenta principal es objetivos.cuenta_principal, la misma de SupabaseAutoExport.
@@ -97,6 +98,7 @@ namespace NinjaTrader.NinjaScript.Indicators
             {
                 try   { nuevaYork = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time"); }
                 catch { nuevaYork = null; }
+                OrdenarMarcas();
             }
             else if (State == State.Historical)
             {
@@ -547,7 +549,31 @@ namespace NinjaTrader.NinjaScript.Indicators
         }
 
         // ── Utilidades ───────────────────────────────────────────────────────
-        private static string Ruta(DateTime dia, string ext) { return Path.Combine(DIR, dia.ToString("yyyy-MM-dd") + ext); }
+        // Las imágenes, en la carpeta; las marcas (.salida, .url, .placas, .telegram), en «control» (Kris, 03/12/2026).
+        private static readonly string DIR_CONTROL = Path.Combine(DIR, "control");
+        private static string Ruta(DateTime dia, string ext)
+        {
+            return Path.Combine(ext.EndsWith(".png") ? DIR : DIR_CONTROL, dia.ToString("yyyy-MM-dd") + ext);
+        }
+
+        // Una vez al cargar: las marcas que quedaron sueltas en la carpeta (hasta el 03/12/2026), a «control».
+        // Si ya hay una con el mismo nombre en «control», manda esa y la suelta se borra.
+        private static void OrdenarMarcas()
+        {
+            try
+            {
+                if (!Directory.Exists(DIR)) return;
+                Directory.CreateDirectory(DIR_CONTROL);
+                foreach (string f in Directory.GetFiles(DIR))
+                {
+                    string ext = Path.GetExtension(f).ToLowerInvariant();
+                    if (ext != ".salida" && ext != ".url" && ext != ".placas" && ext != ".telegram") continue;
+                    string destino = Path.Combine(DIR_CONTROL, Path.GetFileName(f));
+                    if (File.Exists(destino)) File.Delete(f); else File.Move(f, destino);
+                }
+            }
+            catch { }
+        }
 
         private static string Leer(string ruta)
         {
@@ -556,7 +582,7 @@ namespace NinjaTrader.NinjaScript.Indicators
 
         private static void Escribir(string ruta, string txt)
         {
-            try { Directory.CreateDirectory(DIR); File.WriteAllText(ruta, txt); } catch { }
+            try { Directory.CreateDirectory(Path.GetDirectoryName(ruta)); File.WriteAllText(ruta, txt); } catch { }
         }
 
         private static string Corto(string s) { return s == null ? "" : (s.Length > 200 ? s.Substring(0, 200) : s); }

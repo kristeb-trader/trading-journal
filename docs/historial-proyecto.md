@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-03b | Las marcas de FotoChaumer (.salida, .url, .placas, .telegram), en la subcarpeta control |
 | 2026-12-03 | Telegram no recibía nada: faltaba NOTIFY_SECRET en el Worker (ahora como Secret) |
 | 2026-12-02f | La curva de equity arranca en $0: con un solo día en el mes ya se ve la línea |
 | 2026-12-02e | NinjaTrader apunta el stop y el objetivo con que entras; la disciplina deja de deducirlos con el 1:1 |
@@ -128,6 +129,18 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-03b — Las marcas de FotoChaumer, en su subcarpeta
+
+**Lo que pidió Kris.** En `fotos-chaumer` quedaban 7 archivos por día; que lo que no es imagen vaya aparte.
+
+**Lo que se hizo** (`NinjaTrader/FotoChaumer.cs`). `Ruta` deja las imágenes (`-grafico.png`, `.png`, `-motor.png`) en
+la carpeta y las marcas (`.salida`, `.url`, `.placas`, `.telegram`) en `fotos-chaumer\control\`. Al cargar el
+indicador, `OrdenarMarcas` mueve allí las que quedaban sueltas, para que ningún día pierda las suyas: sin ellas
+FotoChaumer volvería a hacer la foto, a subirla o a mandarla a Telegram. Compila igual que antes (`csc`, sin errores).
+Hay que copiar `FotoChaumer.cs` a NinjaTrader y F5. Documentado en `NinjaTrader/LEEME.md` y `.claude/rules/ninjatrader.md`.
 
 ---
 
