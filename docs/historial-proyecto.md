@@ -151,6 +151,12 @@ rehace sola; las de los días anteriores se quedan como estaban.
 **Verificado.** Armada con los datos de Supabase para el 03/12, el 02/12 y el 25/11 (ventanas de 2471 y 2309 de ancho):
 las medidas salen bien en las dos, el volumen y las horas enteros.
 
+**Después, el mismo día.** Sin operación, la placa de la entry no sale (decía «SIN ENTRADA» y tapaba el máximo del 30/11).
+Kris pidió rehacer las de los días anteriores: el 30/11, el 01/12 y el 02/12 los rehízo FotoChaumer al quitarles la marca
+`.placas`; el 25/11, fuera de su ventana de 5 días, se armó con el mismo estilo de NinjaTrader (la huella coincide con la
+de hoy), se subió a Cloudinary y se puso en `sesiones.imagen_url` (era la de FotoChaumer, no una tuya), con sus marcas.
+Las de antes del 25/11 no tienen captura limpia: se quedan como están.
+
 ---
 
 ## Checkpoint 2026-12-03b — Las marcas de FotoChaumer, en su subcarpeta

@@ -7,7 +7,8 @@
 // Desde el 03/12/2026 (versión 6, la guía de Kris en Paint): el gráfico de 1 minuto TAL CUAL, píxel a píxel, hasta la
 // fila de las horas (lo de debajo —pestañas, barra de desplazamiento, «NINJATRADER»— se va); ENCIMA del panel del precio,
 // la fecha en la esquina de arriba a la izquierda y la entry en la de la derecha, junto al eje de precios (siempre ahí,
-// aunque tapen: Kris prefiere que tape precio anterior y deja espacio vacío arriba en el gráfico); debajo de las horas, la
+// aunque tapen: Kris prefiere que tape precio anterior y deja espacio vacío arriba en el gráfico; sin operación, la de
+// la entry no sale); debajo de las horas, la
 // placa con Resultado · Puntos · Contratos · P&L · Setup (o Resultado · Motivo, sin operación). El volumen, entero.
 // Antes (versiones 1–5) las placas iban por encima y por debajo de la captura entera, y le quitaban alto al gráfico. El color del resultado: target verde, stop rojo, lo demás gris. Diseño
 // aprobado por Kris el 25/11/2026; el 30/11, la versión 2: placas redondeadas y separadas del gráfico por una franja
@@ -194,7 +195,6 @@ const pagina = (CORTE, EJE, ALTO) => `<!doctype html><meta charset="utf-8">
   .entry { right: ${W - EJE + MARGEN}px; padding: 0 28px; align-items: center; gap: 14px; }
   .lbl { font-size: ${E.etiquetas}px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #8A9C95; }
   .entry .v { font-size: ${E.entry}px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 3.4px 0 rgba(0,0,0,.5); }
-  .entry .v.no { font-size: ${Math.round(E.entry * .62)}px; color: #8A9C95; letter-spacing: .1em; text-shadow: none; }
   /* abajo: el .mh-box del Journal, de lo claro a la sombra */
   .abajo { left: 0; right: 0; top: ${CORTE + HUECO}px; height: ${PLACA_ABAJO}px; padding: 17px 13px;
            background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(0,0,0,.16) 100%), #0E1110; }
@@ -210,7 +210,7 @@ const pagina = (CORTE, EJE, ALTO) => `<!doctype html><meta charset="utf-8">
 <body>
   <div class="graf"><img src="${src}"></div>
   <div class="placa esq fecha">${esc(D.dia)}</div>
-  <div class="placa esq entry"><span class="lbl">Entry</span>${D.entry ? `<span class="v">${esc(D.entry)}</span>` : '<span class="v no">SIN ENTRADA</span>'}</div>
+  ${D.entry ? `<div class="placa esq entry"><span class="lbl">Entry</span><span class="v">${esc(D.entry)}</span></div>` : ''}
   <div class="placa abajo">${abajo}</div>
 </body>`;
 
