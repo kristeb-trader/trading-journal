@@ -4,7 +4,9 @@ name: Deploy Telegram Bot
 # También se puede lanzar a mano desde la pestaña Actions ("Run workflow").
 # Requiere el secret de repo CLOUDFLARE_API_TOKEN (token con permiso
 # "Edit Cloudflare Workers"). Los secrets del Worker (BOT_TOKEN,
-# SUPABASE_SERVICE_ROLE) ya viven en Cloudflare y sobreviven a los deploys.
+# SUPABASE_SERVICE_ROLE, NOTIFY_SECRET) viven en Cloudflare y sobreviven a los deploys
+# SOLO si son de tipo Secret: una Variable de texto que no esté en wrangler.toml se
+# borra en cada deploy (pasó con NOTIFY_SECRET el 02/12/2026).
 
 on:
   push:

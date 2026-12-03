@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-12-02
+**Última actualización:** 2026-12-03
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-03 | Telegram no recibía nada: faltaba NOTIFY_SECRET en el Worker (ahora como Secret) |
 | 2026-12-02f | La curva de equity arranca en $0: con un solo día en el mes ya se ve la línea |
 | 2026-12-02e | NinjaTrader apunta el stop y el objetivo con que entras; la disciplina deja de deducirlos con el 1:1 |
 | 2026-12-02d | Tu entrada se juzga contra la orden del plan: anticipada, a más de 4 ticks o con la orden ya cancelada es ✗ |
@@ -127,6 +128,20 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-03 — Telegram no recibía nada: faltaba NOTIFY_SECRET en el Worker
+
+**Lo que pasó.** El 03/12 Kris operó (Long 9:40, stop 9:45) y no le llegó nada a Telegram. FotoChaumer hizo la foto y
+el motor propuso Continuación alcista (9:48:21), pero el Worker respondía 403 a `/notify` y a `/foto`: en Cloudflare
+ya no estaba `NOTIFY_SECRET` (solo `BOT_TOKEN` y `SUPABASE_SERVICE_ROLE`). El último registro por Telegram fue el 02/12
+a las 11:10; el despliegue del 02/12 (~11:30) lo dejó sin él, lo que encaja con que estuviera como Variable de texto
+y no como Secret: un deploy borra las variables que no están en `wrangler.toml`.
+
+**Lo que se hizo.** Kris lo añadió como **Secret** (sobrevive a los deploys); verificado: el Worker acepta la clave.
+Se le reenviaron a mano el trade (`/notify`) y la foto con la propuesta (`/foto` → «con foto»). La nota, en
+`.github/workflows/deploy-bot.yml`.
 
 ---
 
