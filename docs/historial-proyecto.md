@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-03 | La foto con placas v6: fecha y entry encima del gráfico, las cifras bajo las horas; el gráfico gana alto |
 | 2026-12-03b | Las marcas de FotoChaumer (.salida, .url, .placas, .telegram), en la subcarpeta control |
 | 2026-12-03 | Telegram no recibía nada: faltaba NOTIFY_SECRET en el Worker (ahora como Secret) |
 | 2026-12-02f | La curva de equity arranca en $0: con un solo día en el mes ya se ve la línea |
@@ -129,6 +130,26 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-03c — La foto con placas, sin quitarle alto al gráfico (versión 6)
+
+**Lo que pidió Kris.** Que las placas no le quiten espacio al gráfico por arriba y por abajo, para verlo mejor en
+horizontal. De tres bocetos (placas finas en el sitio de la barra de NinjaTrader, una columna en el sitio del Chart
+Trader, placas de cristal encima) eligió la de cristal, y la afinó con una guía suya en Paint: la fecha arriba a la
+izquierda, la hora de entrada arriba a la derecha, y la placa de las cifras debajo de la línea de las horas, sin tapar el
+volumen. Al ver que el 25/11 la fecha tapa las primeras velas (el precio abrió arriba), decidió dejarla igual a la
+izquierda: prefiere que tape precio anterior y no el actual, y dejará espacio vacío arriba en el gráfico.
+
+**Lo que se hizo.** `scripts/foto/componer.mjs`, versión 6 (`DISENO = 6`): mide en la captura la línea de las horas y
+el borde del eje de precios (`medir`, en el canvas de puppeteer; sin medida, los de la ventana de Kris), corta debajo de
+las horas, pone las dos placas de cristal en las esquinas de arriba del panel del precio y la de las cifras debajo. La
+foto pasa de 2471 × 1654 a 2471 × 1463. No cambia `FotoChaumer.cs` (no hace falta F5): con la versión nueva, la de hoy se
+rehace sola; las de los días anteriores se quedan como estaban.
+
+**Verificado.** Armada con los datos de Supabase para el 03/12, el 02/12 y el 25/11 (ventanas de 2471 y 2309 de ancho):
+las medidas salen bien en las dos, el volumen y las horas enteros.
 
 ---
 

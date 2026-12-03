@@ -4,9 +4,12 @@
 //   node scripts/foto/componer.mjs --fecha 2026-11-25 --firma      (solo los datos: ¿registrado? y su huella)
 //   … --estilo "fuente=Manrope;fecha=36;entry=42;cifras=40;etiquetas=17;esquinas=0"   (las propiedades de FotoChaumer)
 //
-// Arriba, la placa con el día («MIÉRCOLES, 25 DE NOVIEMBRE, 2026») y la entrada en su recuadro; en el medio, el gráfico
-// de 1 minuto TAL CUAL, píxel a píxel; abajo, la placa con Resultado · Puntos · Contratos · P&L · Setup
-// (o Resultado · Motivo, sin operación). El color del resultado: target verde, stop rojo, lo demás gris. Diseño
+// Desde el 03/12/2026 (versión 6, la guía de Kris en Paint): el gráfico de 1 minuto TAL CUAL, píxel a píxel, hasta la
+// fila de las horas (lo de debajo —pestañas, barra de desplazamiento, «NINJATRADER»— se va); ENCIMA del panel del precio,
+// la fecha en la esquina de arriba a la izquierda y la entry en la de la derecha, junto al eje de precios (siempre ahí,
+// aunque tapen: Kris prefiere que tape precio anterior y deja espacio vacío arriba en el gráfico); debajo de las horas, la
+// placa con Resultado · Puntos · Contratos · P&L · Setup (o Resultado · Motivo, sin operación). El volumen, entero.
+// Antes (versiones 1–5) las placas iban por encima y por debajo de la captura entera, y le quitaban alto al gráfico. El color del resultado: target verde, stop rojo, lo demás gris. Diseño
 // aprobado por Kris el 25/11/2026; el 30/11, la versión 2: placas redondeadas y separadas del gráfico por una franja
 // negra, con el borde 3D del banner del visor del Journal (el de antes del 25/11), y la de arriba de un solo tono
 // (los bocetos, en el chat; sin documento de diseño). El 01/12 se probó una sola placa abajo, con la fecha dentro
@@ -24,9 +27,11 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SUPABASE = 'https://jothoslozctflfrnysrx.supabase.co/rest/v1/';
-// Las placas van de borde a borde, redondeadas y separadas del gráfico por una franja negra (30/11/2026); debajo, el
-// sitio del resplandor de la de abajo.
-const PLACA_ARRIBA = 112, PLACA_ABAJO = 100, HUECO = 14, PIE = 22;
+// La de abajo va de borde a borde, redondeada y separada del gráfico por una franja negra; debajo, el sitio de su
+// resplandor. Las de arriba, a MARGEN de las esquinas del panel del precio.
+const PLACA_ABAJO = 104, HUECO = 12, PIE = 22, MARGEN = 14;
+// Lo de NinjaTrader que no se mide: la barra de herramientas de arriba (31 px) y la de dibujo de la izquierda (40 px).
+const BARRA_ARRIBA = 31, BARRA_IZQ = 40;
 
 // El estilo, desde las propiedades de FotoChaumer (30/11/2026): «--estilo "fuente=Manrope;fecha=36;…"». Lo que no venga,
 // por defecto. La letra puede ser de Google Fonts o una instalada en Windows.
@@ -104,7 +109,7 @@ if (trades.length) {
   D.motivo = s.setup_valido_no_tomado ? 'Setup válido no tomado' : ((s.motivo_no_opero || '').trim() || '—');
 }
 const E = estiloDe(arg('estilo'));
-const DISENO = 5;   // sube al cambiar el diseño: la foto de hoy se rehace sola (las de días ya hechos, no)
+const DISENO = 6;   // sube al cambiar el diseño: la foto de hoy se rehace sola (las de días ya hechos, no)
 // La huella lleva también el estilo: cambiar la letra en NinjaTrader vuelve a armar la foto del día.
 const firma = crypto.createHash('sha1').update(JSON.stringify({ D, E, v: DISENO })).digest('hex').slice(0, 16);
 const registrada = !!s.registrada_at;
@@ -119,8 +124,34 @@ const puppeteer = require('puppeteer');
 
 const png = fs.readFileSync(grafico);
 const W = png.readUInt32BE(16), H = png.readUInt32BE(20);   // el tamaño del PNG, de su cabecera
-const ALTO = PLACA_ARRIBA + HUECO + H + HUECO + PLACA_ABAJO + PIE;
-const R = E.esquinas > 0 ? E.esquinas : 24, RG = 17;   // «Esquinas» en 0 (lo que guarda NinjaTrader) = las del diseño
+const src = `data:image/png;base64,${png.toString('base64')}`;
+
+// Dónde acaba lo útil de la captura, medido en sus píxeles (cambia con el tamaño de la ventana): `linea` = la línea de
+// las horas (la fila clara más baja; las horas van debajo, 29 px), `eje` = el borde izquierdo del eje de precios (la
+// columna clara más a la derecha del panel; a su derecha, los precios y el Chart Trader). Sin medida, lo de la ventana
+// de Kris (2503 × 1392: 1296 y W − 192).
+async function medir(pag) {
+  await pag.setContent(`<img id="i" src="${src}">`, { waitUntil: 'load' });
+  return pag.evaluate(() => {
+    const im = document.getElementById('i'), w = im.naturalWidth, h = im.naturalHeight;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+    const d = cx.getImageData(0, 0, w, h).data, luz = (x, y) => { const i = (y * w + x) * 4; return (d[i] + d[i + 1] + d[i + 2]) / 3; };
+    let linea = null;
+    for (let y = h - 30; y > h * .7 && linea == null; y--) {
+      let n = 0, k = 0; for (let x = 60; x < w * .8; x += 5) { n += luz(x, y); k++; }
+      if (n / k > 140) linea = y;
+    }
+    let eje = null;
+    const y0 = 100, y1 = (linea || h - 96) - 250;
+    for (let x = w - 1; x > w * .7 && eje == null; x--) {
+      let n = 0, k = 0; for (let y = y0; y < y1; y += 5) { n += luz(x, y); k++; }
+      if (n / k > 90) eje = x;
+    }
+    return { linea, eje };
+  });
+}
+const R = E.esquinas > 0 ? E.esquinas : 22, RG = 17;   // «Esquinas» en 0 (lo que guarda NinjaTrader) = las del diseño
 
 // Los colores del banner del visor del Journal (styles.css: --accent / --accent-txt, --red / --red-txt, .mh-box.tone-o).
 const TONO = {
@@ -139,30 +170,33 @@ const abajo = trades.length
   : `<div class="c"><div class="lbl">Resultado</div><div class="pill">${esc(D.res)}</div></div>
      <div class="c ancho"><div class="lbl">Motivo</div><div class="val chica">${esc(D.motivo)}</div></div>`;
 
-const html = `<!doctype html><meta charset="utf-8">
+const pagina = (CORTE, EJE, ALTO) => `<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(E.fuente).replace(/%20/g, '+')}:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: ${W}px; height: ${ALTO}px; overflow: hidden; }
   body { font-family: '${E.fuente}', Manrope, 'Segoe UI', sans-serif; color: #EEF6F2; -webkit-font-smoothing: antialiased;
          background: #000; position: relative; }
+  /* El gráfico hasta las horas, con las esquinas de abajo redondeadas. */
+  .graf { position: absolute; left: 0; top: 0; width: ${W}px; height: ${CORTE}px; overflow: hidden; border-radius: 0 0 ${RG}px ${RG}px; }
+  .graf img { display: block; }
   /* El relieve del banner del visor (.vs-banner.tone-* de styles.css), ×1,7: filo de luz arriba, canto en sombra abajo
-     y el resplandor del color del resultado por debajo. */
-  .placa { position: absolute; left: 0; right: 0; display: flex; align-items: stretch; border-radius: ${R}px;
+     y el resplandor del color del resultado. */
+  .placa { position: absolute; display: flex; align-items: stretch; border-radius: ${R}px;
            border: 2.5px solid rgba(${TONO.rgb},${TONO.borde});
            box-shadow: inset 0 1.7px 0 rgba(${TONO.luz},${TONO.luzA}), inset 0 -3.4px 0 rgba(0,0,0,.4), 0 6.8px 0 -1.7px rgba(0,0,0,.85),
                        0 0 0 1.7px rgba(${TONO.rgb},.18), 0 27px 58px -31px rgba(${TONO.rgb},.55); }
-  .arriba { top: 0; height: ${PLACA_ARRIBA}px; background: #0A0B0B; }          /* un solo tono, negro (01/12/2026) */
-  .arriba h1 { flex: 1; display: flex; align-items: center; justify-content: center; padding-left: 300px;
-               font-size: ${E.fecha}px; font-weight: 800; letter-spacing: .06em; white-space: nowrap; }
-  .entry { width: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-           border-left: 1.7px solid rgba(255,255,255,.07); }
+  /* Arriba, sobre el gráfico: de cristal oscuro, para que lo que quede debajo se adivine. */
+  .esq { top: ${BARRA_ARRIBA + MARGEN}px; height: ${Math.round(Math.max(E.fecha, E.entry) * 2.05)}px;
+         background: rgba(10,12,12,.72); backdrop-filter: blur(14px); }
+  .fecha { left: ${BARRA_IZQ + MARGEN}px; padding: 0 32px; align-items: center; white-space: nowrap;
+           font-size: ${E.fecha}px; font-weight: 800; letter-spacing: .05em; }
+  .entry { right: ${W - EJE + MARGEN}px; padding: 0 28px; align-items: center; gap: 14px; }
   .lbl { font-size: ${E.etiquetas}px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #8A9C95; }
   .entry .v { font-size: ${E.entry}px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 3.4px 0 rgba(0,0,0,.5); }
   .entry .v.no { font-size: ${Math.round(E.entry * .62)}px; color: #8A9C95; letter-spacing: .1em; text-shadow: none; }
-  .graf { position: absolute; left: 0; top: ${PLACA_ARRIBA + HUECO}px; width: ${W}px; height: ${H}px; border-radius: ${RG}px; }
   /* abajo: el .mh-box del Journal, de lo claro a la sombra */
-  .abajo { top: ${PLACA_ARRIBA + HUECO + H + HUECO}px; height: ${PLACA_ABAJO}px; padding: 19px 13px;
+  .abajo { left: 0; right: 0; top: ${CORTE + HUECO}px; height: ${PLACA_ABAJO}px; padding: 17px 13px;
            background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(0,0,0,.16) 100%), #0E1110; }
   .abajo .c { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6.5px; min-width: 0; line-height: 1.1; }
   .abajo .c + .c { border-left: 1.7px solid rgba(255,255,255,.07); }
@@ -174,18 +208,22 @@ const html = `<!doctype html><meta charset="utf-8">
           background: rgba(${TONO.rgb},${D.tono === 'nada' ? .07 : .15}); color: ${TONO.txt}; }
 </style>
 <body>
-  <div class="placa arriba"><h1>${esc(D.dia)}</h1>
-    <div class="entry"><div class="lbl">Entry</div>${D.entry ? `<div class="v">${esc(D.entry)}</div>` : '<div class="v no">SIN ENTRADA</div>'}</div></div>
-  <img class="graf" src="data:image/png;base64,${png.toString('base64')}">
+  <div class="graf"><img src="${src}"></div>
+  <div class="placa esq fecha">${esc(D.dia)}</div>
+  <div class="placa esq entry"><span class="lbl">Entry</span>${D.entry ? `<span class="v">${esc(D.entry)}</span>` : '<span class="v no">SIN ENTRADA</span>'}</div>
   <div class="placa abajo">${abajo}</div>
 </body>`;
 
-let nav;
+let nav, ALTO;
 try {
   nav = await puppeteer.launch();
   const pag = await nav.newPage();
+  const m = await medir(pag);
+  const LINEA = m.linea || H - 96, EJE = m.eje || W - 192;
+  const CORTE = Math.min(H, LINEA + 29);
+  ALTO = CORTE + HUECO + PLACA_ABAJO + PIE;
   await pag.setViewport({ width: W, height: ALTO, deviceScaleFactor: 1 });
-  await pag.setContent(html, { waitUntil: 'networkidle0', timeout: 30000 }).catch(() => {});   // sin red: la letra de respaldo
+  await pag.setContent(pagina(CORTE, EJE, ALTO), { waitUntil: 'networkidle0', timeout: 30000 }).catch(() => {});   // sin red: la letra de respaldo
   await pag.evaluate(() => document.fonts.ready);
   await pag.screenshot({ path: salida });
 } catch (e) { salir({ ok: false, registrada, firma, error: e.message }, 1); }
