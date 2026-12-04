@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-12-03
+**Última actualización:** 2026-12-04
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-04 | Días sin operación: Telegram manda la captura de las 11:30 con «¿Operaste hoy?» |
 | 2026-12-03 | La foto con placas v6: fecha y entry encima del gráfico, las cifras bajo las horas; el gráfico gana alto |
 | 2026-12-03b | Las marcas de FotoChaumer (.salida, .url, .placas, .telegram), en la subcarpeta control |
 | 2026-12-03 | Telegram no recibía nada: faltaba NOTIFY_SECRET en el Worker (ahora como Secret) |
@@ -130,6 +131,23 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-04 — Los días sin operación, Telegram pregunta solo
+
+**Lo que pidió Kris.** Hoy no operó y no le llegó nada a Telegram: el bot solo escribía tras un trade, y la captura
+de las 11:30 de un día sin operación iba solo al Journal (el Worker contestaba «sin trade pendiente»). Pidió que
+también esos días el bot le escriba solo.
+
+**Lo que se hizo.** En `TelegramBot/worker.js`, `handleFoto`: sin trade pendiente y sin trades del día en KV, la foto
+es la de un día sin operación y `preguntarSinOperacion` la manda con «📷 Sin operación · ¿Operaste hoy?» (✅ Sí, operé
+/ ❌ No operé), con el estado de /sesion; el resto del registro es el de siempre. Si el día ya está registrado o hay un
+registro en curso, no pregunta (`puedePreguntar`). Como un mensaje con foto no se puede convertir en texto, al pulsar
+el botón se le quitan los botones y el registro sigue en un mensaje nuevo. Sin cambios en NinjaTrader.
+
+**Verificado.** Con Telegram, KV y Supabase simulados: sin trade → la foto con la pregunta; «No operé» → «¿Te
+conectaste?»; otra foto con el registro en curso, con trade ya preguntado o con el día registrado → nada.
 
 ---
 

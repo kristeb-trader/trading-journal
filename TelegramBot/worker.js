@@ -470,6 +470,36 @@ async function preguntarTrasTrade(env, fecha, png, sm = null) {
   return ok ? 'con foto' : 'sin foto';
 }
 
+// Un día sin operación (04/12/2026, Kris): FotoChaumer manda la captura a las 11:30 de Nueva York y el bot arranca el
+// registro solo, como /sesion, con la foto: «¿Operaste hoy?» → No → ¿te conectaste? → el motivo. Si el día ya está
+// registrado o hay un registro en curso, nada (`puedePreguntar`).
+async function preguntarSinOperacion(env, fecha, png) {
+  const chatId = env.ALLOWED_CHAT_ID;
+  if (!chatId || !(await puedePreguntar(env, chatId, fecha))) return 'no toca';
+  const texto = `📷 <b>Sin operación · ${diaMes(fecha)}</b>
+
+¿Operaste hoy?`;
+  const teclado = { inline_keyboard: [[
+    { text: '✅ Sí, operé', callback_data: 'opero_si' },
+    { text: '❌ No operé',  callback_data: 'opero_no' },
+  ]] };
+  let ok = false;
+  if (png) {
+    const form = new FormData();
+    form.append('chat_id', chatId);
+    form.append('caption', texto);
+    form.append('parse_mode', 'HTML');
+    form.append('reply_markup', JSON.stringify(teclado));
+    form.append('photo', new Blob([png], { type: 'image/png' }), `${fecha}.png`);
+    const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendPhoto`, { method: 'POST', body: form });
+    ok = r.ok;
+    if (!ok) console.error('[foto] sendPhoto', r.status, await r.text());
+  }
+  if (!ok) await sendMessage(env.BOT_TOKEN, chatId, texto, teclado);
+  await saveState(env.KV, chatId, { step: STEPS.OPERO, data: { sesion_date: fecha } });
+  return ok ? 'sin operación, con foto' : 'sin operación, sin foto';
+}
+
 // Cierre del registro: guarda la sesión y deja el resumen. Con `msgId` lo escribe en
 // el mismo mensaje del teclado (un botón viejo de «¿Cómo terminaste?»); sin él, en un
 // mensaje nuevo (el análisis, que es texto, cierra el registro desde el 27/10/2026).
@@ -531,7 +561,7 @@ async function handleCommand(msg, env) {
 
 async function handleCallback(cbq, env) {
   const chatId = String(cbq.message.chat.id);
-  const msgId  = cbq.message.message_id;
+  let   msgId  = cbq.message.message_id;   // `let`: el «¿Operaste?» con foto sigue en un mensaje nuevo
   const action = cbq.data;
   const token  = env.BOT_TOKEN;
 
@@ -606,6 +636,13 @@ async function handleCallback(cbq, env) {
   }
 
   // ── Flujo principal ───────────────────────────────────────────────────────
+  // El «¿Operaste hoy?» de un día sin operación llega con la foto (04/12/2026): un mensaje con foto no se puede
+  // convertir en texto, así que se le quitan los botones y el registro sigue en un mensaje nuevo.
+  if ((action === 'opero_si' || action === 'opero_no') && cbq.message.photo) {
+    await tg(token, 'editMessageReplyMarkup', { chat_id: chatId, message_id: msgId, reply_markup: { inline_keyboard: [] } });
+    const r = await sendMessage(token, chatId, action === 'opero_si' ? '✅ Operé' : '❌ No operé');
+    try { msgId = (await r.json()).result.message_id; } catch { return; }
+  }
   switch (action) {
     // Las zonas naranjas ya NO se piden aqui (ago 2026): el plan nuevo no las usa.
     case 'opero_si':
@@ -775,8 +812,10 @@ async function handleFoto(request, env) {
     const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendDocument`, { method: 'POST', body: form });
     return new Response(r.ok ? 'final enviada' : `sendDocument ${r.status}`);
   }
-  if (!(await env.KV.get(`p:${fecha}`))) return new Response('sin trade pendiente');
-  return new Response(await preguntarTrasTrade(env, fecha, bytes, setup_motor));
+  if (await env.KV.get(`p:${fecha}`)) return new Response(await preguntarTrasTrade(env, fecha, bytes, setup_motor));
+  // Sin trade pendiente: si hoy no hubo ninguno, es la foto de las 11:30 de un día sin operación.
+  if ((await tradesDelDia(env, fecha)).length) return new Response('sin trade pendiente');
+  return new Response(await preguntarSinOperacion(env, fecha, bytes));
 }
 
 // Cada 5 minutos: si un trade lleva 8 minutos sin foto, se pregunta igual (sin foto).
