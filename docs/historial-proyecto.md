@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-04c | El zoom del visor en la web: quieto, se arrastra y la rueda acerca o aleja |
 | 2026-12-04b | «No estoy de acuerdo» sale solo cuando algo quedó fuera de las reglas |
 | 2026-12-04 | Días sin operación: Telegram manda la captura de las 11:30 con «¿Operaste hoy?» |
 | 2026-12-03 | La foto con placas v6: fecha y entry encima del gráfico, las cifras bajo las horas; el gráfico gana alto |
@@ -132,6 +133,19 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-04c — El zoom del visor en la web, quieto
+
+Kris: *«arreglar el zoom del + del Journal web, ya que se mueve muy feo… no puedo ver bien la imagen»*. El zoom del
+computador ampliaba ×2,4 y el gráfico seguía al ratón (`transform-origin` en cada `mousemove`): cualquier movimiento lo
+desplazaba. Ahora usa el mismo transform que el celular (`_pzPoner`, nuevo `_pzEn`): un clic acerca ×2,5 ese punto con
+una transición suave y **se queda quieto**; se **arrastra** para recorrerlo (cursor de mano); la **rueda** acerca o aleja
+hasta ×6 alrededor del ratón; otro clic sin arrastrar (o Esc) lo devuelve. Ampliado, puede llenar todo el ancho del marco.
+Fuera `_origen` y las reglas `.ld-marco.zoom` de `styles.css`. **Verificado** con puppeteer a 1440 px: el clic acerca, mover
+el ratón sin arrastrar no lo mueve, el arrastre lo desplaza 300 px, la rueda lo lleva a ×4,3 y el clic lo devuelve. Sin
+errores.
 
 ---
 

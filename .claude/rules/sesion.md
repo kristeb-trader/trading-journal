@@ -71,8 +71,10 @@ La **tira de días** (12/11/2026) se abre con «Días» o D y recuerda su estado
 lado (`.ld-fantasma`), ya decodificado por `_precargar`. Solo se anima `transform`; nada de `void offsetWidth` ni
 `backdrop-filter` a pantalla completa: eran lo que trababa el toque.
 Desde el 01/12/2026 se **amplía con los dedos** (`_pzPoner`: pellizco hasta ×5, dos toques ×2,5; ampliado, un dedo
-lo recorre y el marco `.pellizco` ocupa todo el ancho). Deslizar de día, solo a tamaño normal. El computador, su zoom
-de clic (×2,4): lo táctil no se mezcla con él.
+lo recorre y el marco `.pellizco` ocupa todo el ancho). Deslizar de día, solo a tamaño normal. El computador
+(04/12/2026), con el mismo `_pzPoner`: un clic acerca ×2,5 ese punto y el gráfico **se queda quieto** (nada de seguir
+al ratón: Kris, «se mueve muy feo»), se arrastra para recorrerlo, la rueda acerca o aleja hasta ×6 donde está el
+ratón y otro clic sin arrastrar lo devuelve. Los gestos táctiles y los del ratón van por separado (`_tactil`).
 
 **Pendiente:** un ítem del checklist tumbado por un error se ve igual que uno nunca marcado.
 `_checklistDia` ya expone `roto` para distinguirlos ("marcado, pero el diagnóstico lo

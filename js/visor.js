@@ -8,8 +8,8 @@
 // { fecha, fuente, url? }: la fuente (mio · chaumer · bot · manual) dice de dónde salen el banner y el
 // análisis (Calendarios.diaVisor). ← / → , las flechas o deslizar pasan de día; A abre el análisis; Esc
 // cierra la hoja y, otro Esc, el visor. El día de antes y el de después se piden por adelantado.
-// En el escritorio, un clic en el gráfico (o Z) lo acerca al punto clicado y se recorre moviendo el ratón; otro
-// clic lo devuelve. En el celular no hay zoom (17/11/2026): el gráfico sigue al dedo al deslizar. El botón
+// En el escritorio, un clic en el gráfico (o Z) lo acerca al punto clicado y se queda quieto: se arrastra para
+// recorrerlo, la rueda acerca o aleja, y otro clic lo devuelve (04/12/2026). En el celular, pellizcando. El botón
 // «atrás» del celular cierra el visor en vez de salir de la app.
 // La tira de días (12/11/2026, opción B): oculta tras el enlace «Días» (o D), una miniatura por día con el
 // borde de su resultado; un clic salta a ese día. Recuerda si se dejó abierta.
@@ -144,8 +144,44 @@ const Visor = {
     // normal. Es solo táctil (_tactil): el escritorio no cambia.
     this._tactil = matchMedia('(pointer: coarse)').matches
     const marco = el.querySelector('.ld-marco')
-    el.querySelector('.ld-img').addEventListener('click', e => { if (!this._tactil) this._alternarZoom(e) })
-    marco.addEventListener('mousemove', e => { if (this._zoom && !this._tactil) this._origen(e) })
+    // El zoom del escritorio (04/12/2026, Kris: «se mueve muy feo, no puedo ver bien la imagen»). Antes el gráfico
+    // ampliado seguía al ratón: cualquier movimiento lo desplazaba. Ahora se queda QUIETO: un clic acerca ese punto
+    // (×2,5), la rueda acerca o aleja donde está el ratón (hasta ×6), se ARRASTRA para recorrerlo y otro clic (sin
+    // arrastrar) lo devuelve. Usa el mismo transform que el celular (_pzPoner).
+    if (!this._tactil) {
+      const img = el.querySelector('.ld-img')
+      let d = null   // el arrastre en curso
+      img.addEventListener('mousedown', e => {
+        if (e.button !== 0 || !this._zoom) return
+        e.preventDefault()
+        d = { x0: e.clientX, y0: e.clientY, x: this._pz.x, y: this._pz.y, movio: false }
+        marco.classList.add('arrastra')
+      })
+      window.addEventListener('mousemove', e => {
+        if (!d) return
+        const dx = e.clientX - d.x0, dy = e.clientY - d.y0
+        if (!d.movio && Math.hypot(dx, dy) < 4) return
+        d.movio = true
+        this._pzPoner(this._pz.s, d.x + dx, d.y + dy)
+      })
+      window.addEventListener('mouseup', () => {
+        if (!d) return
+        marco.classList.remove('arrastra')
+        this._arrastro = d.movio
+        d = null
+      })
+      img.addEventListener('click', e => {
+        if (this._arrastro) { this._arrastro = false; return }   // fue un arrastre, no un clic
+        this._alternarZoom(e)
+      })
+      marco.addEventListener('wheel', e => {
+        if (!this._url || img.classList.contains('hidden')) return
+        e.preventDefault()
+        const s0 = this._pz.s, s = Math.min(6, Math.max(1, s0 * Math.exp(-e.deltaY * 0.0018)))
+        if (s === s0) return
+        this._pzEn(s, e, false)
+      }, { passive: false })
+    }
     let g = null   // el gesto en curso
     let p = null   // el pellizco o el recorrido del gráfico ampliado (celular)
     let toque = null   // el último toque corto, para el doble toque
@@ -186,7 +222,6 @@ const Visor = {
         }
         return
       }
-      if (this._zoom && !this._tactil) { this._origen(e.touches[0]); return }
       if (!g) return
       const t = e.touches[0], dx = t.clientX - g.x0, dy = t.clientY - g.y0
       if (Math.hypot(dx, dy) > 10) g.quieto = false
@@ -456,28 +491,26 @@ const Visor = {
   // ── El zoom ──
   // Acercado, el gráfico se agranda alrededor del punto que hay bajo el ratón o el dedo (transform-origin),
   // así que moverlos lo recorre sin arrastrar. Al acercar se pide en grande (2560 px) para que no se vea borroso.
+  // Escritorio (04/12/2026): acerca ×2,5 el punto del clic (o el centro, con la tecla Z), con una transición
+  // suave, y se queda quieto. Otro clic lo devuelve.
   _alternarZoom(e) {
     const img = this._el.querySelector('.ld-img')
     if (!this._url || img.classList.contains('hidden')) return
-    if (this._zoom) { this._quitarZoom(); return }
-    this._zoom = true
-    img.classList.remove('entra')   // la animación de entrada deja su transform y taparía el del zoom
-    this._el.querySelector('.ld-marco').classList.add('zoom')
-    if (e && 'clientX' in e) this._origen(e)
-    const grande = imgOpt(this._url, 2560), url = this._url
-    if (img.getAttribute('src') !== grande) {
-      const pre = new Image()
-      pre.onload = () => { if (this._zoom && this._url === url) img.src = grande }
-      pre.src = grande
-    }
+    if (this._zoom) { this._quitarZoom(true); return }
+    this._pzEn(2.5, e && 'clientX' in e ? e : null, true)
+  },
+
+  // Escala a `s` dejando quieto el punto de la imagen que hay bajo `p` (el ratón); sin `p`, desde el centro.
+  _pzEn(s, p, anim) {
+    const { s: s0, x: x0, y: y0 } = this._pz
+    if (!p) { this._pzPoner(s, x0 * s / s0, y0 * s / s0, anim); return }
+    const c = this._pzCentro(), px = p.clientX - c.x, py = p.clientY - c.y
+    this._pzPoner(s, px - (px - x0) * s / s0, py - (py - y0) * s / s0, anim)
   },
 
   _quitarZoom(anim = false) {
     if (!this._zoom) return
-    if (this._tactil) { this._pzPoner(1, 0, 0, anim); return }
-    this._zoom = false
-    this._el.querySelector('.ld-marco').classList.remove('zoom')
-    this._el.querySelector('.ld-img').style.transformOrigin = ''
+    this._pzPoner(1, 0, 0, anim)
   },
 
   // ── El zoom del celular (01/12/2026) ──
@@ -513,15 +546,6 @@ const Visor = {
     marco.classList.toggle('pellizco', ampliado || libre)
     img.style.transition = anim ? 'transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none'
     img.style.transform = ampliado || libre ? `translate3d(${x}px, ${y}px, 0) scale(${s})` : ''
-  },
-
-  // El punto bajo el puntero, en % de la imagen SIN escalar (centrada en el marco).
-  _origen(p) {
-    const img = this._el.querySelector('.ld-img'), m = img.parentElement.getBoundingClientRect()
-    const x = (p.clientX - m.left - img.offsetLeft) / img.offsetWidth
-    const y = (p.clientY - m.top - img.offsetTop) / img.offsetHeight
-    const pc = v => `${Math.round(Math.min(1, Math.max(0, v)) * 1000) / 10}%`
-    img.style.transformOrigin = `${pc(x)} ${pc(y)}`
   },
 
   // ── La tira de días ──
