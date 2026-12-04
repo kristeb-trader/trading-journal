@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-04b | «No estoy de acuerdo» sale solo cuando algo quedó fuera de las reglas |
 | 2026-12-04 | Días sin operación: Telegram manda la captura de las 11:30 con «¿Operaste hoy?» |
 | 2026-12-03 | La foto con placas v6: fecha y entry encima del gráfico, las cifras bajo las horas; el gráfico gana alto |
 | 2026-12-03b | Las marcas de FotoChaumer (.salida, .url, .placas, .telegram), en la subcarpeta control |
@@ -131,6 +132,17 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-04b — «No estoy de acuerdo», solo con algo fuera de las reglas
+
+Kris, con un día en ✓ («No había setup válido: no operar era lo correcto»): *«¿por qué, después de que todo está ok, me
+sigue saliendo el botón de No estoy de acuerdo?»*. Discutir un ✓ no cambia nada: ganar la discusión también cuenta como
+✓ (D-059). En `Modal._bloquePlan` (`js/app.js`) el botón (y «Corregir la causa», que ya lo hacía) sale solo si hay una
+regla rota: un trade fuera de las reglas o un setup válido no tomado. `docs/Disciplina.md` al día (y lo de `plan`, que
+desde el 01/12 cuenta como ✓). **Verificado** con puppeteer en los cuatro casos: ✓ sin trade y ✓ con trade, sin botón;
+✗ sin trade y ✗ con trade, con los dos botones. Sin errores.
 
 ---
 

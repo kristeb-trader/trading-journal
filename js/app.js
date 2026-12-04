@@ -269,7 +269,9 @@ const Modal = {
         ${rota.juicio.corregido ? `<button type="button" class="dd-btn" data-quitar-causa="${dateStr}">Volver a la del motor</button>` : ''}
         <button type="button" class="dd-btn" data-cancelar-causa>Cancelar</button></div>
       </div>` : ''
-    const boton = j.estado === 'discusion' ? '' : `${corregir}
+    // Solo con algo fuera de las reglas (04/12, Kris: «después de que todo está ok me sigue saliendo el botón»):
+    // discutir un ✓ no cambia nada, porque ganar la discusión también cuenta como ✓ (D-059).
+    const boton = j.estado === 'discusion' || !rota ? '' : `${corregir}
       <button type="button" class="dv-disc-btn" data-discutir="${dateStr}">🤔 No estoy de acuerdo</button>
       <div class="dv-disc-form hidden">
         <textarea rows="2" placeholder="Una frase: qué vio mal el motor (p. ej. «no vio la zona de las 9:32»)"></textarea>
