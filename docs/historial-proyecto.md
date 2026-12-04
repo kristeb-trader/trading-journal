@@ -149,6 +149,11 @@ el botón se le quitan los botones y el registro sigue en un mensaje nuevo. Sin 
 **Verificado.** Con Telegram, KV y Supabase simulados: sin trade → la foto con la pregunta; «No operé» → «¿Te
 conectaste?»; otra foto con el registro en curso, con trade ya preguntado o con el día registrado → nada.
 
+**El mismo día, al registrar.** Kris registró por Telegram («No operé» → «Sí, analicé» → análisis) y la foto salió con
+«Motivo: —»: ese camino del bot da por hecho que no hubo setup válido pero no guardaba el motivo. Ahora `conecto_si`
+guarda `motivo_no_opero = 'Sin setup'` (el «Sin entradas válidas» del Diario). El 04/12 se corrigió en la BD y la
+foto se rehízo y se volvió a mandar a Telegram (quitando su marca `.telegram`).
+
 ---
 
 ## Checkpoint 2026-12-03c — La foto con placas, sin quitarle alto al gráfico (versión 6)

@@ -672,6 +672,9 @@ async function handleCallback(cbq, env) {
 
     case 'conecto_si':
       state.data.se_conecto = true;
+      // «Sí, analicé» sin operar = no hubo setup válido (lo que dice la pregunta siguiente): se guarda como el motivo
+      // «Sin setup» del Diario (04/12/2026), y la foto con placas lo enseña en vez de «—».
+      state.data.motivo_no_opero = 'Sin setup';
       state.step = STEPS.REFLEXION;
       await saveState(env.KV, chatId, state);
       await editMessage(token, chatId, msgId, '✍️ <b>Análisis del día</b>\n\nEscribe tu análisis de la sesión (no hubo setup válido):');
