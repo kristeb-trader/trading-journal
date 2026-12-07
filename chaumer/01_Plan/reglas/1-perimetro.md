@@ -118,14 +118,14 @@ Ejemplos, con el `RIESGO_MAX` de hoy:
 
 | Stop (puntos) | Contratos | Riesgo |
 |---|---|---|
-| 80 | 1 | $160 |
-| 40 | 2 | $160 |
-| 25 | 3 | $150 |
-| 10 | 8 | $160 |
+| 100 | 1 | $200 |
+| 50 | 2 | $200 |
+| 25 | 4 | $200 |
+| 10 | 10 | $200 |
 
 ### Por qué
 
-Decisión del operador (05/10/2026): *"el máximo riesgo son $160, no interesa el número de contratos"*. Hasta entonces el plan operaba siempre **1 contrato** y solo revisaba el tamaño una vez al año; los $160 eran solo lo que costaba un stop de `STOP_MAX` con ese contrato. Desde ese día el tope es **de dinero**, y `STOP_MAX` queda como el caso de 1 contrato.
+Decisión del operador (05/10/2026): *"el máximo riesgo son $160, no interesa el número de contratos"*. Hasta entonces el plan operaba siempre **1 contrato** y solo revisaba el tamaño una vez al año; los $160 eran solo lo que costaba un stop de `STOP_MAX` con ese contrato. Desde ese día el tope es **de dinero**, y `STOP_MAX` queda como el caso de 1 contrato. Los dos topes subieron el 20/11/2026 (plan 3.65): los valores de hoy, en `PARAMETROS.md`.
 
 Queda una consecuencia aritmética sin resolver: con el riesgo fijo en dólares, el riesgo **porcentual** crece a medida que la cuenta cae. Ver `P-21`.
 

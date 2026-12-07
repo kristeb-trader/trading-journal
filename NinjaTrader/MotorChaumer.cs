@@ -35,7 +35,7 @@ namespace NinjaTrader.NinjaScript
     {
         // Huella de lector.py (L) y de este archivo sin esta línea (C) con la que pasó la sincronía.
         // La escribe SOLO `python scripts/bot/sincronia.py --sellar`, y solo con 0 diferencias.
-        public const string SELLO = "L:351d58989f3a47e8 C:0f06695ba63c6fa5";
+        public const string SELLO = "L:1782c3b8f4513b3f C:206a36be6c985b80";
 
         // ─────────────────────────────────────────────────────────── tipos
         public class Vela { public string D; public string T; public double O, H, L, C; public long V; }
@@ -794,7 +794,7 @@ namespace NinjaTrader.NinjaScript
             if (r < P.Tick * 2) { motivo = "riesgo de " + F2(r) + " pts — estructura inválida"; return null; }
             var zb = Libre(Z, i, e, t.Value);
             var m = new List<string>();
-            if (r > P.StopMax) m.Add("riesgo " + F2(r) + " pts (el máximo son 80)");
+            if (r > P.StopMax) m.Add("riesgo " + F2(r) + " pts (el máximo son " + P.StopMax.ToString("0.##", CultureInfo.InvariantCulture) + ")");
             if (zb != null) m.Add("el objetivo choca con " + zb);
             if (m.Count > 0) { motivo = string.Join(" · ", m); return null; }
             motivo = null;

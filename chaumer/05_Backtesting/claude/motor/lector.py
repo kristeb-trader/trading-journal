@@ -724,7 +724,7 @@ def _evaluar(Z,i,tipo,nd,e,st,ref=None):
         return None, f"riesgo de {r:.2f} pts — estructura inválida", t, r
     lib,zb=_libre(Z,i,e,t)
     m=[]
-    if r>STOP_MAX: m.append(f"riesgo {r:.2f} pts (el máximo son 80)")
+    if r>STOP_MAX: m.append(f"riesgo {r:.2f} pts (el máximo son {STOP_MAX:g})")
     if not lib:    m.append(f"el objetivo choca con {zb}")
     if ref is not None and ((t < ref) if nd<0 else (t > ref)):
         m.append(f"el objetivo pasa del punto de referencia {ref:.2f}")

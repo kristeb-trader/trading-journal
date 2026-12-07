@@ -3,7 +3,7 @@
 > **Un solo sitio para los números que pueden cambiar.**
 > Las reglas citan el **nombre** del parámetro, no el valor. Se cambia aquí y se propaga a todo el plan.
 
-**Actualizado:** 2026-10-22
+**Actualizado:** 2026-12-07
 
 ---
 
@@ -11,13 +11,15 @@
 
 | Parámetro | Valor actual | Equivalencias | Dónde actúa | Desde |
 |---|---|---|---|---|
-| **`RIESGO_MAX`** | **$160** por operación | 80 puntos con 1 MNQ | **Tamaño de posición** (`R-04`): se operan los contratos que caben sin pasarlo, redondeando hacia abajo | 05/10/2026 |
-| **`STOP_MAX`** | **80 puntos** | 320 ticks · **$160** en MNQ con 1 contrato | **Filtro de entrada** (`R-31`, `R-32`): si el stop estructural lo supera **aunque sea por 1 tick**, no cabe ni un contrato y no se opera | 24/08/2026 |
-| **`ATM_DEFECTO`** | **320 ticks** ÷ contratos | redondeado al tick de abajo · 80 puntos con 1 contrato · 40 con 2 · nunca más de $160 | Stop y target provisionales de la ATM `K1` hasta el ajuste manual (`R-31`) | 05/10/2026 |
+| **`RIESGO_MAX`** | **$200** por operación | 100 puntos con 1 MNQ | **Tamaño de posición** (`R-04`): se operan los contratos que caben sin pasarlo, redondeando hacia abajo | 20/11/2026 *(antes, $160 desde el 05/10/2026)* |
+| **`STOP_MAX`** | **100 puntos** | 400 ticks · **$200** en MNQ con 1 contrato | **Filtro de entrada** (`R-31`, `R-32`): si el stop estructural lo supera **aunque sea por 1 tick**, no cabe ni un contrato y no se opera | 20/11/2026 *(antes, 80 puntos desde el 24/08/2026)* |
+| **`ATM_DEFECTO`** | **400 ticks** ÷ contratos | redondeado al tick de abajo · 100 puntos con 1 contrato · 50 con 2 · nunca más de $200 | Stop y target provisionales de la ATM `K1` hasta el ajuste manual (`R-31`) | 20/11/2026 *(antes, 320 ticks)* |
 | **`RATIO_TARGET`** | **1:1** | — | El target recorre la misma distancia que el stop (`R-32`) | 21/08/2026 |
 | **`OPS_POR_SESION`** | **1** llenada | — | `R-28` | 21/08/2026 |
 
-> 🔴 **`STOP_MAX` es una línea dura, no una zona de aviso.** No hay margen de seguridad por debajo del tope: un stop de 79,75 pts se opera exactamente igual que uno de 30. No existe *"está muy cerca del límite, mejor la dejo"*. Confirmado por el operador el **01/09/2026** sobre el caso del 16/07 (75,50 pts = **94 %** del tope, operación tomada y ganada).
+> 🔴 **`STOP_MAX` es una línea dura, no una zona de aviso.** No hay margen de seguridad por debajo del tope: un stop de 99,75 pts se opera exactamente igual que uno de 30. No existe *"está muy cerca del límite, mejor la dejo"*. Confirmado por el operador el **01/09/2026** sobre el caso del 16/07 (75,50 pts = **94 %** del tope de entonces, 80 pts; operación tomada y ganada).
+
+> 📈 **De 80 a 100 puntos y de $160 a $200** *(plan 3.65, con el sí del operador, 07/12/2026)*. Son los números de **Datos → Parámetros** del Journal, que es donde viven desde el 18/11/2026 (D-055): los usa el bot desde el **20/11/2026** y la operativa del operador desde el **01/10/2026** (*"holgura sobre los 80 del plan"*, 17/11/2026). Este documento es su copia escrita.
 
 > 🔑 **`ATM_DEFECTO` = `STOP_MAX` ÷ contratos a propósito.** El stop provisional **nunca** debe ser más ajustado que el estructural —si lo fuera, el mercado podría sacarte de una operación todavía viva antes de que muevas el stop a mano— y **nunca** arriesga más de `RIESGO_MAX`. Si un día cambia `STOP_MAX`, **hay que cambiar `ATM_DEFECTO` con él**.
 
@@ -52,17 +54,17 @@
 
 ---
 
-## Consecuencias de riesgo de `STOP_MAX = 80`
+## Consecuencias de riesgo de `RIESGO_MAX = $200`
 
 Sobre la cuenta objetivo de **$3.000**:
 
 | | |
 |---|---|
-| Riesgo por operación | **$160** |
-| Porcentaje del capital | **5,3 %** |
-| Pérdida máxima diaria (`R-28`: 1 operación) | **5,3 %** |
-| Cuatro sesiones perdedoras seguidas | **−21 %** |
+| Riesgo por operación | **$200** |
+| Porcentaje del capital | **6,7 %** |
+| Pérdida máxima diaria (`R-28`: 1 operación) | **6,7 %** |
+| Cuatro sesiones perdedoras seguidas | **−27 %** |
 
-**Aceptado explícitamente por el operador el 24/08/2026.** Ver `P-08`.
+**Aceptado por el operador el 07/12/2026** (plan 3.65). Con los $160 de antes eran 5,3 % y −21 %, aceptados el 24/08/2026. Ver `P-08`.
 
 > Con `RATIO_TARGET` = 1:1, el win rate de equilibrio depende del tamaño del stop, no de este tope. Ver `P-12`.

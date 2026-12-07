@@ -101,8 +101,8 @@ for (const f of DOCS.filter((f) => f !== 'HISTORIAL.md')) {
 // avisa (el patrón deja de encontrarse allí) y hay que cambiarlo aquí.
 const PARAMETROS = leer('PARAMETROS.md')
 const VALORES = [
-  ['STOP_MAX', /\b80\s*(?:puntos|pts)\b/gi, /\*\*80 puntos\*\*/],
-  ['ATM_DEFECTO', /\b320\s*ticks\b/gi, /\*\*320 ticks\*\*/],
+  ['STOP_MAX', /\b100\s*(?:puntos|pts)\b/gi, /\*\*100 puntos\*\*/],
+  ['ATM_DEFECTO', /\b400\s*ticks\b/gi, /\*\*400 ticks\*\*/],
   ['PLAZO_CONSECUCION', /\b(?:5|cinco) velas\b/gi, /\*\*5 velas/],
   ['UMBRAL_VOL', /\b8\.?000\b/g, /> 8\.000 contratos/],
   ['VENTANA_NOTICIA', /±\s?5\s?min/gi, /±5 minutos/],
