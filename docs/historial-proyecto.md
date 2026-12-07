@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-07 | El plan, al día con Datos: 100 puntos y $200 (3.65); la imagen del bot del 07/12, tras una desconexión de NinjaTrader |
 | 2026-12-04c | El zoom del visor en la web: quieto, se arrastra y la rueda acerca o aleja |
 | 2026-12-04b | «No estoy de acuerdo» sale solo cuando algo quedó fuera de las reglas |
 | 2026-12-04 | Días sin operación: Telegram manda la captura de las 11:30 con «¿Operaste hoy?» |
@@ -133,6 +134,28 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-07 — El plan, al día con Datos: 100 puntos y $200 (plan 3.65)
+
+**La imagen del bot de hoy no salía.** A las 11:31 la cadena pidió las velas del día y NinjaTrader se desconectó
+(*UserAbort, aborted due to disconnect*, 11:39); luego quedó cerrado, y sin conexión la cadena no reintenta. Al abrirlo
+Kris a las 16:10, exportó el día (120/120) y el puente hizo la ficha, la imagen y la publicó (`c34a773`). Nada que
+arreglar: si NinjaTrader está cerrado a esa hora, la imagen sale al abrirlo.
+
+**El plan escrito, al día** (con el sí de Kris). La cadena avisaba cada día *plan escrito desfasado*: Datos →
+Parámetros dice 100 puntos y $200 (el bot desde el 20/11, la operativa de Kris desde el 01/10) y el plan, 80 y $160.
+- **Plan 3.65** (`ee06202`): `PARAMETROS.md` (`STOP_MAX`, `RIESGO_MAX`, `ATM_DEFECTO` 400 ticks, las consecuencias de
+  riesgo: 6,7 % por operación sobre $3.000, −27 % en cuatro pérdidas), los ejemplos de `R-04` y su copia en
+  `reglas.json`. El vigilante (`vigilar.mjs`) y el mapa de la checklist (`mapa-casillas.json`: la línea «Stop ≤ 100
+  puntos» de `p2_stop_max`, que si no se habría quedado sin casar), al día. Sincronizado: `catalogo_reglas` (R-04,
+  R-31, p2_stop_max, p2_un_contrato) y `plan_documentos`, huellas verificadas. Ya no sale el aviso.
+- **Los dos motores** decían «el máximo son 80» escrito a mano al descartar por riesgo: ahora el tope real. Sello
+  `L:1782c3b8…`, 108/108 iguales vela a vela. El bot ya usaba los números de Datos: su forma de operar no cambia.
+- **El portal** (`a89afc2`): los ejemplos del tope (99,75 / 100,25).
+
+**Pendiente.** Kris: copiar `MotorChaumer.cs` a `Custom\AddOns\` y F5 fuera de la ventana: sin eso el bot no opera.
 
 ---
 

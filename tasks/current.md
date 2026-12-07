@@ -77,6 +77,7 @@ Analyzer y el Market Replay sobre el pasado. **Todo cambio de regla aprobado lle
 - [x] **Kris** (16/11): `MotorChaumer.cs` con el sello `L:d5c169fc…` copiado y compilado
 - [x] **Plan 3.64** (18/11, Kris): el retroceso nuevo trae un stop nuevo. Plan y motores (`16b6b24`, sello `L:b57be514…`, 95/95), bot (`4ea110a`), portal, disciplina del 12/11 y el 18/11 (D-056)
 - [x] **Kris** (18/11): `MotorChaumer.cs` (sello `L:b57be514…`) y `BotChaumer.cs` copiados y compilados. Disciplina medida otra vez con su sí: 06/10, 08/10, 05/11, 12/11 y 18/11; la discusión del 12/11, cerrada a su favor
+- [ ] **Kris, fuera de la ventana:** copiar `MotorChaumer.cs` (sello `L:1782c3b8…`, plan 3.65) a `Custom\AddOns\` y F5. Sin eso el bot no opera
 - [ ] **§12 D2** `VistaMotorChaumer`: código hecho (07/10). **Kris:** copiar a `Custom/Indicators`, F5 y el Market Replay del 23/09 y el 02/10 con el bot y la vista
 - [ ] **Fase 4 · el pasado entero**: velas desde el 12/06/2025, Strategy Analyzer, Market Replay, informe
 - [ ] **Fase 5 · SimBot en vivo**, con la comparación diaria en la cadena
