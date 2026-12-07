@@ -151,11 +151,9 @@ Parámetros dice 100 puntos y $200 (el bot desde el 20/11, la operativa de Kris 
   `reglas.json`. El vigilante (`vigilar.mjs`) y el mapa de la checklist (`mapa-casillas.json`: la línea «Stop ≤ 100
   puntos» de `p2_stop_max`, que si no se habría quedado sin casar), al día. Sincronizado: `catalogo_reglas` (R-04,
   R-31, p2_stop_max, p2_un_contrato) y `plan_documentos`, huellas verificadas. Ya no sale el aviso.
-- **Los dos motores** decían «el máximo son 80» escrito a mano al descartar por riesgo: ahora el tope real. Sello
-  `L:1782c3b8…`, 108/108 iguales vela a vela. El bot ya usaba los números de Datos: su forma de operar no cambia.
+- **Los dos motores** dicen «el máximo son 80» escrito a mano al descartar por riesgo. Se cambió al tope real, pero
+  Kris prefirió no recompilar por un texto y se deshizo: siguen con el sello instalado, `L:351d5898…` (108/108).
 - **El portal** (`a89afc2`): los ejemplos del tope (99,75 / 100,25).
-
-**Pendiente.** Kris: copiar `MotorChaumer.cs` a `Custom\AddOns\` y F5 fuera de la ventana: sin eso el bot no opera.
 
 ---
 
