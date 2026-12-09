@@ -8,7 +8,7 @@
 // fila de las horas (lo de debajo —pestañas, barra de desplazamiento, «NINJATRADER»— se va); ENCIMA del panel del precio,
 // la fecha en la esquina de arriba a la izquierda y la entry en la de la derecha, junto al eje de precios (siempre ahí,
 // aunque tapen: Kris prefiere que tape precio anterior y deja espacio vacío arriba en el gráfico; sin operación, la de
-// la entry no sale); debajo de las horas, la
+// la entry no sale; un día FOMC, debajo de la fecha, «Día FOMC · <nombre>», 09/12/2026); debajo de las horas, la
 // placa con Resultado · Puntos · Contratos · P&L · Setup (o Resultado · Motivo, sin operación). El volumen, entero.
 // Antes (versiones 1–5) las placas iban por encima y por debajo de la captura entera, y le quitaban alto al gráfico. El color del resultado: target verde, stop rojo, lo demás gris. Diseño
 // aprobado por Kris el 25/11/2026; el 30/11, la versión 2: placas redondeadas y separadas del gráfico por una franja
@@ -77,16 +77,19 @@ const miles = n => Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\
 const dinero = n => `${n < 0 ? '−' : '+'}$${miles(n)}`;                                   // fmtDinero de db.js
 const puntos = n => `${n < 0 ? '−' : n > 0 ? '+' : ''}${Math.abs(n).toLocaleString('es-ES', { maximumFractionDigits: 2 })}`;
 
-let ses, trades;
+let ses, trades, fomc;
 try {
-  [ses, trades] = await Promise.all([
+  [ses, trades, fomc] = await Promise.all([
     leer(`sesiones?sesion_date=eq.${fecha}&select=registrada_at,no_opero,motivo_no_opero,setup,setup_valido_no_tomado`),
     leer(`trades?trade_date=eq.${fecha}&select=entry_time,entry_price,exit_price,market_pos,qty,profit&order=entry_time`),
+    // El día FOMC (09/12/2026, Kris: opción 1): de Fechas Especiales, con su nombre («FOMC Day 2», «FOMC Minutes»…).
+    leer(`catalogo_fechas?fecha=eq.${fecha}&tipo=eq.fomc&activa=eq.true&select=nombre&limit=1`),
   ]);
 } catch (e) { salir({ ok: false, error: e.message }, 1); }
 const s = ses[0] || {};
 
 const D = { dia: titulo(fecha), entry: trades.length ? String(trades[0].entry_time).slice(0, 8) : null };
+if (fomc[0]) D.fomc = (fomc[0].nombre || '').trim() || 'FOMC';
 if (trades.length) {
   // Como `_dayState` y `_puntosDia` de js/app.js.
   const pnl = trades.reduce((n, t) => n + (parseFloat(t.profit) || 0), 0);
@@ -192,6 +195,10 @@ const pagina = (CORTE, EJE, ALTO) => `<!doctype html><meta charset="utf-8">
          background: rgba(10,12,12,.72); backdrop-filter: blur(14px); }
   .fecha { left: ${BARRA_IZQ + MARGEN}px; padding: 0 32px; align-items: center; white-space: nowrap;
            font-size: ${E.fecha}px; font-weight: 800; letter-spacing: .05em; }
+  /* Día FOMC: la placa crece y debajo de la fecha va una línea en el ámbar FOMC del Journal (.badge-fomc). */
+  .fecha.fomc { height: auto; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 14px 32px 16px; }
+  .fecha .fed { display: flex; align-items: center; gap: 11px; font-size: ${Math.round(E.fecha * .66)}px; font-weight: 800;
+                letter-spacing: .12em; text-transform: uppercase; color: #E3A866; }
   .entry { right: ${W - EJE + MARGEN}px; padding: 0 28px; align-items: center; gap: 14px; }
   .lbl { font-size: ${E.etiquetas}px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #8A9C95; }
   .entry .v { font-size: ${E.entry}px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: 0 3.4px 0 rgba(0,0,0,.5); }
@@ -209,7 +216,9 @@ const pagina = (CORTE, EJE, ALTO) => `<!doctype html><meta charset="utf-8">
 </style>
 <body>
   <div class="graf"><img src="${src}"></div>
-  <div class="placa esq fecha">${esc(D.dia)}</div>
+  ${D.fomc
+    ? `<div class="placa esq fecha fomc"><div>${esc(D.dia)}</div><div class="fed"><svg width="${Math.round(E.fecha * .8)}" height="${Math.round(E.fecha * .8)}" viewBox="0 0 24 24" fill="none" stroke="#E3A866" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10l10-6 10 6z"/></svg>Día FOMC · ${esc(D.fomc)}</div></div>`
+    : `<div class="placa esq fecha">${esc(D.dia)}</div>`}
   ${D.entry ? `<div class="placa esq entry"><span class="lbl">Entry</span><span class="v">${esc(D.entry)}</span></div>` : ''}
   <div class="placa abajo">${abajo}</div>
 </body>`;

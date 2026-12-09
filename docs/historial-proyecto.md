@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-12-04
+**Última actualización:** 2026-12-09
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-09 | La foto con placas marca el día FOMC debajo de la fecha |
 | 2026-12-07 | El plan, al día con Datos: 100 puntos y $200 (3.65); la imagen del bot del 07/12, tras una desconexión de NinjaTrader |
 | 2026-12-04c | El zoom del visor en la web: quieto, se arrastra y la rueda acerca o aleja |
 | 2026-12-04b | «No estoy de acuerdo» sale solo cuando algo quedó fuera de las reglas |
@@ -134,6 +135,20 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-09 — La foto marca el día FOMC
+
+**Lo que pidió Kris.** Que la foto diga, debajo de la fecha, que fue un día FOMC. De 5 bocetos (segunda línea en la
+placa, píldora aparte, cinta pegada, sello, placa entera en ámbar) eligió la **1**, con la letra un poco más grande.
+
+**Lo que se hizo.** `scripts/foto/componer.mjs` lee `catalogo_fechas` (tipo `fomc`, activa) del día: si hay, la placa
+de la fecha crece y lleva debajo «🏛 DÍA FOMC · <nombre>» (el nombre de Fechas Especiales: «FOMC Day 2», «FOMC Minutes
+(actas)»…) en el ámbar de `.badge-fomc` del Journal, a 0,66 de la letra de la fecha (21 px con 32; en el boceto, 17). El
+nombre entra en la huella: cambiarlo en Fechas Especiales rehace la foto de hoy. Sin cambios en NinjaTrader.
+
+**Verificado.** Armada con la captura de hoy, 09/12 (FOMC Day 2): la línea sale debajo de la fecha, en la misma placa.
 
 ---
 
