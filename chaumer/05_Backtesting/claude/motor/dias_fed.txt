@@ -31,7 +31,9 @@
 2026-08-28  Jackson Hole Symposium
 2026-09-16  FOMC Economic Projections
 2026-10-07  FOMC Minutes (actas)
+2026-10-15  Fed Chairman Warsh Speaks
 2026-10-28  FOMC Day 2
+2026-11-16  Fed Chairman Warsh Speaks
 2026-11-18  FOMC Minutes (actas)
-2026-12-09  FOMC Day 2
+2026-12-09  Decisión de tasas
 2026-12-30  FOMC Minutes (actas)

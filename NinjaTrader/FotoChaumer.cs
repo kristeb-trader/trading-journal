@@ -97,7 +97,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                 // para NinjaTrader. La foto sale más pequeña, así que la fecha y la entry, más chicas.
                 PortAncho                = 1536;
                 PortAlto                 = 816;
-                PortTamFecha             = 22;      // 14/12/2026: 26 / 30 quedaban grandes (Kris)
+                PortTamFecha             = 24;      // 14/12/2026: 26 / 30 quedaban grandes; Kris eligió 24 / 26
                 PortTamEntry             = 26;
                 PortTamCifras            = 30;
                 PortTamEtiquetas         = 15;
