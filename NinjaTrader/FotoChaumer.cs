@@ -5,8 +5,9 @@
 //   Qué       la ventana del gráfico entera (barra de herramientas, velas, volumen y Chart Trader), como su captura
 //             del 16/11. La hace NinjaTrader por dentro (Chart.GetScreenshot), no es una foto de la pantalla: sale
 //             bien aunque otra ventana tape el gráfico. Minimizada no se puede: espera a que vuelva.
-//   Tamaño    el gráfico TAL CUAL, píxel a píxel (25/11/2026): la ventana de Kris mide 2339 × 1392 (propiedades
-//             «Gráfico: ancho / alto»). Si mide otra cosa, se encaja en esa medida sin deformarse y se avisa en el Output.
+//   Tamaño    el gráfico TAL CUAL, píxel a píxel (25/11/2026). Desde el 14/12/2026, dos pantallas a elegir en «Pantalla»:
+//             el monitor MSI (2503 × 1392) y el portátil (1536 × 816, su 1920 × 1020 a escala 125 %), cada una con sus
+//             medidas y sus tamaños de placa. Si la ventana mide otra cosa, se encaja sin deformarse y se avisa en el Output.
 //   Cuándo    · sola, «Minutos tras cerrar» (3) después de que la cuenta principal quede plana. Si vuelve a operar
 //               antes, espera a la última salida. Solo en tiempo real y con las operaciones de hoy.
 //             · sola, al final de la ventana (11:30 de Nueva York) si ese día no operó y aún no hay foto.
@@ -53,6 +54,9 @@ using NinjaTrader.NinjaScript;
 
 namespace NinjaTrader.NinjaScript.Indicators
 {
+    // Las dos pantallas de Kris (14/12/2026): cada una con su ventana y sus tamaños de placa; se elige en «Pantalla».
+    public enum FotoPantalla { MonitorMSI, Portatil }
+
     public class FotoChaumer : Indicator
     {
         private const string CLOUDINARY = "https://api.cloudinary.com/v1_1/dq4n7bjta/image/upload";
@@ -81,14 +85,24 @@ namespace NinjaTrader.NinjaScript.Indicators
                 DisplayInDataBox         = false;
                 PaintPriceMarkers        = false;
                 IsSuspendedWhileInactive = false;
-                GraficoAncho             = 2339;     // la ventana del gráfico de 1 minuto de Kris (25/11/2026)
-                GraficoAlto              = 1392;
+                Pantalla                 = FotoPantalla.MonitorMSI;
+                // El monitor MSI: la ventana del gráfico de 1 minuto de Kris (2503 × 1392 desde el 01/12/2026).
+                MsiAncho                 = 2503;
+                MsiAlto                  = 1392;
+                MsiTamFecha              = 32;
+                MsiTamEntry              = 36;
+                MsiTamCifras             = 30;
+                MsiTamEtiquetas          = 15;
+                // El portátil (14/12/2026): 1920 × 1020 en pantalla, que con la escala de Windows al 125 % son 1536 × 816
+                // para NinjaTrader. La foto sale más pequeña, así que la fecha y la entry, más chicas.
+                PortAncho                = 1536;
+                PortAlto                 = 816;
+                PortTamFecha             = 26;
+                PortTamEntry             = 30;
+                PortTamCifras            = 30;
+                PortTamEtiquetas         = 15;
                 ConPlacas                = true;
                 PlacaFuente              = "Manrope";
-                PlacaTamFecha            = 36;
-                PlacaTamEntry            = 42;
-                PlacaTamCifras           = 40;
-                PlacaTamEtiquetas        = 17;
                 PlacaEsquinas            = 0;
                 MinutosTrasCerrar        = 3;
                 FotoSinOperacion         = true;
@@ -290,12 +304,14 @@ namespace NinjaTrader.NinjaScript.Indicators
             {
                 BitmapSource crudo = ventana.GetScreenshot(ShareScreenshotType.Window, null);
                 // Tal cual si mide lo de siempre: cada letra en su píxel. Si no, encajada en esa medida (y se avisa).
-                if (crudo.PixelWidth == GraficoAncho && crudo.PixelHeight == GraficoAlto) png = Png(SinMarco(crudo));
+                int ancho = Ancho, alto = Alto;
+                if (crudo.PixelWidth == ancho && crudo.PixelHeight == alto) png = Png(SinMarco(crudo));
                 else
                 {
-                    Print("[FotoChaumer] la ventana mide " + crudo.PixelWidth + " × " + crudo.PixelHeight + ", no " + GraficoAncho + " × "
-                          + GraficoAlto + ": se encaja (pierde nitidez). Vuelve a dejarla de " + GraficoAncho + " × " + GraficoAlto + ".");
-                    png = Png(SinMarco(Encajar(crudo, GraficoAncho, GraficoAlto)));
+                    Print("[FotoChaumer] la ventana mide " + crudo.PixelWidth + " × " + crudo.PixelHeight + ", no " + ancho + " × "
+                          + alto + " (" + Pantalla + "): se encaja (pierde nitidez). Revisa «Pantalla» o deja la ventana de "
+                          + ancho + " × " + alto + ".");
+                    png = Png(SinMarco(Encajar(crudo, ancho, alto)));
                 }
                 Directory.CreateDirectory(DIR);
                 File.WriteAllBytes(Ruta(dia, "-grafico.png"), png);
@@ -523,8 +539,17 @@ namespace NinjaTrader.NinjaScript.Indicators
         {
             string f = (PlacaFuente ?? "").Replace("\"", "").Replace(";", "").Replace("=", "").Trim();
             return string.Format(CultureInfo.InvariantCulture, " --estilo \"fuente={0};fecha={1};entry={2};cifras={3};etiquetas={4};esquinas={5}\"",
-                                 f.Length > 0 ? f : "Manrope", PlacaTamFecha, PlacaTamEntry, PlacaTamCifras, PlacaTamEtiquetas, PlacaEsquinas);
+                                 f.Length > 0 ? f : "Manrope", TamFecha, TamEntry, TamCifras, TamEtiquetas, PlacaEsquinas);
         }
+
+        // Las medidas de la pantalla elegida.
+        private bool EsMsi        { get { return Pantalla == FotoPantalla.MonitorMSI; } }
+        private int  Ancho        { get { return EsMsi ? MsiAncho        : PortAncho; } }
+        private int  Alto         { get { return EsMsi ? MsiAlto         : PortAlto; } }
+        private int  TamFecha     { get { return EsMsi ? MsiTamFecha     : PortTamFecha; } }
+        private int  TamEntry     { get { return EsMsi ? MsiTamEntry     : PortTamEntry; } }
+        private int  TamCifras    { get { return EsMsi ? MsiTamCifras    : PortTamCifras; } }
+        private int  TamEtiquetas { get { return EsMsi ? MsiTamEtiquetas : PortTamEtiquetas; } }
 
         /// <summary>scripts/foto/componer.mjs con Node; su última línea es un JSON. null si no se pudo lanzar.</summary>
         private JObject Node(string args)
@@ -594,16 +619,11 @@ namespace NinjaTrader.NinjaScript.Indicators
         }
 
         #region Propiedades
-        // Nombres nuevos (25/11/2026): los de antes, Ancho y Alto (2000 × 1190, la foto encajada), los guardaba el espacio de
-        // trabajo y habrían seguido mandando.
-        [Range(400, 8000)]
-        [Display(Name = "Gráfico: ancho (px)", Order = 1, GroupName = "Foto",
-                 Description = "El ancho de la ventana del gráfico. Si mide eso, la foto va tal cual, píxel a píxel.")]
-        public int GraficoAncho { get; set; }
-
-        [Range(300, 8000)]
-        [Display(Name = "Gráfico: alto (px)", Order = 2, GroupName = "Foto")]
-        public int GraficoAlto { get; set; }
+        // La pantalla (14/12/2026): cada una con su grupo de medidas. Nombres nuevos a propósito: los de antes (GraficoAncho,
+        // PlacaTamFecha…) los guardaba el espacio de trabajo y habrían seguido mandando.
+        [Display(Name = "Pantalla", Order = 0, GroupName = "Foto",
+                 Description = "Dónde operas hoy: el monitor MSI o el portátil. Cada una usa las medidas de su grupo.")]
+        public FotoPantalla Pantalla { get; set; }
 
         [Range(0, 60)]
         [Display(Name = "Minutos tras cerrar", Order = 3, GroupName = "Foto",
@@ -627,28 +647,64 @@ namespace NinjaTrader.NinjaScript.Indicators
                  Description = "Una de Google Fonts (Manrope, Inter, Montserrat, Poppins…) o una instalada en Windows (Segoe UI, Calibri…).")]
         public string PlacaFuente { get; set; }
 
-        [Range(10, 120)]
-        [Display(Name = "Tamaño de la fecha", Order = 2, GroupName = "Placas")]
-        public int PlacaTamFecha { get; set; }
-
-        [Range(10, 120)]
-        [Display(Name = "Tamaño de la hora de entrada", Order = 3, GroupName = "Placas")]
-        public int PlacaTamEntry { get; set; }
-
-        [Range(10, 120)]
-        [Display(Name = "Tamaño de las cifras", Order = 4, GroupName = "Placas",
-                 Description = "Puntos, contratos, P&L y setup; el resultado (TARGET, STOP) va en proporción.")]
-        public int PlacaTamCifras { get; set; }
-
-        [Range(8, 60)]
-        [Display(Name = "Tamaño de las etiquetas", Order = 5, GroupName = "Placas",
-                 Description = "RESULTADO, PUNTOS, ENTRY…")]
-        public int PlacaTamEtiquetas { get; set; }
-
         [Range(0, 40)]
         [Display(Name = "Redondeo de las esquinas", Order = 6, GroupName = "Placas",
                  Description = "0 = rectas, a ras con los bordes del gráfico.")]
         public int PlacaEsquinas { get; set; }
+        [Range(400, 8000)]
+        [Display(Name = "Gráfico: ancho (px)", Order = 1, GroupName = "Monitor MSI",
+                 Description = "El ancho de la ventana del gráfico para NinjaTrader. Si mide eso, la foto va tal cual, píxel a píxel.")]
+        public int MsiAncho { get; set; }
+
+        [Range(300, 8000)]
+        [Display(Name = "Gráfico: alto (px)", Order = 2, GroupName = "Monitor MSI")]
+        public int MsiAlto { get; set; }
+
+        [Range(10, 120)]
+        [Display(Name = "Tamaño de la fecha", Order = 3, GroupName = "Monitor MSI")]
+        public int MsiTamFecha { get; set; }
+
+        [Range(10, 120)]
+        [Display(Name = "Tamaño de la hora de entrada", Order = 4, GroupName = "Monitor MSI")]
+        public int MsiTamEntry { get; set; }
+
+        [Range(10, 120)]
+        [Display(Name = "Tamaño de las cifras", Order = 5, GroupName = "Monitor MSI",
+                 Description = "Puntos, contratos, P&L y setup; el resultado (TARGET, STOP) va en proporción.")]
+        public int MsiTamCifras { get; set; }
+
+        [Range(8, 60)]
+        [Display(Name = "Tamaño de las etiquetas", Order = 6, GroupName = "Monitor MSI",
+                 Description = "RESULTADO, PUNTOS, ENTRY…")]
+        public int MsiTamEtiquetas { get; set; }
+
+        [Range(400, 8000)]
+        [Display(Name = "Gráfico: ancho (px)", Order = 1, GroupName = "Portátil",
+                 Description = "El ancho de la ventana del gráfico para NinjaTrader. Si mide eso, la foto va tal cual, píxel a píxel.")]
+        public int PortAncho { get; set; }
+
+        [Range(300, 8000)]
+        [Display(Name = "Gráfico: alto (px)", Order = 2, GroupName = "Portátil")]
+        public int PortAlto { get; set; }
+
+        [Range(10, 120)]
+        [Display(Name = "Tamaño de la fecha", Order = 3, GroupName = "Portátil")]
+        public int PortTamFecha { get; set; }
+
+        [Range(10, 120)]
+        [Display(Name = "Tamaño de la hora de entrada", Order = 4, GroupName = "Portátil")]
+        public int PortTamEntry { get; set; }
+
+        [Range(10, 120)]
+        [Display(Name = "Tamaño de las cifras", Order = 5, GroupName = "Portátil",
+                 Description = "Puntos, contratos, P&L y setup; el resultado (TARGET, STOP) va en proporción.")]
+        public int PortTamCifras { get; set; }
+
+        [Range(8, 60)]
+        [Display(Name = "Tamaño de las etiquetas", Order = 6, GroupName = "Portátil",
+                 Description = "RESULTADO, PUNTOS, ENTRY…")]
+        public int PortTamEtiquetas { get; set; }
+
         #endregion
     }
 }

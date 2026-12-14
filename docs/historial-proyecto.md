@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-12-09
+**Última actualización:** 2026-12-14
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-14 | La foto, con dos pantallas a elegir (monitor MSI y portátil); el trade de hoy, insertado a mano |
 | 2026-12-09 | La foto con placas marca el día FOMC debajo de la fecha |
 | 2026-12-07 | El plan, al día con Datos: 100 puntos y $200 (3.65); la imagen del bot del 07/12, tras una desconexión de NinjaTrader |
 | 2026-12-04c | El zoom del visor en la web: quieto, se arrastra y la rueda acerca o aleja |
@@ -135,6 +136,36 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-14 — La foto, con dos pantallas: el monitor MSI y el portátil
+
+**Lo que pasó.** Kris operó desde el portátil (1920 × 1080, escala de Windows 125 %): su gráfico maximizado mide
+1920 × 1020 en pantalla, pero **NinjaTrader captura en sus unidades: 1536 × 816** (1920 ÷ 1,25). Con 1920 × 1020 en el
+indicador, la captura se estiraba un 25 % y salía blanda; con 1536 × 816, píxel a píxel (1504 × 816 sin el marco).
+Las placas caen en su sitio porque `componer.mjs` las mide en esas mismas unidades.
+
+**Lo que pidió.** Dos configuraciones por defecto, a elegir en el indicador, y la fecha un poco más chica en el portátil
+(la foto es más pequeña y la placa pesaba más). De dos tamaños (fecha 26 / entry 30 y 22 / 26) quedó por defecto el A;
+se cambia en las propiedades.
+
+**Lo que se hizo.** `FotoChaumer.cs`: la propiedad **«Pantalla»** (`MonitorMSI` · `Portatil`) en el grupo Foto, y dos
+grupos, **«Monitor MSI»** (2503 × 1392, fecha 32, entry 36, cifras 30, etiquetas 15: lo que tenía) y **«Portátil»**
+(1536 × 816, fecha 26, entry 30, cifras 30, etiquetas 15), cada uno con ancho, alto y los cuatro tamaños. La letra y
+las esquinas siguen comunes en Placas. Nombres nuevos a propósito: los viejos (`GraficoAncho`, `PlacaTamFecha`…) los
+guardaba el espacio de trabajo. Las cifras 30 / etiquetas 15 son las del diseño (los 40 / 17 guardados valían lo mismo).
+
+**El trade que no llegó.** Kris cambió las propiedades del indicador con el trade abierto (Sell 1 MNQ, 9:57:59 → 10:03:03):
+el OK de la ventana de indicadores recarga **todos** los del gráfico, también `SupabaseAutoExport`, que al recargarse
+descarta las ejecuciones anteriores (el candado contra fantasmas) y perdió la entrada. Se insertó a mano (n.º 173) con los
+datos del registro de NinjaTrader: 26.599 → 26.667,50 por Stop1, −68,5 pts, −$138,02 neto, stop y objetivo iniciales
+26.659 / 26.519, MAE 137 (llegó al stop); el MFE, de las velas del día cuando la cadena las exporte. **Lección: no tocar
+las propiedades de los indicadores (ni F5) con una operación abierta.**
+
+**Verificado.** `FotoChaumer.cs` compila sin errores con el `csc` del sistema, igual que la versión anterior. La captura
+del portátil, 1504 × 816; la foto con placas armada con dos tamaños de fecha. **Hay que copiar el `.cs` y F5** (sin
+operación abierta) y elegir «Pantalla = Portatil»: tras el F5 vuelve a «MonitorMSI» por defecto.
 
 ---
 
