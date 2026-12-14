@@ -147,12 +147,12 @@ indicador, la captura se estiraba un 25 % y salía blanda; con 1536 × 816, píx
 Las placas caen en su sitio porque `componer.mjs` las mide en esas mismas unidades.
 
 **Lo que pidió.** Dos configuraciones por defecto, a elegir en el indicador, y la fecha un poco más chica en el portátil
-(la foto es más pequeña y la placa pesaba más). De dos tamaños (fecha 26 / entry 30 y 22 / 26) quedó por defecto el A;
+(la foto es más pequeña y la placa pesaba más). De dos tamaños (fecha 26 / entry 30 y 22 / 26) quedó primero el A y luego el B;
 se cambia en las propiedades.
 
 **Lo que se hizo.** `FotoChaumer.cs`: la propiedad **«Pantalla»** (`MonitorMSI` · `Portatil`) en el grupo Foto, y dos
 grupos, **«Monitor MSI»** (2503 × 1392, fecha 32, entry 36, cifras 30, etiquetas 15: lo que tenía) y **«Portátil»**
-(1536 × 816, fecha 26, entry 30, cifras 30, etiquetas 15), cada uno con ancho, alto y los cuatro tamaños. La letra y
+(1536 × 816, fecha 22, entry 26 —primero 26 / 30, la opción A; Kris las quiso más chicas, la B—, cifras 30, etiquetas 15), cada uno con ancho, alto y los cuatro tamaños. La letra y
 las esquinas siguen comunes en Placas. Nombres nuevos a propósito: los viejos (`GraficoAncho`, `PlacaTamFecha`…) los
 guardaba el espacio de trabajo. Las cifras 30 / etiquetas 15 son las del diseño (los 40 / 17 guardados valían lo mismo).
 
