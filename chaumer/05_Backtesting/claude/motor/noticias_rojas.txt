@@ -30,20 +30,3 @@
 2026-09-16  13:00  FOMC Economic Projections
 2026-09-30  07:30  Core PCE Price Index m/m / Final GDP q/q
 2026-10-02  07:30  Average Hourly Earnings m/m / Non-Farm Employment Change / Unemployment Rate
-2026-10-07  13:00  FOMC Meeting Minutes
-2026-10-14  07:30  Core CPI m/m / Core CPI y/y / CPI m/m / CPI y/y
-2026-10-15  07:30  Core PPI m/m / Core Retail Sales m/m / PPI m/m / Retail Sales m/m
-2026-10-15  10:30  Fed Chairman Warsh Speaks
-2026-10-28  13:00  Federal Funds Rate / FOMC Statement
-2026-10-28  13:30  FOMC Press Conference
-2026-10-29  07:30  Advance GDP q/q / Core PCE Price Index m/m
-2026-11-03  12:00  Congressional Elections
-2026-11-06  08:30  Average Hourly Earnings m/m / Non-Farm Employment Change / Unemployment Rate
-2026-11-10  08:30  Core CPI m/m / CPI m/m
-2026-11-16  12:00  Fed Chairman Warsh Speaks
-2026-11-17  08:30  Core Retail Sales m/m / Retail Sales m/m
-2026-11-18  14:00  FOMC Meeting Minutes
-2026-11-25  08:30  Core PCE Price Index m/m / Prelim GDP q/q
-2026-12-04  08:30  Average Hourly Earnings m/m / Non-Farm Employment Change / Unemployment Rate
-2026-12-09  14:00  Federal Funds Rate / FOMC Economic Projections / FOMC Statement / FOMC Press Conference
-2026-12-10  08:30  Core CPI m/m / Core CPI y/y / CPI m/m / CPI y/y
