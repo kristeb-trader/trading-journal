@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-17b | La operación del bot del 16/12, corregida: +54 puntos y $108, no +773,25 |
 | 2026-12-17 | Telegram pregunta el setup en cuanto cierra el trade y solo eso, con la sugerencia del motor calculada con el trade abierto; «Sin operación» con respaldo en el cron |
 | 2026-12-14 | La foto, con dos pantallas a elegir (monitor MSI y portátil); el trade de hoy, insertado a mano |
 | 2026-12-09 | La foto con placas marca el día FOMC debajo de la fecha |
@@ -137,6 +138,20 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-17b — La operación del bot del 16/12, corregida
+
+**Lo que pidió Kris.** Arreglar el valor del trade del bot de ayer para que cuadre con los puntos.
+
+**Lo que había.** `bot_operaciones` del 16/12 (SimBot, reingreso alcista, entrada 26248,25, stop 26194,25, objetivo
+26302,25) marcaba TARGET pero con salida 27021,5 a las 8:15 del día siguiente: +773,25 puntos y $1.546,50. La ficha
+del motor da la salida en el objetivo a las 10:06.
+
+**Lo que se hizo.** Corregida a mano en Supabase: `precio_salida` 26302,25, `puntos` 54, `pnl_neto` $108 (1 MNQ, sin
+comisión en SimBot), `hora_salida` 10:06. No se tocó el código: el registro de la salida tardía queda por mirar si se
+repite.
 
 ---
 
