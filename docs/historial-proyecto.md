@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-12-14
+**Última actualización:** 2026-12-17
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-17 | Telegram pregunta el setup en cuanto cierra el trade; «Sin operación» con respaldo en el cron |
 | 2026-12-14 | La foto, con dos pantallas a elegir (monitor MSI y portátil); el trade de hoy, insertado a mano |
 | 2026-12-09 | La foto con placas marca el día FOMC debajo de la fecha |
 | 2026-12-07 | El plan, al día con Datos: 100 puntos y $200 (3.65); la imagen del bot del 07/12, tras una desconexión de NinjaTrader |
@@ -136,6 +137,29 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-17 — Telegram, al cerrar el trade
+
+**Lo que pidió Kris.** Que el aviso del trade llegue en cuanto se cierra, como antes, para confirmar el setup al momento
+y que la foto salga ya con el setup confirmado; y, si a la hora de fin de la operativa no hubo trades, el aviso de
+«Sin operación» para confirmarlo.
+
+**Por qué se demoraba.** Desde el 25/11 la pregunta esperaba a la foto de FotoChaumer: los «Minutos tras cerrar» (3)
+más el setup del motor (hasta ~1 min), o 8 min si la foto no llegaba.
+
+**Lo que se hizo** (`TelegramBot/worker.js`, sin tocar NinjaTrader). `/notify` guarda el trade y **pregunta ya**
+(`preguntarTrasTrade` sin foto): «🔔 Trade cerrado» con el trade, la hora de entrada (de `trades` en Supabase, que
+SupabaseAutoExport escribe a la vez: hasta 3 intentos de 1,5 s), entrada → salida y los puntos, y Continuación /
+Reingreso. La foto tras un trade ya no pregunta nada; la propuesta del motor (`setup_motor`, 02/12) deja de usarse:
+llegaba después. Sin la clave `p:` ni la espera de 8 min. **Sin operación:** la foto de las 11:30 de Nueva York sigue
+arrancando «¿Operaste hoy?», ahora una vez al día (`s:fecha`); si no llega, el cron (cada 5 min) pregunta sin foto
+desde las 11:35, de lunes a viernes, si no hubo trades (KV ni Supabase) y el día no está registrado.
+
+**Verificado.** `node --check`; con Telegram, Supabase y KV simulados: `/notify` pregunta en 1,8 s con «09:57:59 ·
+26.599 → 26.667,5 · −68,5 pts» y los 2 botones de bajista; la foto tras el trade no manda nada; la de un día sin
+trades pregunta una vez y la segunda no.
 
 ---
 

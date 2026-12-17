@@ -366,7 +366,9 @@ async function startSesionFlow(chatId, token, kv, env) {
 // sale del trade (Long → alcista, Short → bajista). Si la foto no llega en 8 minutos (FotoChaumer
 // apagado o sin red), el cron pregunta igual, sin foto. Desde el 02/12/2026 la foto trae el setup que veía el motor
 // (`propuestaDelMotor`): se propone y Kris lo confirma o lo cambia; el que se guarda sigue siendo el suyo.
-const ESPERA_FOTO_MS = 8 * 60 * 1000;
+// Desde el 17/12/2026 (Kris) la pregunta sale EN CUANTO se cierra el trade (`/notify`), sin esperar la foto: así el setup
+// ya está confirmado cuando FotoChaumer hace la captura y la foto final sale de una, con sus placas. La foto ya no
+// arranca la pregunta del trade; solo la de un día sin operación (las 11:30 de Nueva York), con su respaldo en el cron.
 
 async function tradesDelDia(env, fecha) {
   return (await env.KV.get(`t:${fecha}`, 'json')) || [];
@@ -400,15 +402,45 @@ async function preguntaSetup(env, fecha) {
     : { dir: null, texto: PREGUNTA_SETUP, teclado: setupKeyboard(await fetchSetups(env)) };
 }
 
-// El pie de la foto: los trades del día, en una línea cada uno.
+// Un precio como en el Journal: miles con punto y decimales con coma (26.667,5).
+const precio = n => {
+  const [ent, dec] = Math.abs(Number(n)).toFixed(2).replace(/\.?0+$/, '').split('.');
+  return ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec ? ',' + dec : '');
+};
+
+// Los trades del día, cada uno con su entrada: hora, precios, puntos, contratos, P&L y resultado.
 function lineasTrades(trades) {
   return trades.map(t => {
     const ins  = (t.instrument || '').split(' ')[0];
     const dir  = t.market_pos === 'Long' ? '🟢 Long' : '🔴 Short';
     const res  = t.resultado === 'target' ? '✅ Target' : t.resultado === 'stop' ? '🔴 Stop' : '⚫ Otro';
     const p    = parseFloat(t.profit) || 0;
-    return `${ins} ${dir} · ${t.qty} ct · <b>${p >= 0 ? '+' : '−'}$${Math.abs(p).toFixed(2)}</b> ${res}`;
+    const ent  = parseFloat(t.entry_price), sal = parseFloat(t.exit_price);
+    const hora = t.entry_time ? `${String(t.entry_time).slice(0, 8)} · ` : '';
+    let precios = '';
+    if (ent && sal) {
+      const pts = t.market_pos === 'Short' ? ent - sal : sal - ent;
+      precios = `\n${hora}${precio(ent)} → ${precio(sal)} · <b>${pts >= 0 ? '+' : '−'}${precio(pts)} pts</b>`;
+    }
+    return `${ins} ${dir} · ${t.qty} ct · <b>${p >= 0 ? '+' : '−'}$${Math.abs(p).toFixed(2)}</b> ${res}${precios}`;
   }).join('\n');
+}
+
+// La hora de entrada de cada trade, de Supabase (SupabaseAutoExport la escribe a la vez que avisa: se espera un poco).
+async function conHoraDeEntrada(env, fecha, trades) {
+  for (let i = 0; i < 3 && trades.some(t => !t.entry_time && t.entry_price); i++) {
+    await new Promise(r => setTimeout(r, 1500));
+    try {
+      const r = await sbFetch(env, `trades?trade_date=eq.${fecha}&select=entry_time,entry_price,exit_price&order=entry_time`);
+      if (!r.ok) continue;
+      for (const f of await r.json()) {
+        const t = trades.find(x => !x.entry_time && Number(x.entry_price) === Number(f.entry_price)
+                                                  && Number(x.exit_price) === Number(f.exit_price));
+        if (t) t.entry_time = f.entry_time;
+      }
+    } catch { /* sin red: sin la hora */ }
+  }
+  return trades;
 }
 
 // ¿Se puede arrancar el registro de hoy? No si ya hay uno a medias o el día ya está registrado
@@ -443,9 +475,8 @@ async function propuestaDelMotor(env, sm) {
 // Arranca el registro: la pregunta del setup con el trade, con la foto si la hay.
 async function preguntarTrasTrade(env, fecha, png, sm = null) {
   const chatId = env.ALLOWED_CHAT_ID;
-  await env.KV.delete(`p:${fecha}`);
   if (!chatId || !(await puedePreguntar(env, chatId, fecha))) return 'no toca';
-  const trades = await tradesDelDia(env, fecha);
+  const trades = await conHoraDeEntrada(env, fecha, await tradesDelDia(env, fecha));
   const q = { ...(await preguntaSetup(env, fecha)) };
   const prop = await propuestaDelMotor(env, sm);
   if (prop) Object.assign(q, prop);
@@ -475,7 +506,8 @@ async function preguntarTrasTrade(env, fecha, png, sm = null) {
 // registrado o hay un registro en curso, nada (`puedePreguntar`).
 async function preguntarSinOperacion(env, fecha, png) {
   const chatId = env.ALLOWED_CHAT_ID;
-  if (!chatId || !(await puedePreguntar(env, chatId, fecha))) return 'no toca';
+  if (!chatId || (await env.KV.get(`s:${fecha}`)) || !(await puedePreguntar(env, chatId, fecha))) return 'no toca';
+  await env.KV.put(`s:${fecha}`, '1', { expirationTtl: 36 * 3600 });
   const texto = `📷 <b>Sin operación · ${diaMes(fecha)}</b>
 
 ¿Operaste hoy?`;
@@ -786,15 +818,14 @@ async function handleNotify(request, env) {
     return new Response('Unauthorized', { status: 403 });
   }
 
-  // Ya no se manda nada aquí (25/11/2026): el trade se guarda y sale en el pie de la foto (`/foto`),
-  // o en la pregunta sin foto si a los 8 minutos no ha llegado (el cron).
+  // Desde el 17/12/2026 la pregunta sale aquí, en cuanto cierra el trade (antes esperaba a la foto, 3–4 min).
   const t = await request.json();
   const fecha = hoyBogota(env);
   const trades = await tradesDelDia(env, fecha);
-  trades.push({ instrument: t.instrument, market_pos: t.market_pos, qty: t.qty, profit: t.profit, resultado: t.resultado });
+  trades.push({ instrument: t.instrument, market_pos: t.market_pos, qty: t.qty, profit: t.profit, resultado: t.resultado,
+                entry_price: t.entry_price, exit_price: t.exit_price });
   await env.KV.put(`t:${fecha}`, JSON.stringify(trades), { expirationTtl: 36 * 3600 });
-  await env.KV.put(`p:${fecha}`, String(Date.now()), { expirationTtl: 36 * 3600 });
-  return new Response('OK');
+  return new Response(await preguntarTrasTrade(env, fecha, null));
 }
 
 // La foto de FotoChaumer (automática, tras cerrar): { fecha, png: base64 }. Con el mismo secreto que /notify.
@@ -815,17 +846,33 @@ async function handleFoto(request, env) {
     const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendDocument`, { method: 'POST', body: form });
     return new Response(r.ok ? 'final enviada' : `sendDocument ${r.status}`);
   }
-  if (await env.KV.get(`p:${fecha}`)) return new Response(await preguntarTrasTrade(env, fecha, bytes, setup_motor));
-  // Sin trade pendiente: si hoy no hubo ninguno, es la foto de las 11:30 de un día sin operación.
-  if ((await tradesDelDia(env, fecha)).length) return new Response('sin trade pendiente');
+  // La captura tras un trade ya no pregunta nada: la pregunta salió con `/notify`. (`setup_motor` ya no se usa.)
+  if (await hayTradesHoy(env, fecha)) return new Response('con trade: la pregunta ya salió');
   return new Response(await preguntarSinOperacion(env, fecha, bytes));
 }
 
-// Cada 5 minutos: si un trade lleva 8 minutos sin foto, se pregunta igual (sin foto).
-async function vigilarPendientes(env) {
+async function hayTradesHoy(env, fecha) {
+  if ((await tradesDelDia(env, fecha)).length) return true;
+  try {
+    const r = await sbFetch(env, `trades?trade_date=eq.${fecha}&select=trade_number&limit=1`);
+    if (r.ok) return (await r.json()).length > 0;
+  } catch { /* sin red */ }
+  return false;
+}
+
+// El fin de la operativa sin trades (17/12/2026): la foto de las 11:30 de Nueva York arranca «Sin operación»; si
+// FotoChaumer no la manda (NinjaTrader cerrado, sin red), el cron pregunta igual, sin foto, desde las 11:35. Una vez
+// al día (`s:fecha`), de lunes a viernes, y nunca si hubo trades o el día ya está registrado.
+async function vigilarSinOperacion(env) {
+  const ny = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: '2-digit',
+                                                minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const v = k => (ny.find(x => x.type === k) || {}).value;
+  if (['Sat', 'Sun'].includes(v('weekday'))) return;
+  const min = Number(v('hour')) * 60 + Number(v('minute'));
+  if (min < 11 * 60 + 35 || min > 16 * 60) return;
   const fecha = hoyBogota(env);
-  const p = await env.KV.get(`p:${fecha}`);
-  if (p && Date.now() - Number(p) >= ESPERA_FOTO_MS) await preguntarTrasTrade(env, fecha, null);
+  if ((await env.KV.get(`s:${fecha}`)) || (await hayTradesHoy(env, fecha))) return;
+  await preguntarSinOperacion(env, fecha, null);
 }
 
 // ── Entry point ─────────────────────────────────────────────────────────────
@@ -866,8 +913,8 @@ export default {
     return new Response('OK');
   },
 
-  // El cron de wrangler.toml: la pregunta del setup sin foto si FotoChaumer no la mandó.
+  // El cron de wrangler.toml (cada 5 min): «Sin operación» si a las 11:35 de Nueva York no hubo trades ni foto.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(vigilarPendientes(env));
+    ctx.waitUntil(vigilarSinOperacion(env));
   },
 };
