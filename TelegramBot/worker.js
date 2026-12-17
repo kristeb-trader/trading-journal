@@ -23,7 +23,7 @@ const STEPS = {
   PRE_SOPORTES: 'pre_soportes',
   PRE_RESIST:   'pre_resist',
   PRE_NOTICIAS: 'pre_noticias',
-  // Resto del flujo operativo: setup → análisis, y se guarda.
+  // Resto del flujo operativo: el setup, y se guarda (17/12/2026: el análisis ya no se pide; va en el Diario).
   // Ya no se preguntan (27/10/2026) la emoción al llegar, la confianza, el contexto, la
   // corrida, las zonas en contra ni la emoción al cierre; las velas, desde el 23/10.
   // VELAS y EMOCION_FIN se quedan solo por si quedó un estado a medias en KV.
@@ -234,7 +234,7 @@ function setupKeyboard(setups) {
 // Una línea (25/11/2026): el resumen largo repetía el análisis que Kris acababa de escribir.
 function buildResumen(data) {
   const que = data.no_opero ? 'sin operación' : escHtml(data.setup || 'sin setup');
-  return `✅ <b>Guardado</b> · ${diaMes(data.sesion_date)} · ${que}`;
+  return `✅ <b>Guardado</b> · ${diaMes(data.sesion_date)} · ${que}\n<i>El análisis, en el Diario del Journal.</i>`;
 }
 
 // ── Supabase upsert de sesión ────────────────────────────────────────────────
@@ -249,7 +249,9 @@ async function saveSession(data, env) {
     puntos_retroceso:  data.puntos_retroceso  ?? null,
     setup:             data.setup             ?? null,
     setup_codigo:      data.setup_codigo      ?? null,
-    analisis_trader:       data.analisis_trader       ?? null,
+    // El análisis ya no se pide en Telegram (17/12/2026): se escribe en el Diario. Solo va si viene (un registro viejo
+    // a medias): mandarlo en null borraría el que Kris hubiera escrito en el Journal.
+    ...(data.analisis_trader != null ? { analisis_trader: data.analisis_trader } : {}),
     // Ni `estado_emocional_id` ni `nivel_confianza` (27/10/2026): ya no se preguntan, y
     // mandarlos en null borraría lo que se registró en días anteriores.
     // Premercado / contexto técnico
@@ -645,16 +647,14 @@ async function handleCallback(cbq, env) {
     // `sesiones.setup`, así el bot no depende de que los textos coincidan.
     state.data.setup_codigo = codigo;
     state.data.setup = elegido ? elegido.nombre : null;
-    state.step = STEPS.REFLEXION;
-    await saveState(env.KV, chatId, state);
-    const pide = `📐 Setup: <b>${escHtml(state.data.setup || codigo)}</b>\n\n` +
-                 `✍️ <b>Análisis del día</b>\n\nEscribe tu análisis y reflexión de la sesión:`;
+    // El setup cierra el registro (17/12/2026, Kris: «lo único que me debe pedir el Telegram es el setup»): el día queda
+    // registrado al momento y la foto con placas puede salir ya. El análisis, después, en el Diario del Journal.
     if (cbq.message.photo) {
-      // El mensaje de la foto no se puede convertir en texto: se le quitan los botones y se pide aparte.
+      // El mensaje de la foto no se puede convertir en texto: se le quitan los botones y se responde aparte.
       await tg(token, 'editMessageReplyMarkup', { chat_id: chatId, message_id: msgId, reply_markup: { inline_keyboard: [] } });
-      await sendMessage(token, chatId, pide);
+      await cerrarSesion(state, chatId, null, env);
     } else {
-      await editMessage(token, chatId, msgId, pide);
+      await cerrarSesion(state, chatId, msgId, env);
     }
     return;
   }
@@ -707,9 +707,8 @@ async function handleCallback(cbq, env) {
       // «Sí, analicé» sin operar = no hubo setup válido (lo que dice la pregunta siguiente): se guarda como el motivo
       // «Sin setup» del Diario (04/12/2026), y la foto con placas lo enseña en vez de «—».
       state.data.motivo_no_opero = 'Sin setup';
-      state.step = STEPS.REFLEXION;
-      await saveState(env.KV, chatId, state);
-      await editMessage(token, chatId, msgId, '✍️ <b>Análisis del día</b>\n\nEscribe tu análisis de la sesión (no hubo setup válido):');
+      // Sin pedir el análisis (17/12/2026): se guarda ya; el análisis, en el Diario.
+      await cerrarSesion(state, chatId, msgId, env);
       break;
 
     case 'conecto_no':
@@ -777,9 +776,7 @@ async function handleText(msg, env) {
     case STEPS.PRE_RESIST:
     case STEPS.PRE_NOTICIAS: {
       if (state.data.no_opero) {
-        state.step = STEPS.REFLEXION;
-        await saveState(env.KV, chatId, state);
-        await sendMessage(token, chatId, '✍️ <b>Análisis del día</b>\n\nEscribe tu análisis de la sesión (no hubo setup válido):');
+        await cerrarSesion(state, chatId, null, env);
       } else {
         state.step = STEPS.SETUP;
         await saveState(env.KV, chatId, state);

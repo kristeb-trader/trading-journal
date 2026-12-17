@@ -11,7 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
-| 2026-12-17 | Telegram pregunta el setup en cuanto cierra el trade; «Sin operación» con respaldo en el cron |
+| 2026-12-17 | Telegram pregunta el setup en cuanto cierra el trade y solo eso; «Sin operación» con respaldo en el cron |
 | 2026-12-14 | La foto, con dos pantallas a elegir (monitor MSI y portátil); el trade de hoy, insertado a mano |
 | 2026-12-09 | La foto con placas marca el día FOMC debajo de la fecha |
 | 2026-12-07 | El plan, al día con Datos: 100 puntos y $200 (3.65); la imagen del bot del 07/12, tras una desconexión de NinjaTrader |
@@ -160,6 +160,14 @@ desde las 11:35, de lunes a viernes, si no hubo trades (KV ni Supabase) y el dí
 **Verificado.** `node --check`; con Telegram, Supabase y KV simulados: `/notify` pregunta en 1,8 s con «09:57:59 ·
 26.599 → 26.667,5 · −68,5 pts» y los 2 botones de bajista; la foto tras el trade no manda nada; la de un día sin
 trades pregunta una vez y la segunda no.
+
+**Y solo el setup** (Kris: «lo único que me debe pedir el Telegram es el setup»; el análisis lo escribe después en el
+Diario). El toque en Continuación / Reingreso (o en un setup de la lista) **guarda el día al momento** (`cerrarSesion`):
+queda registrado, se abre el candado del motor, sale el aviso de disciplina y FotoChaumer puede armar la foto final en
+cuanto tenga la captura. Igual «Sí, analicé» de un día sin operación (motivo «Sin setup»). `saveSession` ya no manda
+`analisis_trader` si no viene: en null borraría el que Kris escriba en el Journal. El paso `REFLEXION` se queda solo para
+un registro viejo a medias. Probado con lo simulado: el toque guarda `setup_codigo = reingreso_bajista` sin
+`analisis_trader` y responde «✅ Guardado · Reingreso Bajista».
 
 ---
 
