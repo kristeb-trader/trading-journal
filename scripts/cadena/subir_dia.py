@@ -11,7 +11,9 @@ scripts/cadena/prueba_motor.py (D-026, D-028).
     python scripts/cadena/subir_dia.py --pendientes [--dias 10]        lo que falte o tenga velas nuevas
     python scripts/cadena/subir_dia.py --comparar                      fase 7e: AddOn contra exportación manual
     python scripts/cadena/subir_dia.py --publicar [--ensayo]           solo subir al portal lo de claude/ ya registrado
-    python scripts/cadena/subir_dia.py --setup-motor AAAA-MM-DD velas  el setup que veía el motor en tu entrada (FotoChaumer)
+    python scripts/cadena/subir_dia.py --setup-motor AAAA-MM-DD velas [HH:MM:SS precio Long|Short cuenta]
+                                       el setup que veía el motor en tu entrada (FotoChaumer); con la entrada, la de un
+                                       trade aún abierto (17/12/2026), sin esperar a que esté en Supabase
 
 Lo lanza el AddOn CadenaDiaria de NinjaTrader; a mano, el acceso directo "Subir el dia.bat".
 Clave: la service_role de los indicadores (Documentos\\NinjaTrader 8\\supabase-service-key.txt).
@@ -773,12 +775,14 @@ def publicar_sesiones(ensayo=False):
         log(f'publicar: ❌ {e}')
 
 
-def setup_del_motor(fecha, velas):
+def setup_del_motor(fecha, velas, entrada=None):
     """`--setup-motor AAAA-MM-DD velas.txt` (02/12/2026, Kris: «el motor propone y yo confirmo»). Lo lanza FotoChaumer
     al cerrar el trade, con las velas del día hasta ese momento: el motor lee el día como en la ficha (las velas del
     bot mandan, los números del bot, los límites de la cuenta de Kris) y dice qué setup veía en la vela de su primera
     entrada (`medir.setup_visto`). Imprime una línea `SETUP_MOTOR {json}` ({} si no veía ninguno o no se pudo leer).
-    No escribe nada en Supabase ni en motor_fichas: el candado no se toca, la ficha la sigue haciendo la cadena."""
+    No escribe nada en Supabase ni en motor_fichas: el candado no se toca, la ficha la sigue haciendo la cadena.
+    `entrada` = (hora, precio, Long|Short, cuenta) de un trade AÚN ABIERTO (17/12/2026): FotoChaumer la manda en cuanto
+    cierra la vela de la entrada, así la propuesta está lista al cerrar el trade. Sin ella, el primer trade de Supabase."""
     global minimo_del_dia
     out = {}
     try:
@@ -790,7 +794,12 @@ def setup_del_motor(fecha, velas):
         nb = numeros_del_bot(fecha)
         lector.UMBRAL_VOL = nb['UMBRAL_VOL'] if nb['_origen'] == 'supabase' else umbral
         lector.FOMC = set(fed_set)
-        trades = [t for t in (trades_del_dia(fecha) or []) if t.get('entry_time')]
+        if entrada:
+            hora, px, lado, cuenta = entrada
+            trades = [{'trade_date': fecha, 'entry_time': hora, 'entry_price': float(px), 'market_pos': lado,
+                       'account': cuenta, 'qty': 1}]
+        else:
+            trades = [t for t in (trades_del_dia(fecha) or []) if t.get('entry_time')]
         if trades:
             antes, minimo_del_dia = minimo_del_dia, (lambda f: 1)     # la ventana aún no acabó: basta lo que haya
             try:
@@ -813,7 +822,8 @@ def setup_del_motor(fecha, velas):
 def main(argv):
     if '--setup-motor' in argv:
         i = argv.index('--setup-motor')
-        return setup_del_motor(argv[i + 1], argv[i + 2])
+        extra = argv[i + 3:i + 7]
+        return setup_del_motor(argv[i + 1], argv[i + 2], tuple(extra) if len(extra) == 4 and ':' in extra[0] else None)
     if '--comparar' in argv: return comparar_todo()
     if '--publicar' in argv:
         publicar_sesiones(ensayo='--ensayo' in argv); return 0

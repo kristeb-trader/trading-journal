@@ -11,7 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
-| 2026-12-17 | Telegram pregunta el setup en cuanto cierra el trade y solo eso; «Sin operación» con respaldo en el cron |
+| 2026-12-17 | Telegram pregunta el setup en cuanto cierra el trade y solo eso, con la sugerencia del motor calculada con el trade abierto; «Sin operación» con respaldo en el cron |
 | 2026-12-14 | La foto, con dos pantallas a elegir (monitor MSI y portátil); el trade de hoy, insertado a mano |
 | 2026-12-09 | La foto con placas marca el día FOMC debajo de la fecha |
 | 2026-12-07 | El plan, al día con Datos: 100 puntos y $200 (3.65); la imagen del bot del 07/12, tras una desconexión de NinjaTrader |
@@ -168,6 +168,18 @@ cuanto tenga la captura. Igual «Sí, analicé» de un día sin operación (moti
 `analisis_trader` si no viene: en null borraría el que Kris escriba en el Journal. El paso `REFLEXION` se queda solo para
 un registro viejo a medias. Probado con lo simulado: el toque guarda `setup_codigo = reingreso_bajista` sin
 `analisis_trader` y responde «✅ Guardado · Reingreso Bajista».
+
+**La sugerencia del motor, de una** (Kris: «¿se podría recuperar sin perder rapidez?»). El setup depende de la vela de
+la entrada, no de la salida: se calcula **con el trade abierto**. `FotoChaumer.MirarSetupDelMotor` (cada 5 s) ve la
+posición abierta de la cuenta principal (`EntradaAbierta`, desde las ejecuciones del día) y, cerrada la vela de la entrada
+(+5 s), una vez por entrada, llama a `CadenaDiaria.SetupDelMotor(dia, "HH:mm:ss precio lado cuenta")`; `subir_dia.py
+--setup-motor` acepta esa entrada y mide con ella en vez de esperar al trade de Supabase. La propuesta va a **`/setup`**
+del bot: se guarda en KV (`m:fecha`) y `/notify` la pone en la pregunta («🤖 El motor ve: …» · ✅ Sí, ese / ✏️ Cambiar)
+si su hora es la de la entrada; si el trade cerró antes y Kris no ha tocado, se pinta en el mismo mensaje (`_msg`,
+`_cab`, una vez). La captura de tras el trade ya no la calcula. **Verificado:** el 14/12 con la entrada pasada a mano da
+lo mismo que con el trade de Supabase (`reingreso_bajista`, ~5 s); el bot, con lo simulado, en los dos órdenes; los dos
+`.cs` compilan juntos sin errores con el `csc` del sistema. **Hay que copiar `FotoChaumer.cs` (Indicators) y
+`CadenaDiaria.cs` (AddOns) y F5, sin operación abierta.**
 
 ---
 

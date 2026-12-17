@@ -62,6 +62,7 @@ namespace NinjaTrader.NinjaScript.Indicators
         private const string CLOUDINARY = "https://api.cloudinary.com/v1_1/dq4n7bjta/image/upload";
         private const string PRESET     = "trading-journal";   // el del Diario (js/config.js): sin firma, no es secreto
         private const string TELEGRAM_FOTO = "https://trading-journal-bot.kristerock.workers.dev/foto";
+        private const string TELEGRAM_SETUP = "https://trading-journal-bot.kristerock.workers.dev/setup";
         private static readonly string DIR = Path.Combine(ChaumerNT.DIR_NT, "fotos-chaumer");
 
         private Chart ventana;
@@ -73,6 +74,8 @@ namespace NinjaTrader.NinjaScript.Indicators
         private TimeZoneInfo nuevaYork;
         private DateTime placasMiradas = DateTime.MinValue;
         private volatile bool componiendo;
+        private long setupEntrada;                // la entrada (sus ticks) cuyo setup del motor ya se pidió
+        private volatile bool calculandoSetup;
 
         protected override void OnStateChange()
         {
@@ -221,6 +224,8 @@ namespace NinjaTrader.NinjaScript.Indicators
                 acc = Account.All.FirstOrDefault(a => string.Equals(a.Name, nombre, StringComparison.OrdinalIgnoreCase));
             if (acc == null) return;
 
+            MirarSetupDelMotor(acc, ahora);
+
             bool opero;
             DateTime? salida = UltimaSalida(acc, ahora.Date, out opero);
             string marca = Ruta(ahora.Date, ".salida");
@@ -259,6 +264,68 @@ namespace NinjaTrader.NinjaScript.Indicators
                 salida = pos.Values.All(v => v == 0) ? (DateTime?)e.Time : null;
             }
             return salida;
+        }
+
+        // ── El setup del motor, con el trade abierto (17/12/2026, Kris: «que llegue de una la sugerencia») ──
+        // En cuanto cierra la vela de la entrada (y 5 s más, para que esté en las velas), pide al motor qué setup veía ahí y
+        // lo manda al bot (`/setup`). Así, al cerrar el trade, la pregunta de Telegram ya lo propone. Una vez por entrada.
+        private void MirarSetupDelMotor(Account acc, DateTime ahora)
+        {
+            if (calculandoSetup) return;
+            DateTime t; double px; string lado;
+            if (!EntradaAbierta(acc, ahora.Date, out t, out px, out lado)) return;
+            if (t.Ticks == setupEntrada) return;
+            DateTime cierreVela = new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0).AddMinutes(1).AddSeconds(5);
+            if (ahora < cierreVela) return;
+            setupEntrada = t.Ticks;
+            calculandoSetup = true;
+            string entrada = t.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + " "
+                           + px.ToString(CultureInfo.InvariantCulture) + " " + lado + " \"" + acc.Name.Replace("\"", "") + "\"";
+            DateTime dia = ahora.Date;
+            Task.Run(() => { try { MandarSetupDelMotor(dia, entrada); } finally { calculandoSetup = false; } });
+        }
+
+        /// <summary>true si la cuenta está dentro ahora mismo; la hora, el precio y el lado de la ejecución que abrió la
+        /// posición (de plana a dentro), reconstruido desde las ejecuciones del día como UltimaSalida.</summary>
+        private static bool EntradaAbierta(Account acc, DateTime hoy, out DateTime t, out double px, out string lado)
+        {
+            t = DateTime.MinValue; px = 0; lado = null;
+            List<Execution> ejecs;
+            lock (acc.Executions)
+                ejecs = acc.Executions.Where(e => e.Time.Date == hoy).OrderBy(e => e.Time).ToList();
+            int pos = 0;
+            foreach (var e in ejecs)
+            {
+                int antes = pos;
+                pos += e.MarketPosition == MarketPosition.Long ? e.Quantity : -e.Quantity;
+                if (antes == 0 && pos != 0)
+                {
+                    t = e.Time; px = e.Price; lado = pos > 0 ? "Long" : "Short";
+                }
+            }
+            return pos != 0 && lado != null;
+        }
+
+        private void MandarSetupDelMotor(DateTime dia, string entrada)
+        {
+            try
+            {
+                JObject sm = NinjaTrader.NinjaScript.AddOns.CadenaDiaria.SetupDelMotor(dia, entrada);
+                Print("[FotoChaumer] setup del motor para la entrada " + entrada + ": " + (sm != null ? (string)sm["codigo"] : "ninguno"));
+                if (sm == null) return;
+                string secreto = Leer(Path.Combine(ChaumerNT.DIR_NT, "telegram-notify-secret.txt"));
+                if (string.IsNullOrEmpty(secreto)) return;
+                var cuerpo = new JObject { { "fecha", dia.ToString("yyyy-MM-dd") }, { "setup_motor", sm } };
+                using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) })
+                {
+                    var req = new HttpRequestMessage(HttpMethod.Post, TELEGRAM_SETUP);
+                    req.Headers.Add("X-Notify-Token", secreto);
+                    req.Content = new StringContent(cuerpo.ToString(), Encoding.UTF8, "application/json");
+                    HttpResponseMessage res = http.SendAsync(req).Result;
+                    Print("[FotoChaumer] Telegram (setup): " + res.Content.ReadAsStringAsync().Result);
+                }
+            }
+            catch (Exception ex) { Print("[FotoChaumer] el setup del motor no llegó a Telegram: " + Mensaje(ex)); }
         }
 
         private DateTime FinVentana(DateTime hoy)
@@ -448,8 +515,8 @@ namespace NinjaTrader.NinjaScript.Indicators
             catch (Exception ex) { Print("[FotoChaumer] subida a Cloudinary, pero no llegó al Journal: " + Mensaje(ex) + " · " + url); }
         }
 
-        // A /foto del bot de Telegram, con el secreto de /notify (el de SupabaseAutoExport, fuera del repo). El bot la
-        // manda con el trade en el pie y la pregunta Continuación / Reingreso; si no llega, pregunta igual a los 8 minutos.
+        // A /foto del bot de Telegram, con el secreto de /notify (el de SupabaseAutoExport, fuera del repo). Desde el
+        // 17/12/2026 la pregunta del setup sale con /notify al cerrar el trade: la captura solo arranca «Sin operación».
         private void AvisarTelegram(DateTime dia, byte[] png, bool final = false)
         {
             try
@@ -457,14 +524,6 @@ namespace NinjaTrader.NinjaScript.Indicators
                 string secreto = Leer(Path.Combine(ChaumerNT.DIR_NT, "telegram-notify-secret.txt"));
                 if (string.IsNullOrEmpty(secreto)) { Print("[FotoChaumer] sin telegram-notify-secret.txt: la foto no va a Telegram"); return; }
                 var cuerpo = new JObject { { "fecha", dia.ToString("yyyy-MM-dd") }, { "png", Convert.ToBase64String(png) }, { "final", final } };
-                // El setup que veía el motor en la entrada (02/12/2026): Telegram lo propone y Kris confirma o cambia.
-                // Sin él (sin conexión, sin trade, o el motor no veía ninguno), la pregunta de siempre.
-                if (!final)
-                {
-                    JObject sm = NinjaTrader.NinjaScript.AddOns.CadenaDiaria.SetupDelMotor(dia);
-                    if (sm != null) cuerpo["setup_motor"] = sm;
-                    Print("[FotoChaumer] setup del motor: " + (sm != null ? (string)sm["codigo"] : "ninguno"));
-                }
                 using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) })
                 {
                     var req = new HttpRequestMessage(HttpMethod.Post, TELEGRAM_FOTO);
@@ -475,7 +534,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                     Print("[FotoChaumer] Telegram: " + (res.IsSuccessStatusCode ? r : "HTTP " + (int)res.StatusCode + " " + Corto(r)));
                 }
             }
-            catch (Exception ex) { Print("[FotoChaumer] no llegó a Telegram (pregunta sin foto a los 8 min): " + Mensaje(ex)); }
+            catch (Exception ex) { Print("[FotoChaumer] no llegó a Telegram: " + Mensaje(ex)); }
         }
 
         // ── Las placas (25/11/2026) ──────────────────────────────────────────

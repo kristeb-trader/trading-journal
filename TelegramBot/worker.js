@@ -475,14 +475,24 @@ async function propuestaDelMotor(env, sm) {
 }
 
 // Arranca el registro: la pregunta del setup con el trade, con la foto si la hay.
+// La propuesta del motor que FotoChaumer calculó mientras el trade estaba abierto (`/setup`, 17/12/2026), si es la de
+// esta entrada: su `hora` (HH:MM, Colombia) es la del primer trade del día. Sin la hora del trade, vale la que haya.
+async function setupGuardado(env, fecha, trades) {
+  const sm = await env.KV.get(`m:${fecha}`, 'json');
+  if (!sm || !sm.codigo) return null;
+  const hora = trades[0] && trades[0].entry_time ? String(trades[0].entry_time).slice(0, 5) : null;
+  return !hora || !sm.hora || String(sm.hora).slice(0, 5) === hora ? sm : null;
+}
+
 async function preguntarTrasTrade(env, fecha, png, sm = null) {
   const chatId = env.ALLOWED_CHAT_ID;
   if (!chatId || !(await puedePreguntar(env, chatId, fecha))) return 'no toca';
   const trades = await conHoraDeEntrada(env, fecha, await tradesDelDia(env, fecha));
   const q = { ...(await preguntaSetup(env, fecha)) };
-  const prop = await propuestaDelMotor(env, sm);
+  const prop = await propuestaDelMotor(env, sm || await setupGuardado(env, fecha, trades));
   if (prop) Object.assign(q, prop);
-  const texto = `🔔 <b>Trade cerrado · ${diaMes(fecha)}</b>\n${lineasTrades(trades)}\n\n${q.texto}`;
+  const cabecera = `🔔 <b>Trade cerrado · ${diaMes(fecha)}</b>\n${lineasTrades(trades)}`;
+  const texto = `${cabecera}\n\n${q.texto}`;
   let ok = false;
   if (png) {
     const form = new FormData();
@@ -495,12 +505,17 @@ async function preguntarTrasTrade(env, fecha, png, sm = null) {
     ok = r.ok;
     if (!ok) console.error('[foto] sendPhoto', r.status, await r.text());
   }
-  if (!ok) await sendMessage(env.BOT_TOKEN, chatId, texto, q.teclado);
+  let msgId = null;
+  if (!ok) {
+    const r = await sendMessage(env.BOT_TOKEN, chatId, texto, q.teclado);
+    try { msgId = (await r.json()).result.message_id; } catch { /* sin el id, la propuesta tardía no se pinta */ }
+  }
+  // `_msg` y `_cab`: si la propuesta del motor llega después (`/setup`), se pinta en este mismo mensaje.
   await saveState(env.KV, chatId, {
     step: STEPS.SETUP,
-    data: { sesion_date: fecha, no_opero: false, se_conecto: true, _dir: q.dir },
+    data: { sesion_date: fecha, no_opero: false, se_conecto: true, _dir: q.dir, _msg: msgId, _cab: cabecera, _prop: !!prop },
   });
-  return ok ? 'con foto' : 'sin foto';
+  return (ok ? 'con foto' : 'sin foto') + (prop ? ', con la propuesta del motor' : '');
 }
 
 // Un día sin operación (04/12/2026, Kris): FotoChaumer manda la captura a las 11:30 de Nueva York y el bot arranca el
@@ -825,6 +840,29 @@ async function handleNotify(request, env) {
   return new Response(await preguntarTrasTrade(env, fecha, null));
 }
 
+// La propuesta del motor (17/12/2026): FotoChaumer la calcula en cuanto cierra la vela de la entrada, con el trade
+// abierto, y la manda aquí: { fecha, setup_motor }. Se guarda para la pregunta de `/notify`; si la pregunta ya salió y
+// Kris no ha tocado, se pinta en el mismo mensaje. Solo propone: el setup es el que confirma Kris.
+async function handleSetup(request, env) {
+  const token = request.headers.get('X-Notify-Token');
+  if (!token || token !== env.NOTIFY_SECRET) return new Response('Unauthorized', { status: 403 });
+  const { fecha, setup_motor } = await request.json().catch(() => ({}));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || '')) return new Response('fecha', { status: 400 });
+  if (!setup_motor || !setup_motor.codigo) return new Response('sin propuesta');
+  await env.KV.put(`m:${fecha}`, JSON.stringify(setup_motor), { expirationTtl: 36 * 3600 });
+  const chatId = env.ALLOWED_CHAT_ID;
+  const st = chatId ? await getState(env.KV, chatId) : null;
+  if (!st || st.step !== STEPS.SETUP || !st.data || st.data.sesion_date !== fecha || !st.data._msg || st.data._prop) {
+    return new Response('guardada');
+  }
+  const prop = await propuestaDelMotor(env, setup_motor);
+  if (!prop) return new Response('guardada');
+  await editMessage(env.BOT_TOKEN, chatId, st.data._msg, `${st.data._cab}\n\n${prop.texto}`, prop.teclado);
+  st.data._prop = true;
+  await saveState(env.KV, chatId, st);
+  return new Response('pintada en la pregunta');
+}
+
 // La foto de FotoChaumer (automática, tras cerrar): { fecha, png: base64 }. Con el mismo secreto que /notify.
 async function handleFoto(request, env) {
   const token = request.headers.get('X-Notify-Token');
@@ -881,6 +919,7 @@ export default {
     if (url.pathname === '/notify') return handleNotify(request, env);
     if (url.pathname === '/disciplina') return handleDisciplina(request, env);
     if (url.pathname === '/foto') return handleFoto(request, env);
+    if (url.pathname === '/setup') return handleSetup(request, env);
 
     try {
       const update = await request.json();

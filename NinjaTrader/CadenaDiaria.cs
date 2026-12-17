@@ -540,11 +540,18 @@ namespace NinjaTrader.NinjaScript.AddOns
         }
 
         // ── El setup que veía el motor (02/12/2026, Kris: «el motor propone y yo confirmo») ──
-        // Lo llama FotoChaumer al cerrar el trade, desde un hilo de fondo (nunca el de la interfaz: espera aquí).
+        // Lo llama FotoChaumer desde un hilo de fondo (nunca el de la interfaz: espera aquí). Desde el 17/12/2026, con el
+        // trade AÚN ABIERTO, en cuanto cierra la vela de la entrada: `entrada` = "HH:mm:ss precio Long|Short cuenta", y el
+        // puente no espera a que el trade esté en Supabase. Sin ella, el primer trade del día de Supabase (como antes).
         // Pide las velas del día hasta la última cerrada, como la exportación, a un archivo aparte (no toca datos\dia ni
         // sus marcas) y lanza el puente en modo --setup-motor, que solo lee: ni Supabase ni la ficha del motor.
         // Devuelve {codigo, valido, linea, hora} o null (sin conexión, sin trade, o el motor no veía ningún setup).
         public static JObject SetupDelMotor(DateTime dia)
+        {
+            return SetupDelMotor(dia, null);
+        }
+
+        public static JObject SetupDelMotor(DateTime dia, string entrada)
         {
             try
             {
@@ -556,7 +563,9 @@ namespace NinjaTrader.NinjaScript.AddOns
                 string ruta = Path.Combine(dir, "setup-" + fecha + ".txt");
                 if (!VelasHastaAhora(cfg, dia, ruta)) return null;
 
-                ProcessStartInfo psi = new ProcessStartInfo(cfg.Python, "\"" + cfg.Puente + "\" --setup-motor " + fecha + " \"" + ruta + "\"")
+                string args = "\"" + cfg.Puente + "\" --setup-motor " + fecha + " \"" + ruta + "\"";
+                if (!string.IsNullOrEmpty(entrada)) args += " " + entrada;
+                ProcessStartInfo psi = new ProcessStartInfo(cfg.Python, args)
                 {
                     UseShellExecute = false,
                     CreateNoWindow = true,
