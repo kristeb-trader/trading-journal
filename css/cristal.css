@@ -700,3 +700,21 @@ select option { background: var(--capa); color: var(--text); font-weight: 500; }
   .dc-ring-ok, .dc-seg::before, .dc-card, .dc-tira i, .dc-play { transition: none; }
 }
 
+/* ══ La exportación de Análisis (PDF e Imagen, 20 dic) ═════════════════════
+   Solo en la copia que fotografía html2canvas (`exportando`, charts.js): la pantalla no cambia.
+   html2canvas no entiende el cristal, así que la copia va plana y sólida. */
+/* Sin relleno: la copia tiene que medir lo mismo que la pantalla, o las gráficas (un mapa de bits de su ancho) se salen. */
+.exportando #analysisExportArea { background: var(--bg); }
+.exportando .an-card, .exportando .an-kpi { background: var(--bg2) !important; box-shadow: none !important; transform: none !important; backdrop-filter: none !important; }
+.exportando .mv-in { opacity: 1 !important; animation: none !important; transform: none !important; }
+.exportando .help-btn, .exportando .help-btn-sm { display: none !important; }
+/* El encabezado del informe, en 3D: cara con degradado, canto inferior más oscuro y sombra debajo. */
+.an-export-cab {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0 0 20px; padding: 20px 24px 18px;
+  border-radius: 18px; border: 1px solid var(--accent); border-top-color: var(--accent-txt); border-bottom: 6px solid var(--accent);
+  background: linear-gradient(180deg, var(--bg3) 0%, var(--bg2) 100%);
+  box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.8);
+}
+.an-export-cab .t { font-size: 26px; font-weight: 800; letter-spacing: 0.14em; color: var(--accent-txt); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.45); text-align: center; }
+.an-export-cab .s { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text2); }
+

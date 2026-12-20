@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-20b | Análisis: la imagen y el PDF salen completos y nítidos, con el encabezado «ANÁLISIS ESTADÍSTICAS TRADING 2026» en 3D |
 | 2026-12-20 | Análisis: «Win Rate» pasa a «Efectividad», Total Trades dice positivos y negativos, y la curva rotula los meses |
 | 2026-12-17b | La operación del bot del 16/12, corregida: +54 puntos y $108, no +773,25 |
 | 2026-12-17 | Telegram pregunta el setup en cuanto cierra el trade y solo eso, con la sugerencia del motor calculada con el trade abierto; «Sin operación» con respaldo en el cron |
@@ -139,6 +140,33 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-20b — La exportación de Análisis, completa y con encabezado
+
+**Lo que pasó.** Kris: al descargar la imagen no salía la tarjeta del total, todas las tarjetas perdían calidad y «se ve
+raro»; y quería arriba un panel de encabezado en 3D con «ANÁLISIS ESTADÍSTICAS TRADING 2026».
+
+**Las causas** (reproducidas en el preview): html2canvas no entiende el cristal. La sombra interior de cada tarjeta salía
+como un rectángulo oscuro dentro de ella; la inclinación 3D de los KPIs (`movimiento.js`) los deformaba; todo lo que aún no
+había entrado en pantalla seguía con `opacity: 0` (la animación de entrada) y salía en blanco; y con la ventana estrecha la
+tabla tenía scroll y se cortaba por la derecha (Estado).
+
+**Lo que se hizo** (`exportAnalysis` de `charts.js`, bloque `.exportando` al final de `cristal.css`):
+- La foto se hace sobre una **copia preparada** (`onclone`): sin la clase `mv` (animaciones), con `.exportando` (tarjetas
+  sólidas en `--bg2`, sin sombras, sin inclinación, sin los `?`) y el fondo `--bg`. La pantalla no cambia.
+- **Ancho fijo de 1200 px** mientras se captura, en la pantalla real y forzando `resize()` en cada gráfica (Chart.js solo
+  lo hace tarde): la copia copia el mapa de bits de cada gráfica, así que tiene que tener ya ese ancho. Después vuelve.
+  La copia no lleva relleno: con él, las gráficas se salían de su tarjeta.
+- **El encabezado** `.an-export-cab`, solo en la exportación (la pantalla sigue con un solo título, el de la barra): cara
+  con degradado, canto inferior verde de 6 px, borde de arriba claro, sombra debajo y el título con sombra de relieve;
+  debajo, el período y la cuenta. El año, el del período.
+- La escala, la del dispositivo y como mínimo 2; el fondo del PDF, el `--bg` de Cristal (era el gris del diseño antiguo).
+
+**Verificado en el preview** (la descarga interceptada y la imagen mirada entera, 2400 px de ancho): encabezado, los 6 KPIs
+nítidos con «6 3+ 3−», la curva a todo el ancho, el Resumen con sus 8 columnas y el total, P&L por mes y Distribución;
+la pantalla vuelve a su ancho; consola limpia. **No probado:** el PDF (sale de la misma captura).
 
 ---
 

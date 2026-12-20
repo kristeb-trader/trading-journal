@@ -645,7 +645,34 @@ const Charts = (() => {
     const name = `analisis_${periodLabel().replace(/\s+/g, '-')}_${acct}`
     try {
       Toast.show('Generando exportación…', 'info')
-      const canvas = await html2canvas(area, { backgroundColor: '#1a1a18', scale: 2, useCORS: true })
+      // La captura se hace sobre una COPIA preparada (onclone), no sobre la pantalla tal cual (20 dic, Kris: «se pierde
+      // la calidad, se ve raro, no sale la última tarjeta»). html2canvas no entiende el cristal: la sombra interior
+      // salía como un rectángulo oscuro dentro de cada tarjeta, la inclinación 3D de los KPIs los deformaba y lo que
+      // aún no había entrado en pantalla seguía invisible por su animación. `.exportando` (cristal.css) lo deja plano y
+      // sólido, y arriba va el encabezado del informe.
+      const fondo = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#06130d'
+      // Un ancho fijo mientras se captura: con la ventana estrecha la tabla tenía scroll y se cortaba (Estado). Se
+      // cambia en la pantalla de verdad, no en la copia, para que Chart.js redibuje las gráficas a ese ancho: la copia
+      // solo copia el mapa de bits de cada gráfica, y estirado se vería borroso.
+      const ancho = area.style.width
+      // Chart.js redimensiona solo, pero tarde (lo vigila un ResizeObserver): se le fuerza, antes y después.
+      const graficas = () => [...area.querySelectorAll('canvas')].map(c => Chart.getChart(c)).filter(Boolean)
+      area.style.width = '1200px'
+      graficas().forEach(g => g.resize())
+      await new Promise(r => requestAnimationFrame(() => setTimeout(r, 120)))
+      const canvas = await html2canvas(area, {
+        backgroundColor: fondo, scale: Math.max(2, window.devicePixelRatio || 1), useCORS: true,
+        onclone: doc => {
+          doc.documentElement.classList.add('exportando')
+          doc.documentElement.classList.remove('mv')
+          const copia = doc.getElementById('analysisExportArea')
+          const cab = doc.createElement('div')
+          cab.className = 'an-export-cab'
+          cab.innerHTML = `<span class="t">ANÁLISIS ESTADÍSTICAS TRADING ${curYear}</span>
+            <span class="s">${periodLabel()} · ${AccountFilter.slug('analysis')}</span>`
+          copia.prepend(cab)
+        },
+      }).finally(() => { area.style.width = ancho; graficas().forEach(g => g.resize()) })
       if (fmt === 'img') {
         const a = document.createElement('a')
         a.href = canvas.toDataURL('image/png'); a.download = `${name}.png`; a.click()
@@ -653,7 +680,7 @@ const Charts = (() => {
         const { jsPDF } = window.jspdf
         const imgW = 280, imgH = canvas.height * imgW / canvas.width
         const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
-        pdf.setFillColor(26, 26, 24); pdf.rect(0, 0, 297, 210, 'F')
+        pdf.setFillColor(6, 19, 13); pdf.rect(0, 0, 297, 210, 'F')   // el --bg de Cristal, como el fondo de la captura
         let y = 8
         // Si es muy alto, escalar para caber en la página
         const maxH = 194
