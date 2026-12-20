@@ -282,12 +282,11 @@ const Charts = (() => {
     // Sin línea de contexto bajo el número (Kris, 19 ago): la etiqueta y el valor
     // ya lo dicen todo, y siete pies de texto convertían la fila en un párrafo.
     // El "por qué" de cada métrica sigue disponible en el `?` de su etiqueta.
-    // `sub`: una línea bajo el número, solo donde Kris la pidió (Total Trades, 20 dic).
+    // `sub`: junto al número, en su misma fila; solo donde Kris lo pidió (Total Trades, 20 dic).
     const kpi = (label, val, tono, key, sub = '') => `
       <div class="an-kpi an-kpi-${tono}">
         <span class="an-kpi-label">${label}${key ? `<button class="help-btn-sm" data-help="${key}" title="¿Qué es esto?"><i class="ti ti-help-circle"></i></button>` : ''}</span>
-        <span class="an-kpi-value">${val}</span>${sub ? `
-        <span class="an-kpi-sub">${sub}</span>` : ''}
+        <span class="an-kpi-value">${val}${sub ? `<span class="an-kpi-sub">${sub}</span>` : ''}</span>
       </div>`
 
     const tono = (v, bueno, malo) => v == null ? 'flat' : v >= bueno ? 'up' : v < malo ? 'down' : 'flat'
