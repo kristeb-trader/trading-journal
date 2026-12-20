@@ -151,7 +151,7 @@ cuántos fueron positivos y cuántos negativos, y que el eje de fechas de la cur
 - **Efectividad** (`renderKpis` de `charts.js`): no solo cambia el nombre, también la cuenta. Ahora es la misma que la
   columna Efectividad del Resumen: target sobre target + stop (`statsOf().efec`), no sobre todos los trades sin BE
   (`winRate`). Con el mismo nombre, dos cifras distintas en la misma pantalla habrían confundido.
-- **Total Trades** lleva «N positivos · M negativos» en la misma fila que el número (pedido después; en el celular, debajo) (los `targets` y `stops` de `statsOf`), en verde y rojo
+- **Total Trades** lleva al lado del número, en su misma fila, «67 +» en verde y «86 −» en rojo (Kris; «positivos · negativos» entero no cabía y recortaba el total). El texto entero, al pasar el ratón. La tarjeta no crece y el total no se corta: probado con 153 · 67 · 86 a 375, 1080, 1110 y 1310 px. Para que quepa, las 6 tarjetas van en fila solo desde 1300 px (antes 1100); por debajo, en 3 (los `targets` y `stops` de `statsOf`), en verde y rojo
   (`.an-kpi-sub`, `cristal.css`). La única tarjeta con línea de contexto: el resto sigue sin ella (19 ago).
 - **La curva por meses** (`pintarEquity` de `metrics.js`, opción nueva `ejeMeses`): el eje solo rotula el primer día con
   trades de cada mes («Feb», «Mar»…), sin `autoSkip`. Análisis la usa en Trimestre y Anual; en Mes siguen los días. Las

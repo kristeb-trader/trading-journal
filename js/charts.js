@@ -286,7 +286,7 @@ const Charts = (() => {
     const kpi = (label, val, tono, key, sub = '') => `
       <div class="an-kpi an-kpi-${tono}">
         <span class="an-kpi-label">${label}${key ? `<button class="help-btn-sm" data-help="${key}" title="¿Qué es esto?"><i class="ti ti-help-circle"></i></button>` : ''}</span>
-        <span class="an-kpi-value">${val}${sub ? `<span class="an-kpi-sub">${sub}</span>` : ''}</span>
+        <span class="an-kpi-value${sub ? ' an-kpi-value-sub' : ''}">${sub ? `<b>${val}</b><span class="an-kpi-sub">${sub}</span>` : val}</span>
       </div>`
 
     const tono = (v, bueno, malo) => v == null ? 'flat' : v >= bueno ? 'up' : v < malo ? 'down' : 'flat'
@@ -299,7 +299,8 @@ const Charts = (() => {
       kpi('Disciplina', disc != null ? `${disc}%` : '—', tono(disc, 80, 55), 'kpiDisc'),
       kpi('Consistencia', activeSub ? `${consPct}%` : '—', tono(consPct, 60, 40), 'kpiCons'),
       kpi('Total Trades', `${s.nonBE}`, 'flat', 'kpiTrades',
-        `<span class="an-kpi-pos">${s.targets} positivos</span> · <span class="an-kpi-neg">${s.stops} negativos</span>`),
+        // Abreviado (20 dic, Kris): «67 +» y «86 −»; «67 positivos · 86 negativos» no cabía y recortaba el total. El texto entero, al pasar el ratón.
+        `<span title="${s.targets} positivos · ${s.stops} negativos"><span class="an-kpi-pos">${s.targets} +</span><span class="an-kpi-neg">${s.stops} −</span></span>`),
     ].join('')
   }
 
