@@ -161,7 +161,8 @@ tabla tenía scroll y se cortaba por la derecha (Estado).
   La copia no lleva relleno: con él, las gráficas se salían de su tarjeta.
 - **El encabezado** `.an-export-cab`, solo en la exportación (la pantalla sigue con un solo título, el de la barra): cara
   con degradado, canto inferior verde de 6 px, borde de arriba claro, sombra debajo y el título con sombra de relieve;
-  debajo, el período y la cuenta. El año, el del período.
+  debajo, solo el mes o el trimestre (en Anual, nada): ni el año, que ya va en el título, ni la cuenta (pedido de Kris).
+- Las cifras de los KPIs que aún estaban contando (la animación de `movimiento.js`) salían a medias si se exportaba enseguida: en la copia van con su valor final (`data-mv-contado`).
 - La escala, la del dispositivo y como mínimo 2; el fondo del PDF, el `--bg` de Cristal (era el gris del diseño antiguo).
 
 **Verificado en el preview** (la descarga interceptada y la imagen mirada entera, 2400 px de ancho): encabezado, los 6 KPIs

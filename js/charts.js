@@ -666,10 +666,14 @@ const Charts = (() => {
           doc.documentElement.classList.add('exportando')
           doc.documentElement.classList.remove('mv')
           const copia = doc.getElementById('analysisExportArea')
+          // Las cifras que aún estaban contando (movimiento.js) salían a medias («−$1 27»): en la copia, su valor final.
+          copia.querySelectorAll('[data-mv-contado]').forEach(el => { el.textContent = el.dataset.mvContado })
           const cab = doc.createElement('div')
           cab.className = 'an-export-cab'
-          cab.innerHTML = `<span class="t">ANÁLISIS ESTADÍSTICAS TRADING ${curYear}</span>
-            <span class="s">${periodLabel()} · ${AccountFilter.slug('analysis')}</span>`
+          // Debajo, solo el mes o el trimestre (20 dic, Kris): el año ya va en el título y la cuenta no se pone.
+          const sub = period === 'month' ? MONTHS[curMonth - 1] : period === 'quarter' ? `Q${curQ}` : ''
+          cab.innerHTML = `<span class="t">ANÁLISIS ESTADÍSTICAS TRADING ${curYear}</span>${sub ? `
+            <span class="s">${sub}</span>` : ''}`
           copia.prepend(cab)
         },
       }).finally(() => { area.style.width = ancho; graficas().forEach(g => g.resize()) })
