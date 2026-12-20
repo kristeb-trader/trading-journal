@@ -28,8 +28,8 @@ const Charts = (() => {
 
   const HELP_TEXTS = {
     kpiPnl:     { title: 'P&L Neto', text: 'Suma de ganancias y pérdidas del período (incluye Break Even ±$6).' },
-    kpiWin:     { title: 'Win Rate', text: 'Trades Target sobre el total de trades sin Break Even.' },
-    kpiTrades:  { title: 'Total Trades', text: 'Trades reales del período (sin break-even). Mismo criterio que el calendario.' },
+    kpiWin:     { title: 'Efectividad', text: 'Trades en target sobre los que acabaron en target o en stop: la misma cifra que la columna Efectividad del Resumen.' },
+    kpiTrades:  { title: 'Total Trades', text: 'Trades reales del período (sin break-even). Mismo criterio que el calendario. Debajo, cuántos acabaron en positivo y cuántos en negativo.' },
     kpiRent:    { title: 'Rentabilidad', text: 'P&L del período sobre el capital inicial configurado.' },
     kpiEfec:    { title: 'Efectividad', text: 'Tasa de acierto pura: Targets ÷ (Targets + Stops).' },
     kpiDisc:    { title: 'Disciplina Total', text: 'Desde el 01/10: tus trades que cumplían las reglas según el motor, y tus días sin operar en que el plan no daba ninguna operación (si la daba, es un setup válido no tomado). Los días sin conexión y los que están en discusión no cuentan. Antes: % de ítems del checklist cumplidos. Mismo cálculo que el calendario y Disciplina.' },
@@ -276,15 +276,18 @@ const Charts = (() => {
     const consPct = activeSub ? Math.round(posSub / activeSub * 100) : 0
     const rent = capital > 0 ? `${(s.pnl / capital * 100).toFixed(2)}%` : '—'
 
-    const winV = s.winRate != null ? s.winRate.toFixed(1) : '0.0'
+    // «Efectividad» (20 dic, Kris; antes «Win Rate»): la misma cuenta que la columna del Resumen.
+    const efecV = s.efec != null ? `${s.efec.toFixed(1)}%` : '—'
 
     // Sin línea de contexto bajo el número (Kris, 19 ago): la etiqueta y el valor
     // ya lo dicen todo, y siete pies de texto convertían la fila en un párrafo.
     // El "por qué" de cada métrica sigue disponible en el `?` de su etiqueta.
-    const kpi = (label, val, tono, key) => `
+    // `sub`: una línea bajo el número, solo donde Kris la pidió (Total Trades, 20 dic).
+    const kpi = (label, val, tono, key, sub = '') => `
       <div class="an-kpi an-kpi-${tono}">
         <span class="an-kpi-label">${label}${key ? `<button class="help-btn-sm" data-help="${key}" title="¿Qué es esto?"><i class="ti ti-help-circle"></i></button>` : ''}</span>
-        <span class="an-kpi-value">${val}</span>
+        <span class="an-kpi-value">${val}</span>${sub ? `
+        <span class="an-kpi-sub">${sub}</span>` : ''}
       </div>`
 
     const tono = (v, bueno, malo) => v == null ? 'flat' : v >= bueno ? 'up' : v < malo ? 'down' : 'flat'
@@ -292,11 +295,12 @@ const Charts = (() => {
     document.getElementById('analysisKpiStrip').className = 'an-kpis'
     document.getElementById('analysisKpiStrip').innerHTML = [
       kpi('P&L Neto', fmtDinero(s.pnl), s.pnl > 0 ? 'up' : s.pnl < 0 ? 'down' : 'flat', 'kpiPnl'),
-      kpi('Win Rate', `${winV}%`, tono(s.winRate, 50, 50), 'kpiWin'),
+      kpi('Efectividad', efecV, tono(s.efec, 50, 50), 'kpiWin'),
       kpi('Rentabilidad', rent, capital > 0 ? (s.pnl >= 0 ? 'up' : 'down') : 'flat', 'kpiRent'),
       kpi('Disciplina', disc != null ? `${disc}%` : '—', tono(disc, 80, 55), 'kpiDisc'),
       kpi('Consistencia', activeSub ? `${consPct}%` : '—', tono(consPct, 60, 40), 'kpiCons'),
-      kpi('Total Trades', `${s.nonBE}`, 'flat', 'kpiTrades'),
+      kpi('Total Trades', `${s.nonBE}`, 'flat', 'kpiTrades',
+        `<span class="an-kpi-pos">${s.targets} positivos</span> · <span class="an-kpi-neg">${s.stops} negativos</span>`),
     ].join('')
   }
 
@@ -319,7 +323,8 @@ const Charts = (() => {
           : ''
       if (n < 3 && n > 0) nota.classList.add('an-note-warn')
     }
-    Metrics.pintarEquity('equityChart', { porDia, unidad: '$' })
+    // En Trimestre y Anual el eje de fechas va por meses (20 dic, Kris); en Mes, por días.
+    Metrics.pintarEquity('equityChart', { porDia, unidad: '$', ejeMeses: period !== 'month' })
   }
 
   // Línea del cero: sin ella no se ve de un vistazo si la curva está en positivo.

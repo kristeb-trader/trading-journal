@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-20 | Análisis: «Win Rate» pasa a «Efectividad», Total Trades dice positivos y negativos, y la curva rotula los meses |
 | 2026-12-17b | La operación del bot del 16/12, corregida: +54 puntos y $108, no +773,25 |
 | 2026-12-17 | Telegram pregunta el setup en cuanto cierra el trade y solo eso, con la sugerencia del motor calculada con el trade abierto; «Sin operación» con respaldo en el cron |
 | 2026-12-14 | La foto, con dos pantallas a elegir (monitor MSI y portátil); el trade de hoy, insertado a mano |
@@ -138,6 +139,26 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-20 — Análisis: Efectividad, positivos y negativos, y la curva por meses
+
+**Lo que pasó.** Kris pidió tres cosas en Análisis: llamar «Efectividad» a la tarjeta de Win Rate, poner en Total Trades
+cuántos fueron positivos y cuántos negativos, y que el eje de fechas de la curva fuera por meses.
+
+**Lo que se hizo:**
+- **Efectividad** (`renderKpis` de `charts.js`): no solo cambia el nombre, también la cuenta. Ahora es la misma que la
+  columna Efectividad del Resumen: target sobre target + stop (`statsOf().efec`), no sobre todos los trades sin BE
+  (`winRate`). Con el mismo nombre, dos cifras distintas en la misma pantalla habrían confundido.
+- **Total Trades** lleva debajo «N positivos · M negativos» (los `targets` y `stops` de `statsOf`), en verde y rojo
+  (`.an-kpi-sub`, `cristal.css`). La única tarjeta con línea de contexto: el resto sigue sin ella (19 ago).
+- **La curva por meses** (`pintarEquity` de `metrics.js`, opción nueva `ejeMeses`): el eje solo rotula el primer día con
+  trades de cada mes («Feb», «Mar»…), sin `autoSkip`. Análisis la usa en Trimestre y Anual; en Mes siguen los días. Las
+  demás curvas (Calendario, Comparador, Backtesting) no cambian.
+
+**Verificado en el preview:** «Efectividad 50.0%», «6 · 3 positivos · 3 negativos»; con un año de datos de prueba, el
+eje sale Feb … Nov, uno por mes; consola limpia.
 
 ---
 

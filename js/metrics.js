@@ -711,7 +711,8 @@ const Metrics = (() => {
   //   porDia → { 'YYYY-MM-DD': valor del día }   unidad → '$' | 'pts'
   //   pie(fecha) → línea extra bajo "Del día" en el tooltip (opcional)
   const equityInst = {}
-  function pintarEquity(canvasId, { porDia, unidad = '$', pie = null }) {
+  //   ejeMeses → el eje x solo rotula el primer día de cada mes («Feb», «Mar»…), para un trimestre o un año
+  function pintarEquity(canvasId, { porDia, unidad = '$', pie = null, ejeMeses = false }) {
     const ctx = document.getElementById(canvasId)
     if (!ctx || typeof Chart === 'undefined') return
     if (equityInst[canvasId]) { equityInst[canvasId].destroy(); delete equityInst[canvasId] }
@@ -923,8 +924,17 @@ const Metrics = (() => {
           // Sin rejilla vertical ni bordes de eje: la guía del hover ya sitúa el día.
           x: {
             grid: { display: false }, border: { display: false },
-            ticks: { color: TINTA3, font: { size: 10 }, maxRotation: 0,
-                     autoSkip: true, maxTicksLimit: 6 },
+            ticks: ejeMeses
+              // Una etiqueta por mes, en su primer día con trades: sin autoSkip, para que ningún mes se salte.
+              ? { color: TINTA3, font: { size: 10 }, maxRotation: 0, autoSkip: false,
+                  callback: (_, i) => {
+                    const d = dates[i - 1], prev = dates[i - 2]
+                    if (!d || (prev && prev.slice(0, 7) === d.slice(0, 7))) return null
+                    const m = MES[parseInt(d.slice(5, 7)) - 1]
+                    return m[0].toUpperCase() + m.slice(1)
+                  } }
+              : { color: TINTA3, font: { size: 10 }, maxRotation: 0,
+                  autoSkip: true, maxTicksLimit: 6 },
           },
           y: {
             // El cero siempre visible: es la frontera entre verde y rojo, y sin él
