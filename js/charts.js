@@ -471,12 +471,16 @@ const Charts = (() => {
       : 'Resumen por mes del año'
     document.getElementById('analysisTablaCol1').textContent = period === 'month' ? 'Semana' : 'Mes'
 
-    let cum = 0
+    // Trades positivos y negativos, antes de Trades (22 dic, Kris; en el sitio de Acumulado, que ya lo da la curva).
+    // La misma cuenta que Efectividad y la tarjeta Total Trades. Trades sigue contando también los break-even.
+    const celdaN = (n, cls, st) => `<td class="num ${n ? cls : 'an-t-neutral'}">${st.total ? n : '—'}</td>`
+    const celdasPosNeg = st => celdaN(st.targets, 'an-t-pos', st) + celdaN(st.stops, 'an-t-neg', st)
+    const conBE = st => (st.beCount ? ` title="${st.targets} positivos · ${st.stops} negativos · ${st.beCount} break-even"` : '')
+
     const rows = subs.map(sp => {
       const tt = trades.filter(t => (t.trade_date || '') >= sp.from && (t.trade_date || '') <= sp.to)
       const ss = sesiones.filter(s => s.sesion_date >= sp.from && s.sesion_date <= sp.to)
       const st = statsOf(tt)
-      cum += st.pnl
       const disc = calcDiscipline(ss)
       const hasData = tt.length > 0 || ss.filter(s => !s.no_opero).length > 0
       if (!hasData) {
@@ -486,7 +490,7 @@ const Charts = (() => {
         // Sin actividad y con vacaciones registradas dentro (Fechas Especiales): lo dice.
         const vac = allFechasEsp.find(f => f.tipo === 'vacaciones' && f.activa !== false && f.fecha >= sp.from && f.fecha <= sp.to)
         const texto = vac ? `${vac.emoji || '🏖️'} En vacaciones` : '— sin actividad —'
-        return `<tr class="an-t-vacia${vac ? ' an-t-vac' : ''}"><td class="an-t-name">${sp.nombre || sp.label}</td><td colspan="7">${texto}</td></tr>`
+        return `<tr class="an-t-vacia${vac ? ' an-t-vac' : ''}"><td class="an-t-name">${sp.nombre || sp.label}</td><td colspan="8">${texto}</td></tr>`
       }
       const rent = capital > 0 ? `${(st.pnl / capital * 100).toFixed(2)}%` : '—'
       const efec = st.efec != null ? `${st.efec.toFixed(1)}%` : '—'
@@ -502,11 +506,11 @@ const Charts = (() => {
         <tr>
           <td class="an-t-name">${sp.nombre || sp.label}</td>
           <td class="num an-t-pnl ${st.pnl > 0 ? 'an-t-pos' : st.pnl < 0 ? 'an-t-neg' : ''}">${fmtDinero(st.pnl)}</td>
-          <td class="num">${fmtDinero(cum)}</td>
           <td class="num">${rent}</td>
           <td class="num ${efecCls}">${efec}</td>
           <td class="num ${discCls}">${discStr}</td>
-          <td class="num">${st.total || '—'}</td>
+          ${celdasPosNeg(st)}
+          <td class="num"${conBE(st)}>${st.total || '—'}</td>
           <td>${estado}</td>
         </tr>`
     }).join('')
@@ -532,11 +536,11 @@ const Charts = (() => {
       <tr>
         <td class="an-t-name">Total ${periodLabel()}</td>
         <td class="num an-t-pnl ${tot.pnl >= 0 ? 'an-t-pos' : 'an-t-neg'}">${fmtDinero(tot.pnl)}</td>
-        <td class="num">${fmtDinero(tot.pnl)}</td>
         <td class="num">${totRent}</td>
         <td class="num ${totEfecCls}">${totEfec}</td>
         <td class="num ${totDiscCls}">${totDisc != null ? totDisc + '%' : '—'}</td>
-        <td class="num">${tot.total}</td>
+        ${celdasPosNeg(tot)}
+        <td class="num"${conBE(tot)}>${tot.total}</td>
         <td>${totEstado}</td>
       </tr>`
   }

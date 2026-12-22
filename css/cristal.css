@@ -379,6 +379,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 
 .an-panel .an-chips { margin: 0 auto 0 0; }
 @media (max-width: 768px) { .an-panel .an-chips { flex: 1 0 100%; margin: 0 0 4px; } }
 /* Una fila vacía por vacaciones no es un hueco: se lee recta y más clara. */
+/* Resumen con Pos. y Neg. (22 dic): el mes ocupa lo justo y las demás columnas se arriman a él. Por debajo de 1300 px,
+   menos aire a los lados para que quepan las nueve (722 px) sin deslizar. */
+.an-table th:first-child, .an-table td:first-child { width: 1%; white-space: nowrap; }
+@media (max-width: 1300px) { .an-table th, .an-table td, .an-table tfoot td { padding-left: 8px; padding-right: 8px; } }
 .an-t-vac td { color: var(--text2); font-style: normal; }
 .an-chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font-weight: 700; font-size: 0.86rem; transition: background 0.25s, color 0.25s, transform 0.3s var(--rebote); }
 .an-chip:hover { transform: translateY(-2px); }

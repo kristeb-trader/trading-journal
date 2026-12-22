@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-22d | Análisis: el Resumen lleva «Pos.» y «Neg.» antes de Trades, y ya no lleva Acumulado |
 | 2026-12-22c | La isla (la etiqueta que sale al bajar) ya no lleva el punto verde que latía |
 | 2026-12-22b | Análisis: la Curva de Equity marca su punto más alto y el más bajo, con el valor y el día |
 | 2026-12-22 | Análisis: los meses positivos y negativos, en la tarjeta Consistencia y en una barra sobre «P&L por mes» |
@@ -143,6 +144,22 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-22d — El Resumen, con trades positivos y negativos
+
+**Lo que pidió Kris**, elegido entre dos bocetos: dos columnas antes de Trades, «Pos.» en verde y «Neg.» en rojo, sin la
+columna Acumulado (la Curva de Equity da ese dato) y con las demás columnas más cerca del mes.
+
+**Lo que se hizo** (`renderTabla` de `charts.js`, `index.html`, `cristal.css`):
+- La cuenta es la de Efectividad y la tarjeta Total Trades (`statsOf`). **Trades sigue contando los break-even**: en febrero,
+  3 + 12 = 15 y Trades 16. Al pasar el ratón por ese número se ve el desglose.
+- La primera columna ocupa lo justo. Por debajo de 1300 px, 8 px a los lados en vez de 12: la tabla pide 722 px y a 1080 px
+  hay 732, así que cabe entera (antes pedía 785 y Estado se cortaba). En el celular se sigue deslizando.
+
+**Verificado:** SELECT por mes de 2026 (67 positivos, 87 negativos, 4 break-even, 158 trades), igual que la tabla en el
+preview con esos conteos; 1080, 1500 y 375 px y la imagen exportada.
 
 ---
 
