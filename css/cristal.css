@@ -273,6 +273,11 @@ body { letter-spacing: -0.005em; }
 @media (max-width: 640px)  { .an-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .an-kpi-pos { color: var(--accent-txt); }
 .an-kpi-neg { color: var(--red-txt); }
+/* La barra de meses positivos y negativos sobre «P&L por mes» (22 dic). Lo que ocupa (36 px) se le quita a la gráfica
+   (190 px), para que la tarjeta siga midiendo lo mismo. */
+.an-reparto { height: 36px; }
+.an-reparto-txt { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.an-chart.an-chart-reparto { height: 154px; }
 .btn-primary, .btn.btn-primary {
   border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-weight: 800; border: 0;
   box-shadow: 0 12px 26px -12px rgba(0,0,0,0.8);

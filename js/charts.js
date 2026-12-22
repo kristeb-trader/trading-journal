@@ -33,9 +33,9 @@ const Charts = (() => {
     kpiRent:    { title: 'Rentabilidad', text: 'P&L del período sobre el capital inicial configurado.' },
     kpiEfec:    { title: 'Efectividad', text: 'Tasa de acierto pura: Targets ÷ (Targets + Stops).' },
     kpiDisc:    { title: 'Disciplina Total', text: 'Desde el 01/10: tus trades que cumplían las reglas según el motor, y tus días sin operar en que el plan no daba ninguna operación (si la daba, es un setup válido no tomado). Los días sin conexión y los que están en discusión no cuentan. Antes: % de ítems del checklist cumplidos. Mismo cálculo que el calendario y Disciplina.' },
-    kpiCons:    { title: 'Consistencia', text: 'Sub-períodos positivos: en Mes cuenta semanas, en Trimestre/Año cuenta meses.' },
+    kpiCons:    { title: 'Consistencia', text: 'Sub-períodos positivos: en Mes cuenta semanas, en Trimestre/Año cuenta meses. Al lado, cuántos acabaron en positivo y cuántos en negativo. Los que no tienen trades no cuentan.' },
     equity:     { title: 'Curva de Equity', text: 'P&L acumulado a lo largo del período (por día en Mes/Trimestre, por mes en Anual). El relleno se tiñe de verde sobre cero y de rojo bajo cero. En la cabecera, "máx. caída" es el mayor retroceso desde un pico anterior.' },
-    pnlBars:    { title: 'P&L por sub-período', text: 'P&L de cada semana (Mes) o mes (Trimestre/Anual).' },
+    pnlBars:    { title: 'P&L por sub-período', text: 'P&L de cada semana (Mes) o mes (Trimestre/Anual). La barra de arriba reparte los que acabaron en positivo y en negativo.' },
     results:    { title: 'Distribución de resultados', text: 'Proporción de Target / Stop / Break Even / Otro.' },
   }
 
@@ -260,6 +260,21 @@ const Charts = (() => {
   }
 
 
+  // Sub-períodos con trades (meses; semanas en Mensual) que acabaron en positivo y en negativo. La usan la tarjeta
+  // Consistencia y la barra de «P&L por mes»: una sola cuenta, para que no puedan decir cosas distintas (22 dic).
+  function cuentaSubs(trades, subs) {
+    let pos = 0, neg = 0, activos = 0
+    subs.forEach(sp => {
+      const tt = trades.filter(t => (t.trade_date || '') >= sp.from && (t.trade_date || '') <= sp.to)
+      if (!tt.length) return
+      const pnl = tt.reduce((a, t) => a + (parseFloat(t.profit) || 0), 0)
+      activos++
+      if (pnl > 0) pos++; else if (pnl < 0) neg++
+    })
+    const texto = (n, tipo) => `${n} ${period === 'month' ? 'semana' : 'mes'}${n === 1 ? '' : period === 'month' ? 's' : 'es'} ${tipo}${n === 1 ? '' : 's'}`
+    return { pos, neg, activos, textoPos: texto(pos, period === 'month' ? 'positiva' : 'positivo'), textoNeg: texto(neg, period === 'month' ? 'negativa' : 'negativo') }
+  }
+
   // ── KPIs ──────────────────────────────────────────────────────────────────
   function renderKpis(trades, sesiones, casByDate, subs) {
     const s = statsOf(trades)
@@ -267,13 +282,8 @@ const Charts = (() => {
     const disc = calcDiscipline(sesiones)
 
     // Consistencia: sub-períodos positivos
-    let posSub = 0, activeSub = 0
-    subs.forEach(sp => {
-      const tt = trades.filter(t => (t.trade_date || '') >= sp.from && (t.trade_date || '') <= sp.to)
-      const pnl = tt.reduce((a, t) => a + (parseFloat(t.profit) || 0), 0)
-      if (tt.length) { activeSub++; if (pnl > 0) posSub++ }
-    })
-    const consPct = activeSub ? Math.round(posSub / activeSub * 100) : 0
+    const cs = cuentaSubs(trades, subs)
+    const consPct = cs.activos ? Math.round(cs.pos / cs.activos * 100) : 0
     const rent = capital > 0 ? `${(s.pnl / capital * 100).toFixed(2)}%` : '—'
 
     // «Efectividad» (20 dic, Kris; antes «Win Rate»): la misma cuenta que la columna del Resumen.
@@ -297,7 +307,9 @@ const Charts = (() => {
       kpi('Efectividad', efecV, tono(s.efec, 50, 50), 'kpiWin'),
       kpi('Rentabilidad', rent, capital > 0 ? (s.pnl >= 0 ? 'up' : 'down') : 'flat', 'kpiRent'),
       kpi('Disciplina', disc != null ? `${disc}%` : '—', tono(disc, 80, 55), 'kpiDisc'),
-      kpi('Consistencia', activeSub ? `${consPct}%` : '—', tono(consPct, 60, 40), 'kpiCons'),
+      kpi('Consistencia', cs.activos ? `${consPct}%` : '—', tono(consPct, 60, 40), 'kpiCons',
+        // Los meses que hay detrás del % (22 dic, Kris), con el formato de Total Trades.
+        cs.activos ? `<span title="${cs.textoPos} · ${cs.textoNeg} · ${cs.activos} con trades"><span class="an-kpi-pos">${cs.pos} +</span><span class="an-kpi-neg">${cs.neg} −</span></span>` : ''),
       kpi('Total Trades', `${s.nonBE}`, 'flat', 'kpiTrades',
         // Abreviado (20 dic, Kris): «67 +» y «86 −»; «67 positivos · 86 negativos» no cabía y recortaba el total. El texto entero, al pasar el ratón.
         `<span title="${s.targets} positivos · ${s.stops} negativos"><span class="an-kpi-pos">${s.targets} +</span><span class="an-kpi-neg">${s.stops} −</span></span>`),
@@ -352,6 +364,13 @@ const Charts = (() => {
       period === 'month'   ? 'P&L por semana del mes'
       : period === 'quarter' ? 'P&L por mes del trimestre'
       : 'P&L por mes del año'
+    // La barra de positivos y negativos (22 dic, Kris), con las piezas de la de Distribución. Sin trades, hueco vacío.
+    const cs = cuentaSubs(trades, subs)
+    document.getElementById('pnlBarsReparto').innerHTML = cs.activos ? `
+      <div class="an-dist-bar">
+        ${cs.pos ? `<span class="an-dist-seg an-dist-seg-pos" style="flex:${cs.pos}"></span>` : ''}${cs.neg ? `<span class="an-dist-seg an-dist-seg-neg" style="flex:${cs.neg}"></span>` : ''}
+      </div>
+      <div class="an-reparto-txt"><span class="an-kpi-pos">${cs.textoPos}</span><span class="an-kpi-neg">${cs.textoNeg}</span></div>` : ''
     const data = subs.map(sp => parseFloat(trades
       .filter(t => (t.trade_date || '') >= sp.from && (t.trade_date || '') <= sp.to)
       .reduce((a, t) => a + (parseFloat(t.profit) || 0), 0).toFixed(2)))
@@ -638,7 +657,15 @@ const Charts = (() => {
   }
 
   // Exporta el análisis a PDF o imagen (captura el área #analysisExportArea)
+  // De una en una (22 dic): dos a la vez (doble clic) guardaban el ancho de captura como si fuera el normal y la
+  // pantalla se quedaba a 1200 px.
+  let exportando = false
   async function exportAnalysis(fmt) {
+    if (exportando) return
+    exportando = true
+    try { await hacerExportacion(fmt) } finally { exportando = false }
+  }
+  async function hacerExportacion(fmt) {
     const area = document.getElementById('analysisExportArea')
     if (!area || typeof html2canvas === 'undefined') { Toast.show('No se pudo cargar la herramienta de exportación', 'error'); return }
     const acct = AccountFilter.slug('analysis')

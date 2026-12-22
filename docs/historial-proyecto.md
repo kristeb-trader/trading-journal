@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-12-17
+**Última actualización:** 2026-12-22
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-22 | Análisis: los meses positivos y negativos, en la tarjeta Consistencia y en una barra sobre «P&L por mes» |
 | 2026-12-20b | Análisis: la imagen y el PDF salen completos y nítidos, con el encabezado «ANÁLISIS ESTADÍSTICAS TRADING 2026» en 3D |
 | 2026-12-20 | Análisis: «Win Rate» pasa a «Efectividad», Total Trades dice positivos y negativos, y la curva rotula los meses |
 | 2026-12-17b | La operación del bot del 16/12, corregida: +54 puntos y $108, no +773,25 |
@@ -140,6 +141,25 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-22 — Análisis: cuántos meses en positivo y cuántos en negativo
+
+**Lo que pidió Kris**, elegido entre dos bocetos con sus cifras: en la tarjeta Consistencia, los meses al lado del %, en
+verde los positivos y en rojo los negativos; en «P&L por mes del año», solo la barra partida con «4 meses positivos» y
+«7 meses negativos». Sin que cambie nada más del diseño.
+
+**Lo que se hizo:**
+- `cuentaSubs` (`charts.js`): una sola cuenta de sub-períodos con trades, para la tarjeta y la barra. En Mensual son semanas.
+- **Consistencia:** «36% 4 + 7 −», con el formato de Total Trades. El boceto decía «4 de 11»: el 11 es el total y en rojo
+  se leería como 11 negativos, así que va el número de negativos; el total, al pasar el ratón.
+- **La barra** (`#pnlBarsReparto`), con las piezas de la de Distribución. Sus 36 px se le quitan a la gráfica (190 → 154):
+  la tarjeta mide lo mismo que antes.
+- **De paso:** un doble clic en PDF o Imagen lanzaba dos exportaciones y dejaba la pantalla a 1200 px de ancho. Ahora va de una en una.
+
+**Verificado:** SELECT de 2026: 11 meses con trades, 4 positivos y 7 negativos (36 %). En el preview, con esos P&L mensuales
+inyectados: 1500, 1310 y 375 px, Mensual, tema claro y la imagen exportada; las 6 tarjetas, del mismo alto. **No probado:** el PDF.
 
 ---
 
