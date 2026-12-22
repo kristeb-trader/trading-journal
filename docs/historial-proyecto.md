@@ -152,7 +152,8 @@
 
 Pedido de Kris. La columna Trades ya no cuenta los break-even (2026: 154, no 158), así que cuadra con Pos. + Neg. y con la
 tarjeta Total Trades; al pasar el ratón dice cuántos quedaron fuera. Y Disciplina va antes que Efectividad.
-Verificado en el preview con los conteos de 2026 sacados de Supabase. Los filtros del final («Todas») siguen contando todos.
+Verificado en el preview con los conteos de 2026 sacados de Supabase. Los números de los filtros del final («Todas», «Continuación»…)
+tampoco los cuentan; al filtrar, su P&L sigue sumando.
 
 ---
 

@@ -570,9 +570,10 @@ const Charts = (() => {
   }
 
   // ── Etiquetas de filtro, con su número de trades ──
+  // El número va sin los break-even, como Total Trades y el Resumen (22 dic, Kris); el filtro sí los deja pasar: su P&L cuenta.
   function renderChips(delPeriodo, setupDe) {
     const el = document.getElementById('anChips'); if (!el) return
-    el.innerHTML = CHIPS.map(([n, f], i) => `<button type="button" class="an-chip${i === chip ? ' on' : ''}" data-chip="${i}">${n}<em>${delPeriodo.filter(t => f(t, setupDe)).length}</em></button>`).join('')
+    el.innerHTML = CHIPS.map(([n, f], i) => `<button type="button" class="an-chip${i === chip ? ' on' : ''}" data-chip="${i}">${n}<em>${delPeriodo.filter(t => !BE(t) && f(t, setupDe)).length}</em></button>`).join('')
     if (!el.dataset.listo) {
       el.dataset.listo = '1'
       el.addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = +b.dataset.chip; render() } })
