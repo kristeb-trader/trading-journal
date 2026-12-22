@@ -472,10 +472,10 @@ const Charts = (() => {
     document.getElementById('analysisTablaCol1').textContent = period === 'month' ? 'Semana' : 'Mes'
 
     // Trades positivos y negativos, antes de Trades (22 dic, Kris; en el sitio de Acumulado, que ya lo da la curva).
-    // La misma cuenta que Efectividad y la tarjeta Total Trades. Trades sigue contando también los break-even.
-    const celdaN = (n, cls, st) => `<td class="num ${n ? cls : 'an-t-neutral'}">${st.total ? n : '—'}</td>`
+    // La misma cuenta que Efectividad y la tarjeta Total Trades. Trades = Pos. + Neg.: sin los break-even (Kris).
+    const celdaN = (n, cls, st) => `<td class="num ${n ? cls : 'an-t-neutral'}">${st.nonBE ? n : '—'}</td>`
     const celdasPosNeg = st => celdaN(st.targets, 'an-t-pos', st) + celdaN(st.stops, 'an-t-neg', st)
-    const conBE = st => (st.beCount ? ` title="${st.targets} positivos · ${st.stops} negativos · ${st.beCount} break-even"` : '')
+    const conBE = st => (st.beCount ? ` title="Sin contar ${st.beCount} break-even"` : '')
 
     const rows = subs.map(sp => {
       const tt = trades.filter(t => (t.trade_date || '') >= sp.from && (t.trade_date || '') <= sp.to)
@@ -507,10 +507,10 @@ const Charts = (() => {
           <td class="an-t-name">${sp.nombre || sp.label}</td>
           <td class="num an-t-pnl ${st.pnl > 0 ? 'an-t-pos' : st.pnl < 0 ? 'an-t-neg' : ''}">${fmtDinero(st.pnl)}</td>
           <td class="num">${rent}</td>
-          <td class="num ${efecCls}">${efec}</td>
           <td class="num ${discCls}">${discStr}</td>
+          <td class="num ${efecCls}">${efec}</td>
           ${celdasPosNeg(st)}
-          <td class="num"${conBE(st)}>${st.total || '—'}</td>
+          <td class="num"${conBE(st)}>${st.nonBE || '—'}</td>
           <td>${estado}</td>
         </tr>`
     }).join('')
@@ -537,10 +537,10 @@ const Charts = (() => {
         <td class="an-t-name">Total ${periodLabel()}</td>
         <td class="num an-t-pnl ${tot.pnl >= 0 ? 'an-t-pos' : 'an-t-neg'}">${fmtDinero(tot.pnl)}</td>
         <td class="num">${totRent}</td>
-        <td class="num ${totEfecCls}">${totEfec}</td>
         <td class="num ${totDiscCls}">${totDisc != null ? totDisc + '%' : '—'}</td>
+        <td class="num ${totEfecCls}">${totEfec}</td>
         ${celdasPosNeg(tot)}
-        <td class="num"${conBE(tot)}>${tot.total}</td>
+        <td class="num"${conBE(tot)}>${tot.nonBE}</td>
         <td>${totEstado}</td>
       </tr>`
   }

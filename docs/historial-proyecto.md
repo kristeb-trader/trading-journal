@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-22e | Análisis: en el Resumen, Trades sin los break-even y Disciplina antes que Efectividad |
 | 2026-12-22d | Análisis: el Resumen lleva «Pos.» y «Neg.» antes de Trades, y ya no lleva Acumulado |
 | 2026-12-22c | La isla (la etiqueta que sale al bajar) ya no lleva el punto verde que latía |
 | 2026-12-22b | Análisis: la Curva de Equity marca su punto más alto y el más bajo, con el valor y el día |
@@ -144,6 +145,14 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-22e — El Resumen: Trades = Pos. + Neg.
+
+Pedido de Kris. La columna Trades ya no cuenta los break-even (2026: 154, no 158), así que cuadra con Pos. + Neg. y con la
+tarjeta Total Trades; al pasar el ratón dice cuántos quedaron fuera. Y Disciplina va antes que Efectividad.
+Verificado en el preview con los conteos de 2026 sacados de Supabase. Los filtros del final («Todas») siguen contando todos.
 
 ---
 
