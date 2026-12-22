@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-22f | El visor del día, sin «MÍO» encima de la fecha en los días propios |
 | 2026-12-22e | Análisis: en el Resumen, Trades sin los break-even y Disciplina antes que Efectividad |
 | 2026-12-22d | Análisis: el Resumen lleva «Pos.» y «Neg.» antes de Trades, y ya no lleva Acumulado |
 | 2026-12-22c | La isla (la etiqueta que sale al bajar) ya no lleva el punto verde que latía |
@@ -145,6 +146,15 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-22f — El visor del día, sin «MÍO»
+
+Kris: en los días anteriores al 27/11, encima de la fecha salía «MÍO». No está grabado en la imagen: lo escribía la placa
+de arriba del visor (`Visor._cabecera`), que desde entonces no sale porque la foto ya trae sus placas. Fuera en los días
+propios; en los de Chaumer, el bot y el manual el nombre se queda, porque ahí sí distingue de quién es el gráfico.
+**Verificado** con puppeteer a 1440 px: un día propio enseña solo la fecha; uno de Chaumer, «Chaumer» y la fecha. Sin errores.
 
 ---
 

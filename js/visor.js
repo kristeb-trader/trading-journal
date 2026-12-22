@@ -423,7 +423,10 @@ const Visor = {
     const el = this._el, it = this._items[this._i]
     const f = Calendarios.FUENTE[it.fuente] || { nombre: '', color: 'neutro' }
     el.style.setProperty('--c', f.color === 'neutro' ? 'var(--text2)' : `var(--${f.color}-txt)`)
-    el.querySelector('.ld-quien').textContent = f.nombre
+    // En los días de Kris, sin «MÍO» (22/12/2026): en los de Chaumer, el bot y el manual el nombre sí distingue.
+    const quien = el.querySelector('.ld-quien')
+    quien.textContent = it.fuente === 'mio' ? '' : f.nombre
+    quien.hidden = it.fuente === 'mio'
     const dia = new Date(`${it.fecha}T12:00:00`)
     const largo = dia.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
     // En el celular, corta («Vie 14 ago 2026»): la placa va en una sola fila (Kris, 17/11/2026).
