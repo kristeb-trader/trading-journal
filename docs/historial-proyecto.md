@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-22b | Análisis: la Curva de Equity marca su punto más alto y el más bajo, con el valor y el día |
 | 2026-12-22 | Análisis: los meses positivos y negativos, en la tarjeta Consistencia y en una barra sobre «P&L por mes» |
 | 2026-12-20b | Análisis: la imagen y el PDF salen completos y nítidos, con el encabezado «ANÁLISIS ESTADÍSTICAS TRADING 2026» en 3D |
 | 2026-12-20 | Análisis: «Win Rate» pasa a «Efectividad», Total Trades dice positivos y negativos, y la curva rotula los meses |
@@ -141,6 +142,22 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-22b — La Curva de Equity, con su máximo y su mínimo
+
+**Lo que pidió Kris:** ver en la Curva de Equity de Análisis el valor más alto y el más bajo, y que se vea bien.
+
+**Lo que se hizo** (`pintarEquity` de `metrics.js`, opción `extremos`; solo la pide Análisis, las demás curvas siguen igual):
+- Un punto en cada extremo y su etiqueta: «Máx +$237 · 10 dic», «Mín −$3.148 · 6 nov». Con borde y fondo oscuro, más
+  calladas que la del final, que va rellena. El máximo busca sitio encima y el mínimo debajo, sin pisar la curva ni otra etiqueta.
+- Si la curva acaba en su extremo, lo dice la etiqueta final («Mín −$143»), sin repetir la cifra.
+- Son del **acumulado al cierre de cada día**; el arranque en $0 no cuenta. Con menos de 3 días no salen.
+- La ayuda de la tarjeta hablaba de una «máx. caída» en la cabecera que ya no existe: corregida.
+
+**Verificado:** SELECT de 2026: máximo +1,70 el 03/02 y mínimo −3.147,60 el 06/11, lo mismo que pinta el preview con esos
+P&L por día. Mirado en Anual, Mensual, 375 px y tema claro.
 
 ---
 

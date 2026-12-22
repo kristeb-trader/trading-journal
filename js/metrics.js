@@ -712,7 +712,8 @@ const Metrics = (() => {
   //   pie(fecha) → línea extra bajo "Del día" en el tooltip (opcional)
   const equityInst = {}
   //   ejeMeses → el eje x solo rotula el primer día de cada mes («Feb», «Mar»…), para un trimestre o un año
-  function pintarEquity(canvasId, { porDia, unidad = '$', pie = null, ejeMeses = false }) {
+  //   extremos → marca el punto más alto y el más bajo del acumulado, con su valor y su día (Análisis, 22 dic)
+  function pintarEquity(canvasId, { porDia, unidad = '$', pie = null, ejeMeses = false, extremos = false }) {
     const ctx = document.getElementById(canvasId)
     if (!ctx || typeof Chart === 'undefined') return
     if (equityInst[canvasId]) { equityInst[canvasId].destroy(); delete equityInst[canvasId] }
@@ -723,6 +724,13 @@ const Metrics = (() => {
     // nada»): con un solo día había un punto suelto y ninguna línea. Así el primer día ya sube o baja desde el cero.
     // El índice 0 es ese arranque: `dates[i - 1]` es el día del punto i.
     const data = dates.length ? [0, ...dates.map(d => { cum += byDate[d]; return parseFloat(cum.toFixed(2)) })] : []
+    // Los extremos se buscan entre los días, no en el arranque. Con menos de 3 días no dicen nada que no se vea.
+    const ult = data.length - 1
+    let iMax = -1, iMin = -1
+    if (extremos && dates.length >= 3) {
+      iMax = iMin = 1
+      for (let i = 2; i <= ult; i++) { if (data[i] > data[iMax]) iMax = i; if (data[i] < data[iMin]) iMin = i }
+    }
     // Un mes sin trades sigue pintando los ejes vacíos: dejar el lienzo en blanco
     // bajo un título parece que algo se rompió.
 
@@ -811,7 +819,8 @@ const Metrics = (() => {
         if (!pt) return
         const v = chart.data.datasets[0].data.at(-1)
         const col = colorDe(v)
-        const txt = money(v)
+        // Si la curva acaba justo en su extremo, lo dice esta etiqueta: dos juntas repetirían la cifra.
+        const txt = `${ult === iMax ? 'Máx ' : ult === iMin ? 'Mín ' : ''}${money(v)}`
         const a = chart.chartArea, c = chart.ctx
         c.save()
         c.font = FUENTE_TAG
@@ -834,6 +843,7 @@ const Metrics = (() => {
         const libre = sitios.filter(([sx, sy]) => dentro(sx, sy) && !pisaLinea(pts, sx, sy, w)).sort((p, q) => lejos(p) - lejos(q))[0]
         const pegada = [der, Math.min(Math.max(pt.y + TAG_GAP, arriba), abajo)]
         const [x, y] = libre || pegada
+        chart.$tagFinal = { x, y, w }                 // para que Máx y Mín no se le monten encima
         // Pestaña sólida con el texto en el color del fondo: máximo contraste.
         c.beginPath()
         if (c.roundRect) c.roundRect(x, y, w, TAG_H, 5); else c.rect(x, y, w, TAG_H)
@@ -846,6 +856,46 @@ const Metrics = (() => {
 
     const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
     const etiquetaDia = d => `${parseInt(d.slice(8))} ${MES[parseInt(d.slice(5, 7)) - 1]}`
+
+    // Máx y Mín (22 dic, Kris). Más callados que la etiqueta final, que sigue siendo el dato principal: fondo oscuro con
+    // borde de su color en vez de relleno. El máximo busca sitio encima de la curva y el mínimo debajo.
+    const etiquetasExtremos = {
+      id: 'etiquetasExtremos',
+      afterDatasetsDraw(chart) {
+        const pts = chart.getDatasetMeta(0).data.map(e => e.getProps(['x', 'y'], true))
+        const a = chart.chartArea, c = chart.ctx
+        const puestas = chart.$tagFinal ? [chart.$tagFinal] : []
+        const choca = (x, y, w) => puestas.some(r => x < r.x + r.w + 6 && x + w + 6 > r.x && y < r.y + TAG_H + 6 && y + TAG_H + 6 > r.y)
+        ;[[iMax, 'Máx', -1], [iMin, 'Mín', 1]].forEach(([i, nombre, lado]) => {
+          if (i < 1 || i === ult || !pts[i]) return
+          const pt = pts[i], v = data[i], col = colorDe(v)
+          const trozos = [[`${nombre} `, TINTA2], [money(v), col], [` · ${etiquetaDia(dates[i - 1])}`, TINTA2]]
+          c.save()
+          c.font = FUENTE_TAG
+          const anchos = trozos.map(([t]) => c.measureText(t).width)
+          const w = anchos.reduce((s, n) => s + n, 0) + TAG_PAD * 2
+          const enX = x => Math.min(Math.max(x, a.left + 2), a.right - w)
+          const y0 = lado < 0 ? pt.y - TAG_GAP - TAG_H : pt.y + TAG_GAP
+          const sitios = []
+          for (let dx = -160; dx <= 160; dx += 10) {
+            for (let dy = -60; dy <= 60; dy += 4) sitios.push([enX(pt.x - w / 2 + dx), y0 + dy])
+          }
+          const lejos = ([x, y]) => Math.hypot(x + w / 2 - pt.x, y - y0)
+          const cabe = ([x, y]) => y >= a.top - 6 && y + TAG_H <= a.bottom && !choca(x, y, w)
+          sitios.sort((p, q) => lejos(p) - lejos(q))
+          const [x, y] = sitios.find(s => cabe(s) && !pisaLinea(pts, s[0], s[1], w)) || sitios.find(cabe) || [enX(pt.x - w / 2), y0]
+          puestas.push({ x, y, w })
+          c.beginPath()
+          if (c.roundRect) c.roundRect(x, y, w, TAG_H, 5); else c.rect(x, y, w, TAG_H)
+          c.fillStyle = rgba(FONDO, 0.88); c.fill()
+          c.lineWidth = 1; c.strokeStyle = rgba(col, 0.55); c.stroke()
+          c.textBaseline = 'middle'
+          let tx = x + TAG_PAD
+          trozos.forEach(([t, color], k) => { c.fillStyle = color; c.fillText(t, tx, y + TAG_H / 2 + 0.5); tx += anchos[k] })
+          c.restore()
+        })
+      },
+    }
 
     // Guía vertical al pasar por encima: ubica el día sin necesidad de rejilla.
     const guia = {
@@ -881,8 +931,8 @@ const Metrics = (() => {
         borderWidth: 2.25,
         borderCapStyle: 'round', borderJoinStyle: 'round',
         fill: 'origin', backgroundColor: relleno,
-        // Solo se dibuja el último punto: es el dato que se busca al mirar.
-        pointRadius: data.map((_, i) => (i === data.length - 1 ? 4 : 0)),
+        // Solo se dibuja el último punto, el dato que se busca al mirar, y los extremos si se piden.
+        pointRadius: data.map((_, i) => (i === ult || i === iMax || i === iMin ? 4 : 0)),
         pointHoverRadius: 5,
         // Cada punto con el color de SU lado del cero, también al pasar el ratón.
         pointBackgroundColor: c => colorDe(c.raw),
@@ -950,7 +1000,7 @@ const Metrics = (() => {
           },
         },
       },
-      plugins: [guia, etiquetaFinal],
+      plugins: [guia, etiquetaFinal, etiquetasExtremos],
     })
   }
 

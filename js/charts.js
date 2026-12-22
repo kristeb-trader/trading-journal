@@ -34,7 +34,7 @@ const Charts = (() => {
     kpiEfec:    { title: 'Efectividad', text: 'Tasa de acierto pura: Targets ÷ (Targets + Stops).' },
     kpiDisc:    { title: 'Disciplina Total', text: 'Desde el 01/10: tus trades que cumplían las reglas según el motor, y tus días sin operar en que el plan no daba ninguna operación (si la daba, es un setup válido no tomado). Los días sin conexión y los que están en discusión no cuentan. Antes: % de ítems del checklist cumplidos. Mismo cálculo que el calendario y Disciplina.' },
     kpiCons:    { title: 'Consistencia', text: 'Sub-períodos positivos: en Mes cuenta semanas, en Trimestre/Año cuenta meses. Al lado, cuántos acabaron en positivo y cuántos en negativo. Los que no tienen trades no cuentan.' },
-    equity:     { title: 'Curva de Equity', text: 'P&L acumulado a lo largo del período (por día en Mes/Trimestre, por mes en Anual). El relleno se tiñe de verde sobre cero y de rojo bajo cero. En la cabecera, "máx. caída" es el mayor retroceso desde un pico anterior.' },
+    equity:     { title: 'Curva de Equity', text: 'P&L acumulado a lo largo del período (por día en Mes/Trimestre, por mes en Anual). El relleno se tiñe de verde sobre cero y de rojo bajo cero. «Máx» y «Mín» marcan el punto más alto y el más bajo del acumulado, con su día.' },
     pnlBars:    { title: 'P&L por sub-período', text: 'P&L de cada semana (Mes) o mes (Trimestre/Anual). La barra de arriba reparte los que acabaron en positivo y en negativo.' },
     results:    { title: 'Distribución de resultados', text: 'Proporción de Target / Stop / Break Even / Otro.' },
   }
@@ -336,7 +336,7 @@ const Charts = (() => {
       if (n < 3 && n > 0) nota.classList.add('an-note-warn')
     }
     // En Trimestre y Anual el eje de fechas va por meses (20 dic, Kris); en Mes, por días.
-    Metrics.pintarEquity('equityChart', { porDia, unidad: '$', ejeMeses: period !== 'month' })
+    Metrics.pintarEquity('equityChart', { porDia, unidad: '$', ejeMeses: period !== 'month', extremos: true })
   }
 
   // Línea del cero: sin ella no se ve de un vistazo si la curva está en positivo.
