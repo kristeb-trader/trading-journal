@@ -263,7 +263,7 @@ const Marco = (() => {
   function montarIsla() {
     const b = document.createElement('button')
     b.type = 'button'; b.className = 'isla'; b.id = 'isla'; b.setAttribute('aria-expanded', 'false')
-    b.innerHTML = '<span class="il"><i class="pt"></i><span id="islaT"></span><i class="ti ti-chevron-down" style="opacity:.5"></i></span><span class="ix" id="islaX"></span>'
+    b.innerHTML = '<span class="il"><span id="islaT"></span><i class="ti ti-chevron-down" style="opacity:.5"></i></span><span class="ix" id="islaX"></span>'
     document.body.appendChild(b)
     addEventListener('scroll', () => { if (!b.classList.contains('ab')) b.classList.toggle('ve', scrollY > 240) }, { passive: true })
     b.addEventListener('click', () => {

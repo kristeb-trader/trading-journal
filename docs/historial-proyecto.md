@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-22c | La isla (la etiqueta que sale al bajar) ya no lleva el punto verde que latía |
 | 2026-12-22b | Análisis: la Curva de Equity marca su punto más alto y el más bajo, con el valor y el día |
 | 2026-12-22 | Análisis: los meses positivos y negativos, en la tarjeta Consistencia y en una barra sobre «P&L por mes» |
 | 2026-12-20b | Análisis: la imagen y el PDF salen completos y nítidos, con el encabezado «ANÁLISIS ESTADÍSTICAS TRADING 2026» en 3D |
@@ -142,6 +143,14 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-22c — La isla, sin el punto verde
+
+Kris: «quiero quitar ese punto verde que me sale al darle scroll». Era el punto que latía en la isla (`marco.js`), en todas
+las pantallas. Fuera el punto y su animación; la etiqueta con el nombre de la pantalla y lo que abre al tocarla siguen igual.
+Mirado en el preview.
 
 ---
 
