@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-26d | El calendario Bot, con julio y agosto de 2026 simulados: el año, completo |
 | 2026-12-26c | El calendario Bot, con abril, mayo y junio de 2026 simulados y su gráfico |
 | 2026-12-26b | El calendario Bot, con enero, febrero y marzo de 2026 simulados y su gráfico (`historico.py`) |
 | 2026-12-26 | El motor del bot, pasado por todo 2025 y 2026: +996 y +423 puntos con las reglas y límites de hoy; prometedor, no probado |
@@ -152,6 +153,27 @@
 
 ---
 
+## Checkpoint 2026-12-26d — El bot en julio y agosto de 2026: el año, completo en el Journal
+
+Con el mismo `historico.py`: 44 fichas nuevas, con su gráfico. Con estas, el calendario Bot tiene todo 2026.
+
+| | Target | Stop | Sin operación | Puntos |
+|---|---|---|---|---|
+| Julio | 9 | 10 | 4 | +41,00 |
+| Agosto | 8 | 10 | 3 | +13,25 |
+| **Los dos** | **17** | **20** | **7** | **+54,25** |
+| **Enero–agosto simulado** | **80** | **73** | **18** | **+450,50** |
+
+**Las Sesiones del 6 al 20 de julio no se tocan, y no dicen lo mismo en 6 de 11 días** (7, 13, 14, 16, 17 y 20). El 16 y el 17
+cambian por el stop máximo de hoy (100, no 80). El 7, el 13 y el 20, por las velas: aquellas Sesiones se leyeron con NQ y el bot
+opera MNQ; con las velas de NQ, el motor de hoy vuelve a dar la operación de la Sesión. El 14 cambia con NQ y con MNQ.
+Unos ticks de diferencia entre los dos contratos bastan para dar otra operación.
+
+**Verificado:** cuadra con el barrido; `SELECT` en Supabase (44 filas, 44 con gráfico, todas visibles; las de antes, sin
+tocar); las 44 imágenes, vistas y abiertas desde su dirección.
+
+---
+
 ## Checkpoint 2026-12-26c — El bot en el segundo trimestre de 2026, en el Journal
 
 Con el mismo `historico.py`: 64 fichas nuevas de **abril–junio**, con su gráfico. El 3 de abril (Viernes Santo) no tiene ventana.
@@ -165,7 +187,7 @@ Con el mismo `historico.py`: 64 fichas nuevas de **abril–junio**, con su gráf
 
 Al 11 de junio le faltan 12 velas (9:33–9:44), después de que la operación cerrara (8:43 → 8:44): no le afecta.
 **Verificado:** cuadra con el barrido; `SELECT` en Supabase (64 filas, 64 con gráfico, todas visibles; las de antes, sin
-tocar); las 64 imágenes, vistas y abiertas desde su dirección. **Falta:** julio y agosto.
+tocar); las 64 imágenes, vistas y abiertas desde su dirección. Siguen julio y agosto (26d).
 
 ---
 
