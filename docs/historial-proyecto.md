@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-26c | El calendario Bot, con abril, mayo y junio de 2026 simulados y su gráfico |
 | 2026-12-26b | El calendario Bot, con enero, febrero y marzo de 2026 simulados y su gráfico (`historico.py`) |
 | 2026-12-26 | El motor del bot, pasado por todo 2025 y 2026: +996 y +423 puntos con las reglas y límites de hoy; prometedor, no probado |
 | 2026-12-22f | El visor del día, sin «MÍO» encima de la fecha en los días propios |
@@ -151,6 +152,23 @@
 
 ---
 
+## Checkpoint 2026-12-26c — El bot en el segundo trimestre de 2026, en el Journal
+
+Con el mismo `historico.py`: 64 fichas nuevas de **abril–junio**, con su gráfico. El 3 de abril (Viernes Santo) no tiene ventana.
+
+| | Target | Stop | Sin operación | Puntos |
+|---|---|---|---|---|
+| Abril | 11 | 8 | 2 | +98,75 |
+| Mayo | 11 | 10 | 0 | +83,00 |
+| Junio | 12 | 8 | 2 | +42,25 |
+| **Trimestre** | **34** | **26** | **4** | **+224,00** |
+
+Al 11 de junio le faltan 12 velas (9:33–9:44), después de que la operación cerrara (8:43 → 8:44): no le afecta.
+**Verificado:** cuadra con el barrido; `SELECT` en Supabase (64 filas, 64 con gráfico, todas visibles; las de antes, sin
+tocar); las 64 imágenes, vistas y abiertas desde su dirección. **Falta:** julio y agosto.
+
+---
+
 ## Checkpoint 2026-12-26b — El bot en el primer trimestre de 2026, en el Journal
 
 Pedido de Kris: los días del bot de 2026 en el Journal, por trimestres y con imagen. Hecho **enero–marzo**: 63 fichas nuevas
@@ -171,7 +189,7 @@ en `motor_fichas`, con su gráfico en Cloudinary. El calendario Bot ya sabía en
 
 **Verificado:** el total cuadra con el barrido; `SELECT` en Supabase (63 filas, 63 con gráfico, todas visibles; las 81 de
 antes, sin tocar); las 63 imágenes abren; el calendario y el visor, mirados en el preview con las fichas de febrero, sin errores.
-**Falta:** abril–junio y julio–agosto, cuando Kris revise este trimestre.
+Siguen abril–junio (26c) y julio–agosto.
 
 ---
 
