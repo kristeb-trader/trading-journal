@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-12-22
+**Última actualización:** 2026-12-26
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-26 | El motor del bot, pasado por todo 2025 y 2026: +996 y +423 puntos con las reglas y límites de hoy; prometedor, no probado |
 | 2026-12-22f | El visor del día, sin «MÍO» encima de la fecha en los días propios |
 | 2026-12-22e | Análisis: en el Resumen, Trades sin los break-even y Disciplina antes que Efectividad |
 | 2026-12-22d | Análisis: el Resumen lleva «Pos.» y «Neg.» antes de Trades, y ya no lleva Acumulado |
@@ -146,6 +147,40 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-26 — El motor del bot, pasado por todo 2025 y 2026
+
+Kris pidió un diagnóstico de su 2026 y, a partir de ahí, un barrido del bot por el año entero, y después por 2025.
+Solo es un análisis: no cambia el plan, el motor, el bot ni ningún dato del Journal.
+
+**Cómo se hizo.** `lector.py`, el mismo motor del bot, sobre las velas de 1 minuto de MNQ que guarda NinjaTrader
+(`db/minute`, archivos `.ncd` leídos directamente, contrato a contrato), con las reglas de hoy todo el tiempo. Las velas
+leídas coinciden casi todas con las exportadas por la cadena. Con los límites de cada fecha, el barrido da la misma
+operación que las fichas guardadas en 73 de 81 días.
+
+| Stop máx. 100 pts / $200 | 2025 | 2026 (al 23/12) | Los dos años |
+|---|---|---|---|
+| Ganadas / perdidas | 123 / 92 (57,2%) | 114 / 105 (52,1%) | 237 / 197 (54,6%) |
+| Puntos | +995,75 | +423,00 | +1.418,75 |
+| 1 MNQ, con comisión ($1,20) | +$1.733 | +$583 | +$2.316 |
+| Peor caída con 1 MNQ | −$1.036 | −$1.116 | −$1.116 |
+
+Con 80 puntos y $160: 2025, 121 / 93 y +702,00 puntos; 2026, 106 / 107 y −232,75 (sin el 3/12).
+
+**Lo que dice.**
+- Prometedor, no probado: remezclando las operaciones, los dos años juntos salen positivos el 88% de las veces con 1 MNQ.
+- Marzo y noviembre suman casi todo 2025, y el signo de 2026 depende del stop máximo (80 o menos, negativo; 90 o más, positivo).
+- Las franjas horarias de Kris (mal de 9:45 a 10:00 ET, bien de 10:15 a 11:00) no se repiten en el bot: no se filtra por hora.
+- El bot de verdad, en simulación, llevaba −$1.469 en 30 operaciones desde el 08/10.
+
+**Salvedades.** Sin deslizamiento (un tick en entradas y stops quitaría unos $320 en los dos años). Las reglas se
+ajustaron viendo parte de esos días. Sin noticias registradas antes de junio de 2026. El 28/11/2025 queda fuera (premercado
+incompleto); el 03/12/2026 no tiene ventana en NinjaTrader y se cuenta con su ficha (stop, −35); el 11/06/2026 le faltan
+12 minutos.
+
+**Propuesto a Kris:** el bot sigue en simulación, con las reglas congeladas, hasta sumar unas 60 operaciones nuevas en 2027.
 
 ---
 
