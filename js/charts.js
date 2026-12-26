@@ -15,13 +15,31 @@ const Charts = (() => {
   let capital  = 0   // objetivos.capital_inicial (Otros → Datos); 0 = sin configurar → «—»
   // Etiquetas que filtran toda la pantalla (rediseño «Cristal»). El setup lo declara la sesión, no el trade.
   let chip = 0
+  // En el Bot y Chaumer el setup va en la operación (`t.setup`).
+  const setupDeT = (t, setup) => (esMio() ? setup[t.trade_date] : t.setup) || ''
   const CHIPS = [
     ['Todas', () => true],
-    ['Continuación', (t, setup) => /^continuaci/i.test(setup[t.trade_date] || '')],
-    ['Reingreso', (t, setup) => /^reingreso/i.test(setup[t.trade_date] || '')],
+    ['Continuación', (t, setup) => /^continuaci/i.test(setupDeT(t, setup))],
+    ['Reingreso', (t, setup) => /^reingreso/i.test(setupDeT(t, setup))],
     ['Largos', t => t.market_pos === 'Long'],
     ['Cortos', t => t.market_pos === 'Short'],
   ]
+  const CHIPS_BOT = [...CHIPS, ['Simulado', t => t.simulado], ['En vivo', t => !t.simulado]]
+  const chips = () => (fuente === 'bot' ? CHIPS_BOT : CHIPS)
+
+  // De quién es el análisis (26 dic, Kris): el mío, el del Bot o el de Chaumer. Los otros dos salen del Comparador
+  // (Calendarios.opsAnalisis) en forma de trade. Ahí no hay disciplina —solo se mide en Kris— y su sitio lo ocupan los
+  // Puntos; la rentabilidad va sobre el mismo capital, para compararlos. Siempre se abre en «Mío».
+  const FUENTES = [
+    { k: 'mio',     label: 'Mío',     icono: 'ti-user' },
+    { k: 'bot',     label: 'Bot',     icono: 'ti-cpu' },
+    { k: 'chaumer', label: 'Chaumer', icono: 'ti-arrows-diff' },
+  ]
+  let fuente = 'mio'
+  let ajena = null        // lo que devuelve opsAnalisis de la fuente elegida
+  let pedido = 0          // descarta la respuesta de una fuente que ya no se mira
+  const esMio = () => fuente === 'mio'
+  const tradesFuente = () => (esMio() ? allTrades : ajena?.ops || [])
 
   const MONTHS  = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
   const MONTH_S = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']
@@ -31,6 +49,8 @@ const Charts = (() => {
     kpiWin:     { title: 'Efectividad', text: 'Trades en target sobre los que acabaron en target o en stop: la misma cifra que la columna Efectividad del Resumen.' },
     kpiTrades:  { title: 'Total Trades', text: 'Trades reales del período (sin break-even). Mismo criterio que el calendario. Debajo, cuántos acabaron en positivo y cuántos en negativo.' },
     kpiRent:    { title: 'Rentabilidad', text: 'P&L del período sobre el capital inicial configurado.' },
+    kpiPnlCalc: { title: 'P&L calculado', text: 'De Chaumer se registran los puntos, no el dinero: este P&L se calcula con el valor del punto, los contratos y la comisión de los datos de inicio del backtesting.' },
+    kpiPuntos:  { title: 'Puntos', text: 'Suma de los puntos ganados y perdidos en el período. No depende del número de contratos, así que es la forma más justa de comparar. La disciplina solo se mide en tus trades.' },
     kpiEfec:    { title: 'Efectividad', text: 'Tasa de acierto pura: Targets ÷ (Targets + Stops).' },
     kpiDisc:    { title: 'Disciplina Total', text: 'Desde el 01/10: tus trades que cumplían las reglas según el motor, y tus días sin operar en que el plan no daba ninguna operación (si la daba, es un setup válido no tomado). Los días sin conexión y los que están en discusión no cuentan. Antes: % de ítems del checklist cumplidos. Mismo cálculo que el calendario y Disciplina.' },
     kpiCons:    { title: 'Consistencia', text: 'Sub-períodos positivos: en Mes cuenta semanas, en Trimestre/Año cuenta meses. Al lado, cuántos acabaron en positivo y cuántos en negativo. Los que no tienen trades no cuentan.' },
@@ -92,7 +112,16 @@ const Charts = (() => {
     },
   }
 
-  const BE = t => Math.abs(parseFloat(t.profit) || 0) <= 6
+  // El Bot y Chaumer traen su resultado (`res`): manda sobre el importe, igual que en el Comparador.
+  const BE    = t => (t.res ? t.res !== 'target' && t.res !== 'stop' : Math.abs(parseFloat(t.profit) || 0) <= 6)
+  const gana   = t => (t.res ? t.res === 'target' : isWinTrade(t))
+  const pierde = t => (t.res ? t.res === 'stop' : isLossTrade(t))
+  const sumaPts = trades => trades.reduce((s, t) => s + (Number(t.puntos) || 0), 0)
+  // −425,63 · +1.418,75: fmtMiles agrupa los miles (toLocaleString no, con 4 cifras)
+  const fmtPts = v => {
+    const c = Math.round(Math.abs(v) * 100), dec = c % 100
+    return `${c === 0 ? '' : v < 0 ? '−' : '+'}${fmtMiles(Math.floor(c / 100))}${dec ? `,${String(dec).padStart(2, '0').replace(/0$/, '')}` : ''}`
+  }
   const p2 = n => String(n).padStart(2, '0')
   function destroy(id) { if (instances[id]) { instances[id].destroy(); delete instances[id] } }
 
@@ -128,7 +157,7 @@ const Charts = (() => {
   // Años disponibles para el selector (los de los trades + el actual)
   function yearsRange() {
     const ys = new Set([new Date().getFullYear(), curYear])
-    allTrades.forEach(t => { if (t.trade_date) ys.add(parseInt(t.trade_date.slice(0, 4))) })
+    tradesFuente().forEach(t => { if (t.trade_date) ys.add(parseInt(t.trade_date.slice(0, 4))) })
     return [...ys].sort((a, b) => a - b)
   }
 
@@ -186,6 +215,51 @@ const Charts = (() => {
     if (p) p.classList.toggle('hidden', abrir === undefined ? !p.classList.contains('hidden') : !abrir)
   }
 
+  // ── De quién: Mío · Bot · Chaumer, en la barra (26 dic, Kris) ──────────────
+  function renderFuente() {
+    const el = document.getElementById('analysisFuente')
+    if (!el) return
+    const f = FUENTES.find(x => x.k === fuente)
+    el.innerHTML = `
+      <button type="button" class="per-filter-btn" title="Análisis de: ${f.label}" aria-label="Análisis de: ${f.label}">
+        <i class="ti ${f.icono}"></i>
+        <span class="per-filter-text">${f.label}</span>
+        <i class="ti ti-chevron-down"></i>
+      </button>
+      <div class="per-filter-panel hidden">${FUENTES.map(x => `
+        <button type="button" class="per-filter-opt ${x.k === fuente ? 'on' : ''}" data-fuente="${x.k}">
+          <i class="ti ${x.icono}"></i>${x.label}
+        </button>`).join('')}</div>`
+    // El CSS esconde el filtro de cuentas (solo sirve para las mías) y resalta el botón.
+    document.querySelector('.top-bar')?.toggleAttribute('data-ajena', !esMio())
+  }
+
+  async function elegirFuente(k) {
+    const n = ++pedido
+    let datos = null
+    if (k !== 'mio') {
+      try { datos = await Calendarios.opsAnalisis(k) }
+      catch (e) {
+        console.warn('[análisis]', e)
+        if (n === pedido) Toast.show(e.message || 'No se pudieron cargar los datos', 'error')
+        return
+      }
+      if (n !== pedido) return
+    }
+    fuente = k; ajena = datos
+    if (chip >= chips().length) chip = 0
+    renderFuente(); renderPeriodPicker(); render()
+  }
+
+  const fechaLarga = f => `${+f.slice(8)} de ${MONTHS[+f.slice(5, 7) - 1].toLowerCase()} de ${f.slice(0, 4)}`
+  function renderFuenteNota() {
+    const el = document.getElementById('anFuenteNota')
+    if (!el) return
+    el.innerHTML = esMio() || !ajena?.desde ? '' : `<i class="ti ti-info-circle"></i> ${fuente === 'bot'
+      ? `<span><b>Bot</b> · ${ajena.vivoDesde ? `simulado antes del ${fechaLarga(ajena.vivoDesde)}; desde ese día, lo que operó en su cuenta de simulación` : 'todo simulado'}</span>`
+      : `<span><b>Chaumer</b> · hay datos desde el ${fechaLarga(ajena.desde)}; P&L calculado con ${ajena.contratos} MNQ</span>`}`
+  }
+
   // Las flechas de la barra son compartidas: aquí solo se ajusta el rótulo.
   function updateMonthNav() {
     const txt = period === 'year' ? 'Año' : period === 'quarter' ? 'Trimestre' : 'Mes'
@@ -201,7 +275,7 @@ const Charts = (() => {
   // Abreviado sigue siendo exacto; recortado con puntos suspensivos, no.
   function refreshTitle() {
     if (typeof Nav === 'undefined') return
-    const estrecho = window.matchMedia('(max-width: 768px)').matches
+    const estrecho = window.matchMedia('(max-width: 1000px)').matches   // hasta 1000: con los tres controles no cabe el mes entero
     Nav.setContexto('analysis', periodLabel(estrecho))
   }
 
@@ -246,8 +320,8 @@ const Charts = (() => {
   function statsOf(trades) {
     const nonBE   = trades.filter(t => !BE(t))
     const beCount = trades.length - nonBE.length
-    const targets = nonBE.filter(isWinTrade).length
-    const stops   = nonBE.filter(isLossTrade).length
+    const targets = nonBE.filter(gana).length
+    const stops   = nonBE.filter(pierde).length
     const pnl     = trades.reduce((s, t) => s + (parseFloat(t.profit) || 0), 0)
     const grossWin  = nonBE.filter(t => parseFloat(t.profit) > 0).reduce((s, t) => s + parseFloat(t.profit), 0)
     const grossLoss = Math.abs(nonBE.filter(t => parseFloat(t.profit) < 0).reduce((s, t) => s + parseFloat(t.profit), 0))
@@ -279,7 +353,8 @@ const Charts = (() => {
   function renderKpis(trades, sesiones, casByDate, subs) {
     const s = statsOf(trades)
     // `allTrades` sin filtro de cuenta: la disciplina es del proceso, no de la cuenta.
-    const disc = calcDiscipline(sesiones)
+    const disc = esMio() ? calcDiscipline(sesiones) : null
+    const pts = esMio() ? 0 : sumaPts(trades)
 
     // Consistencia: sub-períodos positivos
     const cs = cuentaSubs(trades, subs)
@@ -303,10 +378,11 @@ const Charts = (() => {
 
     document.getElementById('analysisKpiStrip').className = 'an-kpis'
     document.getElementById('analysisKpiStrip').innerHTML = [
-      kpi('P&L Neto', fmtDinero(s.pnl), s.pnl > 0 ? 'up' : s.pnl < 0 ? 'down' : 'flat', 'kpiPnl'),
+      kpi(fuente === 'chaumer' ? 'P&L calculado' : 'P&L Neto', fmtDinero(s.pnl), s.pnl > 0 ? 'up' : s.pnl < 0 ? 'down' : 'flat', fuente === 'chaumer' ? 'kpiPnlCalc' : 'kpiPnl'),
       kpi('Efectividad', efecV, tono(s.efec, 50, 50), 'kpiWin'),
       kpi('Rentabilidad', rent, capital > 0 ? (s.pnl >= 0 ? 'up' : 'down') : 'flat', 'kpiRent'),
-      kpi('Disciplina', disc != null ? `${disc}%` : '—', tono(disc, 80, 55), 'kpiDisc'),
+      esMio() ? kpi('Disciplina', disc != null ? `${disc}%` : '—', tono(disc, 80, 55), 'kpiDisc')
+        : kpi('Puntos', trades.length ? fmtPts(pts) : '—', pts > 0 ? 'up' : pts < 0 ? 'down' : 'flat', 'kpiPuntos'),
       kpi('Consistencia', cs.activos ? `${consPct}%` : '—', tono(consPct, 60, 40), 'kpiCons',
         // Los meses que hay detrás del % (22 dic, Kris), con el formato de Total Trades.
         cs.activos ? `<span title="${cs.textoPos} · ${cs.textoNeg} · ${cs.activos} con trades"><span class="an-kpi-pos">${cs.pos} +</span><span class="an-kpi-neg">${cs.neg} −</span></span>` : ''),
@@ -420,8 +496,8 @@ const Charts = (() => {
     const panel = document.getElementById('resultsPanel')
     if (!panel) return
 
-    const targets = trades.filter(isWinTrade).length
-    const stops   = trades.filter(isLossTrade).length
+    const targets = trades.filter(gana).length
+    const stops   = trades.filter(pierde).length
     const be      = trades.filter(t => BE(t)).length
     const tot     = targets + stops + be
 
@@ -470,6 +546,8 @@ const Charts = (() => {
       : period === 'quarter' ? 'Resumen por mes del trimestre'
       : 'Resumen por mes del año'
     document.getElementById('analysisTablaCol1').textContent = period === 'month' ? 'Semana' : 'Mes'
+    document.getElementById('analysisTablaColDisc').textContent = esMio() ? 'Disciplina' : 'Puntos'
+    const celdaPts = tt => { const p = sumaPts(tt); return `<td class="num ${p > 0 ? 'an-t-pos' : p < 0 ? 'an-t-neg' : 'an-t-neutral'}">${tt.length ? fmtPts(p) : '—'}</td>` }
 
     // Trades positivos y negativos, antes de Trades (22 dic, Kris; en el sitio de Acumulado, que ya lo da la curva).
     // La misma cuenta que Efectividad y la tarjeta Total Trades. Trades = Pos. + Neg.: sin los break-even (Kris).
@@ -481,15 +559,15 @@ const Charts = (() => {
       const tt = trades.filter(t => (t.trade_date || '') >= sp.from && (t.trade_date || '') <= sp.to)
       const ss = sesiones.filter(s => s.sesion_date >= sp.from && s.sesion_date <= sp.to)
       const st = statsOf(tt)
-      const disc = calcDiscipline(ss)
+      const disc = esMio() ? calcDiscipline(ss) : null
       const hasData = tt.length > 0 || ss.filter(s => !s.no_opero).length > 0
       if (!hasData) {
         // Una fila por sub-período sin actividad. Se probó agruparlas en una sola
         // para ganar alto (19 ago) y quedaba demasiado apretado: el calendario del
         // año se lee mejor con sus doce meses a la vista, aunque estén vacíos.
         // Sin actividad y con vacaciones registradas dentro (Fechas Especiales): lo dice.
-        const vac = allFechasEsp.find(f => f.tipo === 'vacaciones' && f.activa !== false && f.fecha >= sp.from && f.fecha <= sp.to)
-        const texto = vac ? `${vac.emoji || '🏖️'} En vacaciones` : '— sin actividad —'
+        const vac = esMio() && allFechasEsp.find(f => f.tipo === 'vacaciones' && f.activa !== false && f.fecha >= sp.from && f.fecha <= sp.to)
+        const texto = vac ? `${vac.emoji || '🏖️'} En vacaciones` : !esMio() && (!ajena?.desde || sp.to < ajena.desde) ? '— sin datos —' : '— sin actividad —'
         return `<tr class="an-t-vacia${vac ? ' an-t-vac' : ''}"><td class="an-t-name">${sp.nombre || sp.label}</td><td colspan="8">${texto}</td></tr>`
       }
       const rent = capital > 0 ? `${(st.pnl / capital * 100).toFixed(2)}%` : '—'
@@ -507,7 +585,7 @@ const Charts = (() => {
           <td class="an-t-name">${sp.nombre || sp.label}</td>
           <td class="num an-t-pnl ${st.pnl > 0 ? 'an-t-pos' : st.pnl < 0 ? 'an-t-neg' : ''}">${fmtDinero(st.pnl)}</td>
           <td class="num">${rent}</td>
-          <td class="num ${discCls}">${discStr}</td>
+          ${esMio() ? `<td class="num ${discCls}">${discStr}</td>` : celdaPts(tt)}
           <td class="num ${efecCls}">${efec}</td>
           ${celdasPosNeg(st)}
           <td class="num"${conBE(st)}>${st.nonBE || '—'}</td>
@@ -516,7 +594,7 @@ const Charts = (() => {
     }).join('')
 
     const tot = statsOf(trades)
-    const totDisc = calcDiscipline(sesiones)
+    const totDisc = esMio() ? calcDiscipline(sesiones) : null
     const totRent = capital > 0 ? `${(tot.pnl / capital * 100).toFixed(2)}%` : '—'
     const totEfec = tot.efec != null ? `${tot.efec.toFixed(1)}%` : '—'
     const totEstado = tot.pnl > 0 ? '<span class="an-pill an-pill-pos"><i class="ti ti-trending-up"></i>Positivo</span>'
@@ -537,7 +615,7 @@ const Charts = (() => {
         <td class="an-t-name">Total ${periodLabel()}</td>
         <td class="num an-t-pnl ${tot.pnl >= 0 ? 'an-t-pos' : 'an-t-neg'}">${fmtDinero(tot.pnl)}</td>
         <td class="num">${totRent}</td>
-        <td class="num ${totDiscCls}">${totDisc != null ? totDisc + '%' : '—'}</td>
+        ${esMio() ? `<td class="num ${totDiscCls}">${totDisc != null ? totDisc + '%' : '—'}</td>` : celdaPts(trades)}
         <td class="num ${totEfecCls}">${totEfec}</td>
         ${celdasPosNeg(tot)}
         <td class="num"${conBE(tot)}>${tot.nonBE}</td>
@@ -547,16 +625,16 @@ const Charts = (() => {
 
   // ── Render principal ────────────────────────────────────────────────────
   function render() {
-    refreshTitle()
+    refreshTitle(); renderFuenteNota()
 
-    const filtered = AccountFilter.filter('analysis', allTrades)
+    const filtered = esMio() ? AccountFilter.filter('analysis', allTrades) : tradesFuente()
     const { from, to } = periodRange()
     // Sábados y domingos quedan fuera de toda estadística (no se opera en fin de semana)
     const delPeriodo = filtered.filter(t => (t.trade_date || '') >= from && (t.trade_date || '') <= to && esDiaHabil(t.trade_date))
     const setupDe = Object.fromEntries(allSesiones.filter(s => s.setup).map(s => [s.sesion_date, s.setup]))
-    const trades   = delPeriodo.filter(t => CHIPS[chip][1](t, setupDe))
+    const trades   = delPeriodo.filter(t => chips()[chip][1](t, setupDe))
     const conTrades = new Set(trades.map(t => t.trade_date))
-    const sesiones = allSesiones.filter(s => s.sesion_date >= from && s.sesion_date <= to && esDiaHabil(s.sesion_date) && (!chip || conTrades.has(s.sesion_date)))
+    const sesiones = !esMio() ? [] : allSesiones.filter(s => s.sesion_date >= from && s.sesion_date <= to && esDiaHabil(s.sesion_date) && (!chip || conTrades.has(s.sesion_date)))
     renderChips(delPeriodo, setupDe)
     const cas      = allCas.filter(c => c.sesion_date >= from && c.sesion_date <= to && esDiaHabil(c.sesion_date))
     const casByDate = {}; cas.forEach(c => { casByDate[c.sesion_date] = true })
@@ -573,7 +651,7 @@ const Charts = (() => {
   // El número va sin los break-even, como Total Trades y el Resumen (22 dic, Kris); el filtro sí los deja pasar: su P&L cuenta.
   function renderChips(delPeriodo, setupDe) {
     const el = document.getElementById('anChips'); if (!el) return
-    el.innerHTML = CHIPS.map(([n, f], i) => `<button type="button" class="an-chip${i === chip ? ' on' : ''}" data-chip="${i}">${n}<em>${delPeriodo.filter(t => !BE(t) && f(t, setupDe)).length}</em></button>`).join('')
+    el.innerHTML = chips().map(([n, f], i) => `<button type="button" class="an-chip${i === chip ? ' on' : ''}" data-chip="${i}">${n}<em>${delPeriodo.filter(t => !BE(t) && f(t, setupDe)).length}</em></button>`).join('')
     if (!el.dataset.listo) {
       el.dataset.listo = '1'
       el.addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) { chip = +b.dataset.chip; render() } })
@@ -590,7 +668,18 @@ const Charts = (() => {
       onChange: () => render(),
     })
     await AccountFilter.setAccounts('analysis', allTrades.map(t => t.account))
-    renderPeriodPicker(); updateMonthNav(); render()
+    renderFuente(); renderPeriodPicker(); updateMonthNav(); render()
+
+    // De quién es el análisis. Abrir uno cierra el otro.
+    document.getElementById('analysisFuente')?.addEventListener('click', e => {
+      const b = e.target.closest('[data-fuente]')
+      const panel = document.querySelector('#analysisFuente .per-filter-panel')
+      if (b) { panel.classList.add('hidden'); if (b.dataset.fuente !== fuente) elegirFuente(b.dataset.fuente); else pedido++; return }
+      if (e.target.closest('.per-filter-btn')) panel.classList.toggle('hidden')
+    })
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#analysisFuente')) document.querySelector('#analysisFuente .per-filter-panel')?.classList.add('hidden')
+    })
 
     // Desplegable de período: tipo (Mes/Trimestre/Anual) + salto directo.
     // La marca `_enPeriodo` la lee el manejador de "clic fuera": al elegir un tipo
@@ -673,7 +762,7 @@ const Charts = (() => {
   async function hacerExportacion(fmt) {
     const area = document.getElementById('analysisExportArea')
     if (!area || typeof html2canvas === 'undefined') { Toast.show('No se pudo cargar la herramienta de exportación', 'error'); return }
-    const acct = AccountFilter.slug('analysis')
+    const acct = esMio() ? AccountFilter.slug('analysis') : fuente
     const name = `analisis_${periodLabel().replace(/\s+/g, '-')}_${acct}`
     try {
       Toast.show('Generando exportación…', 'info')
@@ -703,7 +792,8 @@ const Charts = (() => {
           const cab = doc.createElement('div')
           cab.className = 'an-export-cab'
           // Debajo, solo el mes o el trimestre (20 dic, Kris): el año ya va en el título y la cuenta no se pone.
-          const sub = period === 'month' ? MONTHS[curMonth - 1] : period === 'quarter' ? `Q${curQ}` : ''
+          const deQuien = esMio() ? '' : FUENTES.find(f => f.k === fuente).label
+          const sub = [deQuien, period === 'month' ? MONTHS[curMonth - 1] : period === 'quarter' ? `Q${curQ}` : ''].filter(Boolean).join(' · ')
           cab.innerHTML = `<span class="t">ANÁLISIS ESTADÍSTICAS TRADING ${curYear}</span>${sub ? `
             <span class="s">${sub}</span>` : ''}`
           copia.prepend(cab)
@@ -739,6 +829,7 @@ const Charts = (() => {
     capital = await DB.getCapitalInicial().catch(() => capital)
     updateMonthNav()
     render()
+    if (!esMio()) elegirFuente(fuente)   // el bot escribe cada día: al volver, lo último
   }
 
   // Abrir o cerrar una discusión cambia la disciplina: Análisis la vuelve a pedir.

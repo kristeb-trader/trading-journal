@@ -496,7 +496,30 @@ body[data-modo-local]::before {
   .top-bar[data-seccion="analysis"] .hdr-nav { display: none; }
   .top-bar[data-seccion="analysis"] #analysisPeriod .per-filter-text { display: none; }
   .top-bar[data-seccion="analysis"] #analysisPeriod .per-filter-btn { padding: 0 7px; }
+  /* De quién es (Mío · Bot · Chaumer) va a la IZQUIERDA: con los tres controles a la derecha, el título
+     se iba 88 px del centro (26 dic, Kris: «centrado»). Los lados reservan lo que ocupan y se igualan si cabe. */
+  .top-bar[data-seccion="analysis"] .top-bar-side:first-child { padding-right: 36px; }
+  .top-bar[data-seccion="analysis"][data-ajena] .top-bar-side:first-child { padding-right: 82px; }
+  .top-bar[data-seccion="analysis"] #analysisFuente { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
+  .top-bar[data-seccion="analysis"] #analysisFuente .per-filter-panel { right: auto; left: 0; }
+  .top-bar[data-seccion="analysis"] :is(#analysisFuente, #analysisPeriod) .ti-chevron-down { display: none; }
+  .top-bar[data-seccion="analysis"] #analysisFuente .per-filter-btn { padding: 0 7px; }
 }
+/* «Mío» es lo de siempre: si falta sitio, icono. «Bot» y «Chaumer» se escriben siempre: nunca una cifra ajena sin decirlo.
+   Con la barra lateral puesta tampoco caben los tres enteros (a 900 px, el filtro de cuentas se quedaba a cero). */
+@media (max-width: 1180px) {
+  .top-bar[data-seccion="analysis"]:not([data-ajena]) #analysisFuente .per-filter-text,
+  .top-bar[data-seccion="analysis"]:not([data-ajena]) #analysisPeriod .per-filter-text { display: none; }
+}
+@media (max-width: 1000px) {
+  .top-bar[data-seccion="analysis"] { grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
+  .top-bar[data-seccion="analysis"] .hdr-nav { display: none; }
+}
+/* Con el Bot o Chaumer, las cuentas de Kris no filtran nada. Aquí y no con .hidden: esa clase la gestiona Nav. */
+.top-bar[data-ajena] #accountFilterAnalysis { display: none; }
+.top-bar[data-ajena] #analysisFuente .per-filter-btn { color: var(--accent-txt); border-color: var(--accent); }
+.an-note.an-fuente-nota:empty { display: none; }
+.an-note.an-fuente-nota { margin: 0 0 14px; padding-top: 0; border-top: 0; }
 
 /* Salto directo a un mes/trimestre/año concreto, bajo los tipos de período
    (Análisis). Sin esto, ir de agosto a marzo serían 5 clics en la flecha. */

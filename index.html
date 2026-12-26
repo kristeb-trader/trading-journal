@@ -149,6 +149,8 @@
         <!-- Selector de período de Análisis (Mes/Trimestre/Anual + salto directo a
              un mes/año concreto). Mismo componente que el de Disciplina. -->
         <div class="per-filter hdr-tool hidden" id="analysisPeriod"></div>
+        <!-- De quién es el Análisis: Mío · Bot · Chaumer (26 dic). Lo pinta charts.js. -->
+        <div class="per-filter hdr-tool hidden" id="analysisFuente"></div>
         <div class="acct-filter-sm hdr-tool hidden" id="accountFilterCalendar"></div>
         <div class="acct-filter-sm hdr-tool hidden" id="accountFilterAnalysis"></div>
         <div class="acct-filter-sm hdr-tool hidden" id="accountFilterTrades"></div>
@@ -1004,6 +1006,8 @@
 
         <!-- 1 · KPIs — los 7 al mismo peso; la jerarquía va DENTRO de cada tarjeta
              (etiqueta pequeña · número grande · variación), no entre ellas. -->
+        <!-- En Bot y Chaumer: qué parte es simulada o calculada y desde cuándo hay datos. -->
+        <div class="an-note an-fuente-nota" id="anFuenteNota"></div>
         <div id="analysisKpiStrip"></div>
 
         <!-- 2 · Curva de Equity a ancho completo -->
@@ -1032,7 +1036,7 @@
                   <th id="analysisTablaCol1">Semana</th>
                   <th class="num">P&amp;L Neto</th>
                   <th class="num">Rentabilidad</th>
-                  <th class="num">Disciplina</th>
+                  <th class="num" id="analysisTablaColDisc">Disciplina</th>
                   <th class="num">Efectividad</th>
                   <th class="num" title="Trades positivos">Pos.</th>
                   <th class="num" title="Trades negativos">Neg.</th>

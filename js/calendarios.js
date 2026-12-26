@@ -338,6 +338,26 @@ const Calendarios = (() => {
     return f ? { y: +f.slice(0, 4), m: +f.slice(5, 7) } : null
   }
 
+  // Todas las operaciones de Chaumer o del Bot, para Análisis (26/12/2026): los mismos días que pinta el Comparador, en
+  // la forma de un trade (`trade_date`, `profit`, `market_pos`), para que sus cálculos sirvan tal cual. `res` manda sobre
+  // el ±$6 del break-even. Si falta alguna de sus tablas falla entera: medio bot daría cifras creíbles y falsas.
+  async function opsAnalisis(id) {
+    const d = await cargarFuentes()
+    if (id === 'chaumer' ? !d.chaumer : !(d.bot && d.estados && d.motor)) throw new Error(`No se pudieron cargar los datos de ${FUENTE[id].nombre}`)
+    const fechas = (id === 'chaumer' ? d.chaumer.map(c => c.fecha) : [...d.bot.map(r => r.fecha), ...d.estados.map(e => e.fecha)]).filter(Boolean).sort()
+    const meses = [...new Set(fechas.map(f => f.slice(0, 7)))]
+    const ops = meses.flatMap(pre => {
+      const y = +pre.slice(0, 4), m = +pre.slice(5, 7)
+      const dias = id === 'chaumer' ? diasChaumer(d.chaumer, y, m, d.cab) : diasBot(d.bot, d.estados, d.motor, y, m, d.cab)
+      return Object.values(dias).flatMap(x => x.ops.map(o => ({
+        trade_date: x.fecha, profit: o.pnl, puntos: o.puntos, res: o.res, setup: o.setup, simulado: !!x.simulado,
+        market_pos: /alcista/i.test(o.setup) ? 'Long' : /bajista/i.test(o.setup) ? 'Short' : null,
+      })))
+    }).sort((a, b) => a.trade_date.localeCompare(b.trade_date))
+    return { ops, desde: fechas[0] || null, vivoDesde: id === 'bot' ? d.bot.map(r => r.fecha).sort()[0] || null : null,
+             contratos: Number(d.cab.contratos) || 1 }
+  }
+
   function resumen(dias) {
     const lista = Object.values(dias || {})
     const ops = lista.flatMap(d => d.ops)
@@ -1141,5 +1161,5 @@ const Calendarios = (() => {
     else renderFuente(vista)
   }
 
-  return { init, alEntrar, alCambiarMes, resumenDia, diaVisor, tonosMes, recorrido, abrirVisor, FUENTE, vista: () => vista }
+  return { init, alEntrar, alCambiarMes, resumenDia, diaVisor, tonosMes, recorrido, abrirVisor, opsAnalisis, FUENTE, vista: () => vista }
 })()

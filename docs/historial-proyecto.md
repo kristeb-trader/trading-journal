@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-26f | Análisis: de quién (Mío · Bot · Chaumer), en un desplegable de la barra |
 | 2026-12-26e | El bot en vivo contra el motor, oct–dic: 27 de 30 operaciones iguales; y la comisión que faltaba en 28 |
 | 2026-12-26d | El calendario Bot, con julio y agosto de 2026 simulados: el año, completo |
 | 2026-12-26c | El calendario Bot, con abril, mayo y junio de 2026 simulados y su gráfico |
@@ -151,6 +152,26 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-26f — Análisis de Mío, del Bot o de Chaumer
+
+Kris: «en Análisis quiero otra opción para seleccionar bot y chaumer, para poder ver las estadísticas anuales también».
+De dos bocetos eligió el B: un desplegable en la barra, junto a «Anual», con el título centrado.
+
+- **Cambia toda la pantalla** (tarjetas, curva, tabla, barras, distribución y exportación), en Mes, Trimestre y Anual.
+  Siempre se abre en «Mío», que no cambia.
+- **Los datos son los del Comparador** (`Calendarios.opsAnalisis`): Bot, simulado antes del 07/10 y lo que operó desde ese
+  día; Chaumer, desde el 18/08 y con el P&L calculado. Una nota arriba lo dice. Si falta una tabla, avisa y no enseña nada a medias.
+- **Puntos en el sitio de Disciplina**, que solo se mide en Kris. La rentabilidad, sobre el mismo capital. El filtro de
+  cuentas se esconde. En Bot, dos filtros más al final: «Simulado» y «En vivo».
+- **El resultado (target / stop) lo da la operación**, no el ±$6 del break-even, igual que en el Comparador.
+- **En el celular** el desplegable va a la izquierda del título, para que siga centrado; con un mes («DIC 2026») se mueve unos
+  píxeles. Entre 780 y 900 px de ancho el título cede algo más, para que quepa el filtro de cuentas.
+
+**Verificado** con puppeteer y los datos reales de Supabase: Bot 2026, 203 trades, −111 puntos y −$613 (simulado +$900; en vivo
+−$1.513); Chaumer, 56 trades, +260,25 puntos y +$463, como los `SELECT`. Anchos de 375 a 1440 px, exportación y consola sin errores.
 
 ---
 

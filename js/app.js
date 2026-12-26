@@ -640,7 +640,7 @@ const Nav = {
     calendar:   { filtro: 'accountFilterCalendar', navMes: true },
     // El Comparador comparte con el Calendario el mes y el filtro de cuentas (este solo toca a «Mío»).
     comparar:   { filtro: 'accountFilterCalendar', navMes: true },
-    analysis:   { filtro: ['analysisPeriod', 'accountFilterAnalysis'], navMes: true },
+    analysis:   { filtro: ['analysisFuente', 'analysisPeriod', 'accountFilterAnalysis'], navMes: true },
     trades:     { filtro: 'accountFilterTrades' },
     disciplina: { filtro: 'disciplinaPeriod', navMes: true },
     // El período y las flechas solo tienen sentido en la pestaña "Diferencias";
