@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-26b | El calendario Bot, con enero, febrero y marzo de 2026 simulados y su gráfico (`historico.py`) |
 | 2026-12-26 | El motor del bot, pasado por todo 2025 y 2026: +996 y +423 puntos con las reglas y límites de hoy; prometedor, no probado |
 | 2026-12-22f | El visor del día, sin «MÍO» encima de la fecha en los días propios |
 | 2026-12-22e | Análisis: en el Resumen, Trades sin los break-even y Disciplina antes que Efectividad |
@@ -147,6 +148,30 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-26b — El bot en el primer trimestre de 2026, en el Journal
+
+Pedido de Kris: los días del bot de 2026 en el Journal, por trimestres y con imagen. Hecho **enero–marzo**: 63 fichas nuevas
+en `motor_fichas`, con su gráfico en Cloudinary. El calendario Bot ya sabía enseñar días simulados («SIM»); no cambia la web.
+
+- **`scripts/cadena/historico.py desde hasta [--ensayo]`**: lee las velas que guarda NinjaTrader (`.ncd`), corre el motor con
+  las reglas y límites de hoy (100 puntos, $200), dibuja con `dia.py` y sube. Solo crea: un día con ficha se salta, y no pasa
+  del 31/08/2026 (desde septiembre, lo de la cadena, que no se toca).
+- **Nada en `chaumer/`**: los gráficos no van al portal. La ficha va sin `tu_operacion`: la disciplina no cambia.
+- El P&L de esos días sale con 1 contrato (el perfil del bot no tiene riesgo máximo antes del 05/10/2026); los puntos, exactos.
+
+| | Target | Stop | Sin operación | Puntos |
+|---|---|---|---|---|
+| Enero | 8 | 8 | 5 | −7,75 |
+| Febrero | 11 | 8 | 1 | +196,00 |
+| Marzo | 10 | 11 | 1 | −16,00 |
+| **Trimestre** | **29** | **27** | **7** | **+172,25** |
+
+**Verificado:** el total cuadra con el barrido; `SELECT` en Supabase (63 filas, 63 con gráfico, todas visibles; las 81 de
+antes, sin tocar); las 63 imágenes abren; el calendario y el visor, mirados en el preview con las fichas de febrero, sin errores.
+**Falta:** abril–junio y julio–agosto, cuando Kris revise este trimestre.
 
 ---
 

@@ -177,7 +177,8 @@ NinjaTrader/      SupabaseAutoExport (trades) · SupabaseDailyLevels (niveles) �
 scripts/bot/      sincronia.py: los dos motores, vela a vela, y el SELLO · scripts/hooks/pre-commit lo exige ·
                   comparar.py: el CSV del Strategy Analyzer contra el motor
 scripts/cadena/   El puente de la cadena diaria: motor → gráfico → ficha en Supabase → portal;
-                  medir.py: la operación de Kris medida con el motor (D-034)
+                  medir.py: la operación de Kris medida con el motor (D-034) ·
+                  historico.py: las fichas simuladas del bot de antes de septiembre (solo crea; nada al portal)
 scripts/plan/     El plan de Chaumer → reglas.json, catalogo_reglas y plan_documentos
 scripts/foto/      componer.mjs: la foto del día con sus placas (la llama FotoChaumer; puppeteer del portal)
 scripts/herramientas/  medir-tokens · respaldo.ps1 (a diario, 11:00, a OneDrive: tarea de Windows)
