@@ -36,6 +36,7 @@ Analyzer y el Market Replay sobre el pasado. **Todo cambio de regla aprobado lle
   rompimiento que la creó **se cierra**; si la zona que se toca ya fue traspasada, **no se estira**: nace aparte, recortada.
   Desde el 22/10. Los dos motores con sello `L:59bfb14f…`, **instalado y compilado por Kris el 22/10** (el bot arrancó con él)
 - [x] **Bot:** distingue «encendido tarde» de una diferencia (07/10). Compilado por Kris el 07/10
+- [ ] **Kris: volver a poner la comisión de `SimBot` en NinjaTrader.** Desde el 13/10 llega a 0 (checkpoint 26/12e)
 - [x] **08/10 — primer día del bot en SimBot:** **COINCIDE** con el motor. Continuación alcista, orden 9:23, 2 × 31316.50
   (stop 31286.25, objetivo 31346.75), llena 9:24 sin deslizamiento, TARGET 9:29, +30.25 pts, **+$118.40 neto**.
   Sello correcto. Detalle menor: en los eventos del bot la S de las 8:56 acaba en 31169.75 y en el motor en 31169.50

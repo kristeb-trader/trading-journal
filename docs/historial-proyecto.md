@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-26e | El bot en vivo contra el motor, oct–dic: 27 de 30 operaciones iguales; y la comisión que faltaba en 28 |
 | 2026-12-26d | El calendario Bot, con julio y agosto de 2026 simulados: el año, completo |
 | 2026-12-26c | El calendario Bot, con abril, mayo y junio de 2026 simulados y su gráfico |
 | 2026-12-26b | El calendario Bot, con enero, febrero y marzo de 2026 simulados y su gráfico (`historico.py`) |
@@ -150,6 +151,45 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-26e — El bot en vivo contra el motor, y la comisión que faltaba
+
+A Kris le extrañó que el simulado saliera positivo y el vivo tan negativo. **El bot no ejecuta mal:** 27 de sus 30
+operaciones (07/10–23/12) son las que marca el motor de hoy, con 7,75 puntos de deslizamiento entre todas.
+
+| 7 oct – 23 dic | Puntos |
+|---|---|
+| Bot en vivo | −664,75 |
+| 3 días operados con reglas que luego cambiaron (14, 22 y 29/10) | +179,75 |
+| 3 días sin fila del bot en que el motor operaba (27/11, 11 y 21/12) | +151,25 |
+| 3 días en que no operó y el motor de hoy sí (28 y 30/10, 16/11) | +12,25 |
+| Deslizamiento | +7,75 |
+| 7 días encendido tarde | −48,50 |
+| Motor de hoy, con el stop máximo de cada fecha (80 hasta el 19/11) | −362,25 |
+| Motor de hoy, con stop de 100 | −38,00 |
+
+| Trimestre (1 oct – 23 dic) | Simulado, stop 100 | En vivo (desde el 07/10) |
+|---|---|---|
+| Octubre | 7 / 10 · −192,25 | 3 / 9 · −405,88 |
+| Noviembre | 8 / 8 · +77,25 | 3 / 5 · −132,00 |
+| Diciembre | 8 / 6 · +57,25 | 4 / 6 · −126,88 |
+| **Total** | **23 / 24 · −57,75** | **10 / 20 · −664,75** |
+
+- **El simulado va favorecido:** aplica a todo el año la última de las 14 versiones del motor que el bot llevó en vivo, y
+  depende del stop máximo (1 ene – 6 oct: +529 puntos con 100, +154 con 80).
+- **La racha:** 10 o menos aciertos de 30 sale un 3–5% de las veces si acierta la mitad; en un año entero, alguna racha así
+  aparece alrededor de la mitad de las veces.
+- **Corrige el barrido:** con las velas que guardó el bot cuando las hay, el trimestre da −57,75 y no −126 (sobre todo el
+  15/12), y 2026 queda en unos +491 puntos, no +423.
+
+**La comisión.** Desde el 13/10, `execution.Commission` llega a 0 y `pnl_neto` se guardaba en bruto; coincide con la
+reinstalación de NinjaTrader del 12/10 (causa probable, sin comprobar). Corregidas las 28 operaciones a $1,30 por contrato,
+la de las dos primeras: $44,20. **El vivo queda en −$1.513,10**, no −$1.468,90 (migración `2026-12-26-comision-bot`, con respaldo).
+**Verificado** con `SELECT`: 30 operaciones, ninguna sin comisión, ningún neto descuadrado, los puntos iguales.
+
+**Falta (Kris):** volver a poner la comisión de `SimBot` en NinjaTrader; hasta entonces, las nuevas seguirán entrando sin ella.
 
 ---
 

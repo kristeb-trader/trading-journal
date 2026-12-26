@@ -135,3 +135,4 @@ registrar (ago) + 56 previas a la práctica.
 | `2026-11-30-imagen-limpia.sql` | ✅ MCP | `sesiones.imagen_limpia_url`: la captura limpia de FotoChaumer, sin placas. `portal_op_jornadas` publica `coalesce(imagen_limpia_url, imagen_url)`: el portal, el gráfico limpio; el Journal, el de las placas. El 25/11 y el 30/11, rellenados (el 30/11, vuelto a subir desde el PC) |
 
 | `2026-12-02-stop-objetivo-iniciales.sql` | ✅ MCP | `trades` y `apex_trades`: `stop_inicial` y `objetivo_inicial`, el stop y el objetivo de la orden de Kris al entrar (los escribe `SupabaseAutoExport`). La disciplina los usa en vez de deducirlos con el 1:1; NULL = no capturado |
+| `2026-12-26-comision-bot.sql` | ✅ MCP | `bot_operaciones`: la comisión que faltaba desde el 13/10 (28 operaciones, 34 contratos a $1,30) y su `pnl_neto`. Respaldo en `_bak_20261226_comision_bot` |
