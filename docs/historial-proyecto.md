@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-26h | Los 9 gráficos revisados de octubre reemplazan a los del bot en `03_Bot\Graficas bot 2026` |
 | 2026-12-26g | Los gráficos del motor, juntos: julio y septiembre pasan a `03_Bot\Graficas bot 2026` |
 | 2026-12-26f | Análisis: de quién (Mío · Bot · Chaumer), en un desplegable de la barra |
 | 2026-12-26e | El bot en vivo contra el motor, oct–dic: 27 de 30 operaciones iguales; y la comisión que faltaba en 28 |
@@ -153,6 +154,19 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-26h — Los 9 gráficos revisados de octubre reemplazan a los del bot
+
+Kris pidió llevar todas las imágenes de `05_Backtesting/claude/` a `03_Bot/Graficas bot 2026/` reemplazando las que
+existieran. Son los 9 días del 1 al 13 de octubre, `.png` y `.json`; en `claude/` ya no queda ninguna imagen.
+
+- 4 imágenes eran idénticas. Cambian las del 02, 06, 07, 08 y 12/10. **El 08/10 pasa de STOP −19,75 a TARGET +30,25:** ese
+  gráfico es el revisado con Kris, no lo que marcó el motor aquel día. Las de antes, en git (`3376cbe`).
+- `motor_fichas`, `bot_operaciones` y Cloudinary no se tocan: los calendarios del Journal siguen igual.
+
+**Verificado:** el portal saca las mismas 92 sesiones; ya enseñaba las revisadas.
 
 ---
 
