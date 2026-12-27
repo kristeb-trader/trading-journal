@@ -5,7 +5,7 @@
 
 **Abierta:** 2026-08-24 · **24 casos documentados** · gráficos NQ y MNQ 09-26, 1 minuto
 >
-> 🔴 **`G-22` en adelante son sesiones de septiembre** — marcadas sin ver lo que hizo el operador, y contrastadas después. Son los únicos casos que no se construyeron mirando la respuesta. Gráficos en `05_Backtesting\claude\`.
+> 🔴 **`G-22` en adelante son sesiones de septiembre** — marcadas sin ver lo que hizo el operador, y contrastadas después. Son los únicos casos que no se construyeron mirando la respuesta. Gráficos en `03_Bot\Graficas bot 2026\`.
 
 ---
 
@@ -227,7 +227,7 @@ Stop y target marcados a **43 puntos** cada uno — **1:1 correcto** (`R-32`) y 
 
 ## G-11 · 🔴 SESIÓN · 10 JULIO 2026 · primer caso con PÉRDIDA REAL
 
-**Archivo:** `05_Backtesting\claude\2026-07-10.png` · **Reglas:** todas las del ciclo operativo
+**Archivo:** `03_Bot\Graficas bot 2026\2026-07-10.png` · **Reglas:** todas las del ciclo operativo
 
 > **Único caso de la galería reconstruido al tick desde datos exactos de NinjaTrader**, vela a vela y en directo con el operador.
 
@@ -314,7 +314,7 @@ Stop y target marcados a **43 puntos** cada uno — **1:1 correcto** (`R-32`) y 
 
 ## G-12 · 🔴 SESIÓN · 6 JULIO 2026 · una Continuación rechazada y un Reingreso operado sobre la MISMA zona
 
-**Archivo:** `05_Backtesting\claude\2026-07-06.png` · **Reglas:** `R-15`, `R-07`, `R-05`, `R-06`, `R-09`, `R-16`, `R-12`, `R-20`, `R-31`, `R-26`, `R-32`, `R-34`
+**Archivo:** `03_Bot\Graficas bot 2026\2026-07-06.png` · **Reglas:** `R-15`, `R-07`, `R-05`, `R-06`, `R-09`, `R-16`, `R-12`, `R-20`, `R-31`, `R-26`, `R-32`, `R-34`
 
 > **Segunda sesión reconstruida al tick desde datos exactos de NinjaTrader**, vela a vela con el operador. Es el caso que la galería no tenía: **dos setups sobre la misma zona en un intervalo de un minuto — uno se descarta, el otro se opera.**
 
@@ -571,7 +571,7 @@ El soporte de la vela **8:37** (29.126,25 – 29.130,25) lo **rompe la vela 8:40
 ## G-22 · 🟢 SESIÓN · JUEVES 10 SEPTIEMBRE 2026 · la entrada que llega antes no siempre es la buena
 
 **Operación:** Continuación alcista · entrada **29.145,75** a las 8:40 · stop **29.105,25** · objetivo 29.186,25 · riesgo **40,50 pts** → **TARGET** en la vela siguiente · **+40,50 pts = +81,00 USD**
-**Gráfico:** `05_Backtesting\claude\2026-09-10.png` · **Noticias:** precios al productor 7:30, fuera de la ventana · **Sin Fed**
+**Gráfico:** `03_Bot\Graficas bot 2026\2026-09-10.png` · **Noticias:** precios al productor 7:30, fuera de la ventana · **Sin Fed**
 
 **Primera de las sesiones de septiembre, y la que trajo dos reglas.**
 
@@ -599,7 +599,7 @@ La estructura siguiente sí cumple: corrida de 8:34 a 8:37 de **79,75 pts** cont
 ## G-23 · ⚪ SESIÓN · VIERNES 11 SEPTIEMBRE 2026 · el día que se decidió en la primera vela
 
 **Resultado: NO OPERA.** Coinciden operador y marcado.
-**Gráfico:** `05_Backtesting\claude\2026-09-11.png` · **Noticias:** inflación al consumidor 7:30, fuera de la ventana · **Sin Fed**
+**Gráfico:** `03_Bot\Graficas bot 2026\2026-09-11.png` · **Noticias:** inflación al consumidor 7:30, fuera de la ventana · **Sin Fed**
 
 **Cero zonas marcadas en toda la sesión. 26 candidatas, 26 descartadas.**
 
@@ -620,7 +620,7 @@ El motivo del operador: *"había un punto de control en contra"*. El mínimo de 
 ## G-24 · ⚪ SESIÓN · LUNES 14 SEPTIEMBRE 2026 · el día que reescribió la regla
 
 **Resultado: NO OPERA.** El operador tampoco operó.
-**Gráfico:** `05_Backtesting\claude\2026-09-14.png` · **Sin noticias rojas · Sin Fed** · Premercado sin una sola zona: la vela más fuerte de la noche hizo 4.407 contratos.
+**Gráfico:** `03_Bot\Graficas bot 2026\2026-09-14.png` · **Sin noticias rojas · Sin Fed** · Premercado sin una sola zona: la vela más fuerte de la noche hizo 4.407 contratos.
 
 **El día se resuelve en las cuatro primeras velas.** La apertura baja de 28.924,00 a 28.880,50 — **43,50 puntos**. Y el retroceso sube hasta 28.933,75 — **53,25**. El retroceso se pasa.
 
