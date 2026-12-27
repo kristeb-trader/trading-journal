@@ -18,7 +18,7 @@ scripts/cadena/prueba_motor.py (D-026, D-028).
 Lo lanza el AddOn CadenaDiaria de NinjaTrader; a mano, el acceso directo "Subir el dia.bat".
 Clave: la service_role de los indicadores (Documentos\\NinjaTrader 8\\supabase-service-key.txt).
 Umbral: el de chaumer/01_Plan/PARAMETROS.md. Días de Fed: Fechas Especiales (tipo fomc).
-El gráfico del día se queda en chaumer/03_Bot/Graficas bot AAAA/ con su .json (hasta septiembre de 2026, en chaumer/05_Backtesting/claude/). Al
+El gráfico del día se queda en chaumer/03_Bot/Graficas bot AAAA/ con su .json, desde julio de 2026. Al
 terminar, cada pasada los sube a GitHub —y así al portal— SOLO si el día ya está registrado (el candado del
 motor, D-026): commit de esos archivos y push a main. Registro: %LOCALAPPDATA%\\TradingJournal\\cadena\\registro.txt
 (ojo: desde la app de escritorio de Claude esa ruta se ve virtualizada y no enseña lo que escribe NinjaTrader; lo de
@@ -33,7 +33,7 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SESIONES = os.path.join(RAIZ, 'chaumer', '05_Backtesting', 'claude')   # un gráfico por día: AAAA-MM-DD.png
 BT = os.path.join(SESIONES, 'motor')
 BOT = os.path.join(RAIZ, 'chaumer', '03_Bot')         # todo lo del bot (Kris, 01/11/2026)
-BOT_DESDE = '2026-10-01'                              # desde aquí, los gráficos van a 03_Bot; julio–septiembre siguen en claude/
+BOT_DESDE = '2026-07-01'                              # desde aquí, los gráficos van a 03_Bot (julio–septiembre, desde el 26/12/2026)
 PARAMETROS = os.path.join(RAIZ, 'chaumer', '01_Plan', 'PARAMETROS.md')
 DIA_MANUAL = os.path.join(BT, 'datos', 'dia')         # la exportación de Kris (y del AddOn tras la 7e)
 DIA_AUTO = os.path.join(BT, 'datos', 'dia_auto')      # la del AddOn mientras dura la verificación (7e)

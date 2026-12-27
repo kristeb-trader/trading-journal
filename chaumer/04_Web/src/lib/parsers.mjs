@@ -247,7 +247,7 @@ function setupDeTarjeta(texto, opero) {
 }
 
 /**
- * Las Sesiones: una por grafico de 05_Backtesting/claude/, la mas nueva primero.
+ * Las Sesiones: una por grafico de 03_Bot/ y 05_Backtesting/claude/, la mas nueva primero.
  * Unificadas el 28/09/2026 a peticion del operador: julio (marcadas con el
  * operador delante) y septiembre en adelante (sin ver lo que hizo el) son lo
  * mismo.

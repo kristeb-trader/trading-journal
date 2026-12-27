@@ -4,7 +4,7 @@
  * 01_Plan/  -> src/content/
  * 02_Assets/ -> public/assets/
  *
- * 05_Backtesting/claude/ -> public/assets/sesiones/  (+ src/content/sesiones.json)
+ * 03_Bot/Graficas bot AAAA/ y 05_Backtesting/claude/ -> public/assets/sesiones/  (+ src/content/sesiones.json)
  *
  * REGLA DURA: abre `01_Plan/`, `02_Assets/` y las Sesiones en SOLO LECTURA y aborta si algun
  * destino cae fuera de `04_Web/`. El plan no se toca nunca desde aqui.
@@ -23,8 +23,8 @@ const ASSETS = path.join(RAIZ, '02_Assets');
 const DEST_CONTENIDO = path.join(WEB, 'src', 'content');
 const DEST_ASSETS = path.join(WEB, 'public', 'assets');
 // Las Sesiones: un grafico por jornada, AAAA-MM-DD.png, y a su lado el veredicto del
-// motor, AAAA-MM-DD.json (05_Backtesting/claude/protocolo/LEEME.md). Hasta septiembre de
-// 2026 estan en 05_Backtesting/claude; desde octubre, en 03_Bot/Graficas bot AAAA.
+// motor, AAAA-MM-DD.json (05_Backtesting/claude/protocolo/LEEME.md). Estan en
+// 03_Bot/Graficas bot AAAA; las del backtesting, en 05_Backtesting/claude.
 const SESIONES = path.join(RAIZ, '05_Backtesting', 'claude');
 const BOT = path.join(RAIZ, '03_Bot');
 
@@ -164,7 +164,7 @@ for (const rel of imagenes) {
     (manifiesto.reglas[id] = manifiesto.reglas[id] || []).push({ url, papel });
   } else if (caso) {
     // Un ejemplo del metodo (G-xx en 02_Assets/galeria). Los casos de una sesion
-    // llevan el grafico de su jornada (05_Backtesting/claude/), que gana en
+    // llevan el grafico de su jornada (03_Bot o 05_Backtesting/claude/), que gana en
     // parsers.galeria(); la carpeta galeria/sesiones/ ya no existe (29/09/2026).
     const id = caso[1].toUpperCase();
     if (!manifiesto.casos[id]) manifiesto.casos[id] = { url, actual: false };

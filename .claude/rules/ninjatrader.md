@@ -114,7 +114,7 @@ día **sin archivo** en `datos\dia\` lo pide con `BarsRequest` y lo escribe como
   ventana (8:31 → 16:50 de Nueva York) tal como la vio en vivo en `chaumer\03_Bot\Velas bot\AAAA-MM-DD.txt`, solo añadiendo, y la
   relee al reiniciarse. `subir_dia.py` (`fuente()`) hace la ficha con una mezcla: el servidor y, encima, las velas del bot;
   `origen_datos = 'bot'` y las velas distintas en los avisos. Caso de origen: 19/10, la 8:31 un tick distinta cambió el día.
-- **Publica solo:** al terminar, `subir_dia.py` hace commit y push de los gráficos de `chaumer\03_Bot\Graficas bot AAAA\` (desde octubre de 2026; antes, `chaumer\05_Backtesting\claude\`)
+- **Publica solo:** al terminar, `subir_dia.py` hace commit y push de los gráficos de `chaumer\03_Bot\Graficas bot AAAA\` (desde julio de 2026)
   de los días **ya registrados** (el candado del motor, D-029). Es el único proceso que hace push sin nadie delante.
 - **Configuración:** `Documentos\NinjaTrader 8\cadena-diaria.json` (la relee cada minuto: cambiarla no
   pide recompilar). **Registro:** `Documentos\NinjaTrader 8\cadena-diaria\registro.txt`.

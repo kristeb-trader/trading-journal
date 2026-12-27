@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-26g | Los gráficos del motor, juntos: julio y septiembre pasan a `03_Bot\Graficas bot 2026` |
 | 2026-12-26f | Análisis: de quién (Mío · Bot · Chaumer), en un desplegable de la barra |
 | 2026-12-26e | El bot en vivo contra el motor, oct–dic: 27 de 30 operaciones iguales; y la comisión que faltaba en 28 |
 | 2026-12-26d | El calendario Bot, con julio y agosto de 2026 simulados: el año, completo |
@@ -152,6 +153,23 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-26g — Los gráficos del motor, juntos: julio y septiembre pasan a `03_Bot\Graficas bot 2026`
+
+Kris veía muchas carpetas de imágenes y los gráficos del motor estaban en dos sitios según la fecha.
+
+- **32 días movidos** (11 de julio y 21 de septiembre, `.png` y `.json`) de `chaumer/05_Backtesting/claude/` a
+  `chaumer/03_Bot/Graficas bot 2026/`. Los hizo el motor, no el bot, que opera desde octubre.
+- **Los 9 de octubre (1 al 13) se quedan en `claude/`:** son los del backtesting revisado con Kris y `03_Bot` ya tiene
+  los suyos. El 08/10 difieren hasta en el resultado. En el portal sigue ganando el de `claude/`.
+- `subir_dia.py`: `BOT_DESDE` pasa a `2026-07-01`; si no, recalcular un día viejo lo volvería a dejar en `claude/`.
+- **Plan 3.66:** las rutas de `GALERIA.md`, con el sí de Kris. Ninguna regla cambia.
+- Aparte, el mismo día: fuera dos copias viejas del proyecto en OneDrive (la suelta del 27/10 y la de agosto dentro
+  del respaldo), a la papelera. El respaldo diario sigue en `07_Proyectos\Journal Trading`.
+
+**Verificado:** el portal saca las mismas 92 sesiones, con las mismas imágenes, antes y después del cambio.
 
 ---
 
