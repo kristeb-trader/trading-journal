@@ -126,7 +126,7 @@ El motor corre sobre cualquier día del que haya velas de 1 minuto; lo que limit
 
 Dudas que ya salieron, para reconocerlas si vuelven: `docs/historial-proyecto.md`, checkpoints del 28/09 y del 30/09.
 
-**Las Sesiones (D-029, 28/09):** `chaumer/05_Backtesting/` es `kris/` (el backtesting a mano) y `claude/`
+**Las Sesiones (D-029, 28/09):** `chaumer/05_Backtesting/` es solo `claude/` (`kris/` la eliminó Kris el 26/12)
 (un gráfico por día + su `.json`; el protocolo del chat «Backtesting» en `claude/protocolo/LEEME.md`).
 La publicación automática funciona desde el 29/09: el AddOn exportó a las 10:32 en `claude\motor\datos\dia\` y
 el puente subió el día solo (`6461e1a`).

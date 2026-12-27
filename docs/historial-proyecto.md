@@ -165,6 +165,8 @@ existieran. Son los 9 días del 1 al 13 de octubre, `.png` y `.json`; en `claude
 - 4 imágenes eran idénticas. Cambian las del 02, 06, 07, 08 y 12/10. **El 08/10 pasa de STOP −19,75 a TARGET +30,25:** ese
   gráfico es el revisado con Kris, no lo que marcó el motor aquel día. Las de antes, en git (`3376cbe`).
 - `motor_fichas`, `bot_operaciones` y Cloudinary no se tocan: los calendarios del Journal siguen igual.
+- **Kris eliminó `05_Backtesting/kris/`** (su backtesting a mano; quedaban 8 imágenes). Los 257 gráficos siguen en el
+  respaldo de OneDrive, y la bitácora (`bt_jornadas`) enlaza los suyos en Cloudinary. Documentación, al día.
 
 **Verificado:** el portal saca las mismas 92 sesiones; ya enseñaba las revisadas.
 

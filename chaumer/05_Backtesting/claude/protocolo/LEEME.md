@@ -12,7 +12,7 @@
 
 **Marcas el día SIN saber qué hizo el operador.**
 
-No le preguntes si operó. No le preguntes qué vio. No le pidas su gráfico. Si él te lo ofrece antes de que entregues, **dile que se lo guarde** — su captura está en `..\..\kris\AAAA-MM-DD.png` y no se abre hasta después.
+No le preguntes si operó. No le preguntes qué vio. No le pidas su gráfico. Si él te lo ofrece antes de que entregues, **dile que se lo guarde** — su captura (en la bitácora de backtesting del Journal) no se abre hasta después.
 
 Lo único que él te da de entrada, porque el plan lo necesita y se sabe antes de que abra el mercado:
 
@@ -25,7 +25,7 @@ Si no te lo dice, **pregúntaselo antes de marcar**. Eso sí.
 
 Aquí nadie te tapa los ojos: la ceguera depende de ti. **Hasta haber entregado tu marcado de ese día:**
 
-- no abras `..\..\kris\` ni nada del operador de ese día;
+- no abras su captura ni nada del operador de ese día;
 - no consultes por el MCP de Supabase **ninguna** tabla con lo suyo de ese día — `sesiones`, `trades`, `apex_trades`, `sesion_checklist`, `chaumer_operativas`, `bt_*`;
 - no leas el historial del Journal (`docs/historial-proyecto.md`, `tasks/`) ni conversaciones anteriores sobre ese día.
 
