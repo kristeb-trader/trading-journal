@@ -24,7 +24,7 @@
 #   5. En chaumer\04_Web: npm install.
 
 $ErrorActionPreference = 'Continue'
-$DESTINO  = 'E:\OneDrive\Cerebro\07_Proyectos\Journal Trading'
+$DESTINO  = 'E:\OneDrive\Cerebro\07_Proyectos\Trading Journal'   # se llamó «Journal Trading» hasta el 26/12/2026
 $PROYECTO = 'E:\Proyectos\Trading Journal'
 $NT8      = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'NinjaTrader 8'
 $CLAUDE   = Join-Path $env:USERPROFILE '.claude'

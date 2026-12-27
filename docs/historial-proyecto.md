@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-26i | La carpeta del respaldo en OneDrive pasa a llamarse «Trading Journal», como la del proyecto |
 | 2026-12-26h | Los 9 gráficos revisados de octubre reemplazan a los del bot en `03_Bot\Graficas bot 2026` |
 | 2026-12-26g | Los gráficos del motor, juntos: julio y septiembre pasan a `03_Bot\Graficas bot 2026` |
 | 2026-12-26f | Análisis: de quién (Mío · Bot · Chaumer), en un desplegable de la barra |
@@ -154,6 +155,15 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-26i — La carpeta del respaldo se llama «Trading Journal»
+
+Kris pidió que las dos carpetas lleven el mismo nombre. `07_Proyectos\Journal Trading` pasa a
+`E:\OneDrive\Cerebro\07_Proyectos\Trading Journal`; cambia `$DESTINO` en `respaldo.ps1` y la tarea de Windows no se toca
+(lanza ese script). **Se trabaja solo en `E:\Proyectos\Trading Journal`**: la de OneDrive es la copia, que solo añade.
+Se descartó llevar el proyecto a OneDrive: sincronizaría `.git` a medias y dejaría de haber respaldo.
 
 ---
 
