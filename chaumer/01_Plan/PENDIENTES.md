@@ -13,7 +13,7 @@ resolución, están en `HISTORIAL.md`**: aquí solo queda lo que sigue abierto.
 
 ### `P-29` · Las sesiones de validación: en marcha, sin evaluar — HUECO DECLARADO
 
-**Hoy (28/09/2026):** las sesiones de validación arrancaron el 14/09/2026 con la jornada del 10/09. Van **10 jornadas** marcadas a ciegas —10, 11, 14, 15, 16, 17, 18, 21, 22 y 23 de septiembre; los gráficos, en `05_Backtesting\claude\`— y las diferencias con el operador están en `DISCREPANCIAS.md`. **Las sesiones de julio no cuentan para este hueco**: se marcaron con el operador delante. **Si estas jornadas sirven para el criterio de `F1.11` (9 de 10 coincidencias con el plan tal como está escrito) está sin decidir**: las reglas cambiaron durante las propias sesiones (`R-40` y `R-41` salieron de ellas). Hasta decidirlo, el hueco sigue abierto.
+**Hoy (28/09/2026):** las sesiones de validación arrancaron el 14/09/2026 con la jornada del 10/09. Van **10 jornadas** marcadas a ciegas —10, 11, 14, 15, 16, 17, 18, 21, 22 y 23 de septiembre; los gráficos, en `03_Bot\Graficas bot 2026\`— y las diferencias con el operador están en `DISCREPANCIAS.md`. **Las sesiones de julio no cuentan para este hueco**: se marcaron con el operador delante. **Si estas jornadas sirven para el criterio de `F1.11` (9 de 10 coincidencias con el plan tal como está escrito) está sin decidir**: las reglas cambiaron durante las propias sesiones (`R-40` y `R-41` salieron de ellas). Hasta decidirlo, el hueco sigue abierto.
 
 La fase 1 se cierra **sin ejecutar `F1.11`**, por decisión explícita del operador el 01/09/2026.
 
