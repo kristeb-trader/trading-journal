@@ -37,6 +37,7 @@ BOT_DESDE = '2026-07-01'                              # desde aquí, los gráfic
 PARAMETROS = os.path.join(RAIZ, 'chaumer', '01_Plan', 'PARAMETROS.md')
 DIA_MANUAL = os.path.join(BT, 'datos', 'dia')         # la exportación de Kris (y del AddOn tras la 7e)
 DIA_AUTO = os.path.join(BT, 'datos', 'dia_auto')      # la del AddOn mientras dura la verificación (7e)
+OPERATIVAS = r'E:\OneDrive\Cerebro\01_Trading\Operativas'   # la carpeta de Kris: ahí va la copia de los gráficos del bot
 DIA_BOT = os.path.join(BOT, 'Velas bot')              # la ventana como la vio el bot en vivo: manda (19/10/2026)
 SALIDA = os.path.join(os.environ.get('LOCALAPPDATA', os.path.expanduser('~')), 'TradingJournal', 'cadena')   # el registro
 CLAVE = os.path.join(os.path.expanduser('~'), 'Documents', 'NinjaTrader 8', 'supabase-service-key.txt')
@@ -775,6 +776,35 @@ def publicar_sesiones(ensayo=False):
         log(f'publicar: ❌ {e}')
 
 
+def copiar_a_operativas():
+    """La copia de los gráficos del bot en la carpeta de Kris (28/12/2026):
+    Operativas/AAAA/Estadisticas AAAA/Graficas Bot AAAA. El original se queda en 03_Bot, de donde se publica el portal.
+    Solo los que ya están en git y sin cambios, o sea, los de días registrados: el candado (D-026) también vale aquí.
+    Añade y actualiza, nunca borra. Nunca tumba la cadena."""
+    import shutil, filecmp
+    try:
+        if not os.path.isdir(OPERATIVAS): return
+        rel_bot = os.path.relpath(BOT, RAIZ).replace('\\', '/')
+        c1, lista = git('ls-files', '--', rel_bot)
+        c2, st = git('status', '--porcelain', '--untracked-files=no', '--', rel_bot)
+        if c1 or c2: log('copia a Operativas: git no responde'); return
+        tocados = {ln[3:].strip().strip('"') for ln in st.splitlines()}
+        nuevos = []
+        for ruta in lista.splitlines():
+            m = re.fullmatch(re.escape(rel_bot) + r'/Graficas bot (\d{4})/(\d{4}-\d{2}-\d{2}\.png)', ruta)
+            origen_png = os.path.join(RAIZ, ruta)
+            if not m or ruta in tocados or not os.path.exists(origen_png): continue
+            carpeta = os.path.join(OPERATIVAS, m[1], f'Estadisticas {m[1]}', f'Graficas Bot {m[1]}')
+            destino = os.path.join(carpeta, m[2])
+            if os.path.exists(destino) and filecmp.cmp(origen_png, destino, shallow=True): continue
+            os.makedirs(carpeta, exist_ok=True)
+            shutil.copy2(origen_png, destino)
+            nuevos.append(m[2][:-4])
+        if nuevos: log(f"copia a Operativas: {', '.join(nuevos) if len(nuevos) < 6 else str(len(nuevos)) + ' gráficos'}")
+    except Exception as e:
+        log(f'copia a Operativas: ❌ {e}')
+
+
 def setup_del_motor(fecha, velas, entrada=None):
     """`--setup-motor AAAA-MM-DD velas.txt` (02/12/2026, Kris: «el motor propone y yo confirmo»). Lo lanza FotoChaumer
     al cerrar el trade, con las velas del día hasta ese momento: el motor lee el día como en la ficha (las velas del
@@ -826,7 +856,9 @@ def main(argv):
         return setup_del_motor(argv[i + 1], argv[i + 2], tuple(extra) if len(extra) == 4 and ':' in extra[0] else None)
     if '--comparar' in argv: return comparar_todo()
     if '--publicar' in argv:
-        publicar_sesiones(ensayo='--ensayo' in argv); return 0
+        publicar_sesiones(ensayo='--ensayo' in argv)
+        if '--ensayo' not in argv: copiar_a_operativas()
+        return 0
     huella_motor = hashlib.sha256(open(os.path.join(BT, 'lector.py'), 'rb').read()).hexdigest()
     try:
         umbral, desde = umbral_del_plan()
@@ -842,7 +874,7 @@ def main(argv):
             log('pendientes: nada que subir')
             medir_pendientes(n, huella_motor, fed_set)
             avisar_disciplina()
-            publicar_sesiones(); return 0
+            publicar_sesiones(); copiar_a_operativas(); return 0
     else:
         fechas = [a for a in argv if re.fullmatch(r'\d{4}-\d{2}-\d{2}', a)]
         if not fechas: print(__doc__); return 1
@@ -863,6 +895,7 @@ def main(argv):
         medir_pendientes(n, huella_motor, fed_set)
     avisar_disciplina()
     publicar_sesiones()
+    copiar_a_operativas()
     return 1 if fallos else 0
 
 

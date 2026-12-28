@@ -1,6 +1,6 @@
 # Trading Journal NQ Futures — Historial del proyecto
 
-**Última actualización:** 2026-12-26
+**Última actualización:** 2026-12-28
 
 > **Qué es este archivo:** la narrativa de qué pasó y cuándo, del más reciente al más antiguo. Para el
 > estado actual, `CLAUDE.md`. Para el **porqué** de una decisión, `docs/decisiones.md`. Para lo que falta,
@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-28 | Los gráficos del bot, también en la carpeta de Kris: `Estadisticas 2026\Graficas Bot 2026`, solos cada día |
 | 2026-12-26i | La carpeta del respaldo en OneDrive pasa a llamarse «Trading Journal», como la del proyecto |
 | 2026-12-26h | Los 9 gráficos revisados de octubre reemplazan a los del bot en `03_Bot\Graficas bot 2026` |
 | 2026-12-26g | Los gráficos del motor, juntos: julio y septiembre pasan a `03_Bot\Graficas bot 2026` |
@@ -155,6 +156,20 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-28 — Los gráficos del bot, también en la carpeta de Kris
+
+Kris quiere sus gráficas juntas en OneDrive. Los del bot se copian a
+`01_Trading\Operativas\AAAA\Estadisticas AAAA\Graficas Bot AAAA`; el original sigue en `03_Bot\Graficas bot AAAA`,
+porque el portal se publica desde ahí.
+
+- `subir_dia.py`, `copiar_a_operativas()`: al final de cada pasada, después de publicar. Solo los `.png` de días ya en
+  git, que son los registrados: el candado (D-026) vale también en esa carpeta. Añade y actualiza; nunca borra.
+- El 26/11 no se copia: sigue sin registrar.
+
+**Verificado:** 92 copiados, idénticos byte a byte; la segunda pasada no copia nada.
 
 ---
 
