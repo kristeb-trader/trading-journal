@@ -12,7 +12,8 @@
   "files.exclude": {
     "**/node_modules": true,
     "**/.astro": true,
-    "04_Web/dist": true
+    "04_Web/dist": true,
+    "03_Bot/Graficas bot *": true
   },
   "search.exclude": {
     "**/node_modules": true,

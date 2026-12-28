@@ -168,6 +168,8 @@ porque el portal se publica desde ahí.
 - `subir_dia.py`, `copiar_a_operativas()`: al final de cada pasada, después de publicar. Solo los `.png` de días ya en
   git, que son los registrados: el candado (D-026) vale también en esa carpeta. Añade y actualiza; nunca borra.
 - El 26/11 no se copia: sigue sin registrar.
+- **La carpeta del proyecto queda oculta** en el Explorador y en el editor: Kris solo mira la de OneDrive. No se borra,
+  porque el portal perdería las Sesiones. Las de los años siguientes nacen ocultas (`carpeta_dia`).
 
 **Verificado:** 92 copiados, idénticos byte a byte; la segunda pasada no copia nada.
 

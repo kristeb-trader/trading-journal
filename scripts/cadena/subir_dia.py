@@ -474,7 +474,11 @@ def carpeta_dia(fecha):
     """Dónde quedan el gráfico y el .json de un día: una carpeta por año en 03_Bot desde BOT_DESDE."""
     if fecha < BOT_DESDE: return SESIONES
     carpeta = os.path.join(BOT, f'Graficas bot {fecha[:4]}')
-    os.makedirs(carpeta, exist_ok=True)
+    if not os.path.isdir(carpeta):
+        os.makedirs(carpeta)
+        try:        # oculta (Kris, 28/12/2026): él mira la copia de su OneDrive; esta es la que publica el portal
+            import ctypes; ctypes.windll.kernel32.SetFileAttributesW(carpeta, 0x2)
+        except Exception: pass
     return carpeta
 
 
