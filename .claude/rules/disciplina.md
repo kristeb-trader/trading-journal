@@ -68,7 +68,7 @@ reglas? El juicio lo escribe **`medir.py`** (`tu_operacion[i].juicio = {cumple, 
   ✗ `orden_cancelada`. Una orden a más de 5 puntos es otro setup. Sin orden cerca, los motivos de siempre.
 - **Tu stop y tu objetivo reales** (02/12): `trades.stop_inicial` / `objetivo_inicial`, de `SupabaseAutoExport`. Con los
   dos, `medir` los usa tal cual; sin ellos (trades de antes o sin órdenes de protección), los deduce con el 1:1 como siempre.
-- **Tu gráfico del motor** (`subir_dia.grafico_tuyo`): `Documentos\NinjaTrader 8\fotos-chaumer\AAAA-MM-DD-motor.png`,
+- **Tu gráfico del motor** (`subir_dia.grafico_tuyo`): `Operativas\AAAA\Estadisticas AAAA\Graficas_Motor_Automatico_AAAA\AAAA-MM-DD-motor.png` (OneDrive de Kris, desde el 28/12; `carpeta_fotos`),
   lo que marcaba el motor hasta tu entrada, con tu operación y el juicio. No va al Journal (Kris).
 - **Los límites son los del perfil de la cuenta del trade en su fecha** (D-055, 17/11): `subir_dia.limites_de` →
   `parametros_vigentes`; van en `op.limites` y en la huella (editarlos en Datos rehace la medición de los últimos días).

@@ -12,7 +12,8 @@
 //               antes, espera a la última salida. Solo en tiempo real y con las operaciones de hoy.
 //             · sola, al final de la ventana (11:30 de Nueva York) si ese día no operó y aún no hay foto.
 //             · con el botón de la cámara de la barra del gráfico («Foto del día»), cuando quiera.
-//   Dónde     1) Documentos\NinjaTrader 8\fotos-chaumer\AAAA-MM-DD-grafico.png  2) Cloudinary (el preset del Diario)
+//   Dónde     1) la carpeta de Kris en OneDrive (28/12/2026), Operativas\AAAA\Estadisticas AAAA\Graficas_Motor_Automatico_AAAA\
+//             AAAA-MM-DD-grafico.png; si OneDrive no está, Documentos\NinjaTrader 8\fotos-chaumer  2) Cloudinary
 //             3) sesiones.imagen_url de ese día, que leen el Diario, el Coach, el visor y el portal.
 //   Placas    (25/11/2026) cuando el día está registrado (con su setup o su motivo), cada minuto se comprueba y se arma
 //             la foto final con scripts/foto/componer.mjs: arriba el día y la entrada, abajo resultado, puntos,
@@ -21,7 +22,7 @@
 //             Si cambia un dato (el setup, el motivo), se vuelve a armar. Los días anteriores al 25/11 no se tocan.
 //   Respeta   la automática NO pisa una imagen que Kris haya puesto en el Diario: solo escribe si el día no tiene
 //             o si la que tiene la subió ella (la apunta en control\AAAA-MM-DD.url). El botón sí la reemplaza.
-//   Marcas    .salida, .url, .placas y .telegram van en fotos-chaumer\control\ (03/12/2026); en la carpeta, solo imágenes.
+//   Marcas    .salida, .url, .placas y .telegram van en fotos-chaumer\control\ (03/12/2026), que sigue en Documentos.
 //
 // La fecha de la foto es la de la última vela del gráfico (en Market Replay, el día que se reproduce). Sábado y
 // domingo, solo en el PC. La cuenta principal es objetivos.cuenta_principal, la misma de SupabaseAutoExport.
@@ -63,7 +64,8 @@ namespace NinjaTrader.NinjaScript.Indicators
         private const string PRESET     = "trading-journal";   // el del Diario (js/config.js): sin firma, no es secreto
         private const string TELEGRAM_FOTO = "https://trading-journal-bot.kristerock.workers.dev/foto";
         private const string TELEGRAM_SETUP = "https://trading-journal-bot.kristerock.workers.dev/setup";
-        private static readonly string DIR = Path.Combine(ChaumerNT.DIR_NT, "fotos-chaumer");
+        private static readonly string DIR = Path.Combine(ChaumerNT.DIR_NT, "fotos-chaumer");   // las marcas, y las fotos si no hay OneDrive
+        private const string OPERATIVAS = @"E:\OneDrive\Cerebro\01_Trading\Operativas";           // las fotos (Kris, 28/12/2026)
 
         private Chart ventana;
         private System.Windows.Controls.Button boton;
@@ -116,6 +118,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                 try   { nuevaYork = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time"); }
                 catch { nuevaYork = null; }
                 OrdenarMarcas();
+                OrdenarFotos();
             }
             else if (State == State.Historical)
             {
@@ -380,7 +383,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                           + ancho + " × " + alto + ".");
                     png = Png(SinMarco(Encajar(crudo, ancho, alto)));
                 }
-                Directory.CreateDirectory(DIR);
+                Directory.CreateDirectory(CarpetaFotos(dia));
                 File.WriteAllBytes(Ruta(dia, "-grafico.png"), png);
                 if (aMano) { try { File.Delete(Ruta(dia, ".placas")); } catch { } }   // con el gráfico nuevo, las placas otra vez
             }
@@ -637,7 +640,36 @@ namespace NinjaTrader.NinjaScript.Indicators
         private static readonly string DIR_CONTROL = Path.Combine(DIR, "control");
         private static string Ruta(DateTime dia, string ext)
         {
-            return Path.Combine(ext.EndsWith(".png") ? DIR : DIR_CONTROL, dia.ToString("yyyy-MM-dd") + ext);
+            return Path.Combine(ext.EndsWith(".png") ? CarpetaFotos(dia) : DIR_CONTROL, dia.ToString("yyyy-MM-dd") + ext);
+        }
+
+        // Las fotos de un día: una carpeta por año en el OneDrive de Kris. subir_dia.py (carpeta_fotos) usa la misma.
+        private static string CarpetaFotos(DateTime dia)
+        {
+            if (!Directory.Exists(OPERATIVAS)) return DIR;
+            string a = dia.ToString("yyyy");
+            return Path.Combine(OPERATIVAS, a, "Estadisticas " + a, "Graficas_Motor_Automatico_" + a);
+        }
+
+        // Una vez al cargar: las fotos que quedaron en fotos-chaumer, a su carpeta. Si allí ya hay una con ese nombre, no se toca ninguna.
+        private static void OrdenarFotos()
+        {
+            try
+            {
+                if (!Directory.Exists(DIR) || !Directory.Exists(OPERATIVAS)) return;
+                foreach (string f in Directory.GetFiles(DIR, "*.png"))
+                {
+                    string nombre = Path.GetFileName(f);
+                    DateTime dia;
+                    if (nombre.Length < 14 || !DateTime.TryParseExact(nombre.Substring(0, 10), "yyyy-MM-dd",
+                            CultureInfo.InvariantCulture, DateTimeStyles.None, out dia)) continue;
+                    string carpeta = CarpetaFotos(dia);
+                    Directory.CreateDirectory(carpeta);
+                    string destino = Path.Combine(carpeta, nombre);
+                    if (!File.Exists(destino)) File.Move(f, destino);
+                }
+            }
+            catch { }
         }
 
         // Una vez al cargar: las marcas que quedaron sueltas en la carpeta (hasta el 03/12/2026), a «control».
@@ -694,7 +726,7 @@ namespace NinjaTrader.NinjaScript.Indicators
         public bool FotoSinOperacion { get; set; }
 
         [Display(Name = "Subir al Journal", Order = 5, GroupName = "Foto",
-                 Description = "Apagado, la foto solo se guarda en Documentos\\NinjaTrader 8\\fotos-chaumer.")]
+                 Description = "Apagado, la foto solo se guarda en el PC.")]
         public bool SubirAlJournal { get; set; }
 
         [Display(Name = "Con placas", Order = 6, GroupName = "Foto",

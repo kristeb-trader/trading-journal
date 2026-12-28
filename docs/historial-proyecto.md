@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-28b | Las fotos del día y las del motor, a OneDrive: `Estadisticas 2026\Graficas_Motor_Automatico_2026` |
 | 2026-12-28 | Los gráficos del bot, también en la carpeta de Kris: `Estadisticas 2026\Graficas Bot 2026`, solos cada día |
 | 2026-12-26i | La carpeta del respaldo en OneDrive pasa a llamarse «Trading Journal», como la del proyecto |
 | 2026-12-26h | Los 9 gráficos revisados de octubre reemplazan a los del bot en `03_Bot\Graficas bot 2026` |
@@ -156,6 +157,19 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-28b — Las fotos del día y las del motor, a OneDrive
+
+Kris quiere ver todas sus gráficas en OneDrive. Las imágenes de `Documentos\NinjaTrader 8\fotos-chaumer` pasan a
+`01_Trading\Operativas\AAAA\Estadisticas AAAA\Graficas_Motor_Automatico_AAAA` (elegida por Kris), todas juntas.
+
+- `FotoChaumer.cs` (`CarpetaFotos`) y `subir_dia.py` (`carpeta_fotos`) guardan ahí, una carpeta por año. Si OneDrive no
+  está, en `fotos-chaumer`, como antes. Al cargar, `OrdenarFotos` pasa lo que quede en la vieja sin pisar nada.
+- `control\` se queda en Documentos: son marcas internas, no imágenes.
+- ⚠️ **Hay que recompilar NT8.** Hasta entonces `FotoChaumer` sigue en la carpeta vieja, y ahí quedan las fotos de los
+  últimos días, que consulta para las placas; al recompilar las mueve él.
 
 ---
 
