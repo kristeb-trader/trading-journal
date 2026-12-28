@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-28c | La foto automática ya no deja el Journal sin placas |
 | 2026-12-28b | Las fotos del día y las del motor, a OneDrive: `Estadisticas 2026\Graficas_Motor_Automatico_2026` |
 | 2026-12-28 | Los gráficos del bot, también en la carpeta de Kris: `Estadisticas 2026\Graficas Bot 2026`, solos cada día |
 | 2026-12-26i | La carpeta del respaldo en OneDrive pasa a llamarse «Trading Journal», como la del proyecto |
@@ -157,6 +158,14 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-28c — La foto automática ya no deja el Journal sin placas
+
+El 28/12 la final con placas se armó a las 9:44, antes de los 3 minutos del cierre. A las 9:46 la automática subió la
+captura limpia encima y no se rearmó: la marca `.placas` seguía puesta (solo la borraba el botón). Ahora `Subir` la borra
+siempre que sube una limpia, ya terminada la subida. La de hoy, rearmada quitando su marca. ⚠️ Hay que recompilar NT8.
 
 ---
 

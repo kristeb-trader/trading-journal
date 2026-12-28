@@ -513,6 +513,9 @@ namespace NinjaTrader.NinjaScript.Indicators
                         throw new Exception("Supabase HTTP " + (int)res.StatusCode + ": " + Corto(res.Content.ReadAsStringAsync().Result));
                 }
                 Escribir(Ruta(dia, ".url"), url);
+                // Una captura limpia sustituye a la de las placas, también la automática: hay que volver a armarlas (28/12/2026:
+                // la de las 9:46 pisó la final de las 9:44 y, con la marca puesta, el Journal se quedó sin ellas).
+                if (!placas) { try { File.Delete(Ruta(dia, ".placas")); } catch { } }
                 Print("[FotoChaumer] ✅ en el Journal" + (placas ? " con sus placas" : "") + ", el " + fecha + ": " + url);
             }
             catch (Exception ex) { Print("[FotoChaumer] subida a Cloudinary, pero no llegó al Journal: " + Mensaje(ex) + " · " + url); }
