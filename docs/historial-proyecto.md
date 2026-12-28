@@ -11,6 +11,7 @@
 
 | Fecha | Checkpoint |
 |---|---|
+| 2026-12-28d | Plan 3.67: la ruta de los gráficos en `PENDIENTES.md` |
 | 2026-12-28c | La foto automática ya no deja el Journal sin placas |
 | 2026-12-28b | Las fotos del día y las del motor, a OneDrive: `Estadisticas 2026\Graficas_Motor_Automatico_2026` |
 | 2026-12-28 | Los gráficos del bot, también en la carpeta de Kris: `Estadisticas 2026\Graficas Bot 2026`, solos cada día |
@@ -158,6 +159,12 @@
 | 2026-08-16c | Navegación: 6 botones y la pantalla "Otros" |
 | 2026-08-16b | Reestructuración documental |
 | 2026-08-16 | Sesión Operativa: tres pantallas en una |
+
+---
+
+## Checkpoint 2026-12-28d — Plan 3.67: la ruta de los gráficos en `PENDIENTES.md`
+
+Con el sí de Kris. Era la última mención del plan a la carpeta vieja de los gráficos de septiembre. Ninguna regla cambia.
 
 ---
 
